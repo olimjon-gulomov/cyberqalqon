@@ -1,6 +1,7 @@
 'use client';
 import { splitLesson } from '@/lib/lesson';
 import { fill } from '@/lib/interview';
+import { topicHref } from '@/lib/practice';
 import { stagger } from '@/lib/motion';
 import CountUp from '@/components/CountUp';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -203,7 +204,8 @@ export default function LessonView({ slug }: { slug: string }) {
                 <ArrowRightIcon size={16} />
               </ButtonLink>
             ) : null}
-            <ButtonLink href="/learn" variant="secondary">{tr('viewPath')}</ButtonLink>
+            {module.domain_slug && <ButtonLink href={topicHref(module.domain_slug)} variant="secondary">{tr('prPracticeTopic')}</ButtonLink>}
+            <ButtonLink href="/learn" variant="ghost">{tr('viewPath')}</ButtonLink>
           </div>
         </Card>
       </div>
@@ -314,8 +316,7 @@ export default function LessonView({ slug }: { slug: string }) {
                 ex={ex}
                 index={i}
                 initiallySolved={initiallySolved.has(ex.id)}
-                canSubmit={Boolean(user) && !lockedBy}
-                blockedNote={lockedBy ? tr('lessonLockedTask') : undefined}
+                canSubmit={Boolean(user)}
                 onResult={onResult}
               />
             </div>

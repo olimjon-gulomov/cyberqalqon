@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { fill } from '@/lib/interview';
+import { topicHref } from '@/lib/practice';
 import { ageInfo, scopePaths } from '@/lib/ageGroups';
 import AgePicker from '@/components/AgePicker';
 import TracksSection from '@/components/TracksSection';
@@ -26,6 +27,7 @@ import { Badge, ButtonLink, EmptyState, ErrorNote, Progress, Skeleton } from '@/
 import {
   ArrowRightIcon,
   ChevronRightIcon,
+  CodeIcon,
   CompassIcon,
   DomainIcon,
   ContentIcon,
@@ -109,6 +111,9 @@ function DomainRow({
       {open && (
         <div id={panelId}>
           <LessonTable modules={visible} all={domain.modules} showDifficulty={showDifficulty} />
+          <Link href={topicHref(domain.slug)} className="flex min-h-12 items-center gap-2 border-t border-border px-5 text-sm font-semibold text-cyan-300 transition-colors hover:bg-surface-800 max-sm:px-4">
+            <CodeIcon size={17} /> {tr('prPracticeTopic')} <ArrowRightIcon size={15} />
+          </Link>
         </div>
       )}
     </section>

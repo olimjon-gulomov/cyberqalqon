@@ -1,20 +1,25 @@
-/* Python runner — runs learner code in a Web Worker with Pyodide (CPython in
+/* Code runner — runs learner code in a Web Worker with Pyodide (CPython in
  * WebAssembly). Nothing here touches the application server: the code executes
  * in the learner's own browser, isolated from the page's DOM and cookies.
  *
+ * Started as py-runner.js?language=python or ?language=sql. SQL runs on Python's
+ * sqlite3: every case gets a fresh in-memory database from its setup script.
+ *
  * Protocol (main thread -> worker): { id, code, entry, cases: [[args...], ...] }
+ *   for SQL each case is [setupScript]
  * Protocol (worker -> main thread):
  *   { type: 'ready' }                                   Pyodide is loaded
  *   { id, ok: true, compile_error?, results: [...], stdout }
  *   { id, ok: false, error }                            runner failure
- * `results[i]` is { ok: true, value } or { ok: false, error } for case i.
+ * `results[i]` is { ok: true, value, columns? } or { ok: false, error } for case i.
  */
 const PYODIDE_VERSION = '0.26.4';
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v' + PYODIDE_VERSION + '/full/';
+const SQL = new URL(self.location.href).searchParams.get('language') === 'sql';
 
 let pyodide = null;
 
-const HARNESS = `
+const PYTHON_HARNESS = `
 import json, traceback
 ns = {}
 try:
@@ -37,25 +42,47 @@ else:
 out
 `;
 
+const SQL_HARNESS = `
+import json, sqlite3
+results = []
+for (setup,) in json.loads(__cases):
+    db = sqlite3.connect(":memory:")
+    try:
+        db.executescript(setup)
+        cur = db.execute(__code)
+        if cur.description is None:
+            results.append({"ok": False, "error": "SELECT?"})
+        else:
+            results.append({"ok": True, "columns": [c[0] for c in cur.description], "value": [list(r) for r in cur.fetchmany(500)]})
+    except BaseException as e:
+        results.append({"ok": False, "error": str(e)})
+    finally:
+        db.close()
+json.dumps({"results": results})
+`;
+
 async function load() {
   if (pyodide) return pyodide;
   importScripts(PYODIDE_URL + 'pyodide.js');
-  pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+  const py = await loadPyodide({ indexURL: PYODIDE_URL });
+  if (SQL) await py.loadPackage('sqlite3');
+  pyodide = py;
   return pyodide;
 }
+
+const loading = load();
 
 self.onmessage = async (event) => {
   const { id, code, entry, cases } = event.data;
   try {
-    const py = await load();
+    const py = await loading;
     const lines = [];
     py.setStdout({ batched: (s) => lines.push(s) });
     py.setStderr({ batched: (s) => lines.push(s) });
     py.globals.set('__code', code);
     py.globals.set('__entry', entry);
     py.globals.set('__cases', JSON.stringify(cases));
-    const raw = py.runPython(HARNESS);
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(py.runPython(SQL ? SQL_HARNESS : PYTHON_HARNESS));
     self.postMessage({ id, ok: true, compile_error: parsed.compile_error, results: parsed.results, stdout: lines.join('\n') });
   } catch (err) {
     self.postMessage({ id, ok: false, error: String((err && err.message) || err) });
@@ -63,6 +90,6 @@ self.onmessage = async (event) => {
 };
 
 // Warm up as soon as the worker starts so the first Run is fast.
-load().then(() => self.postMessage({ type: 'ready' })).catch((err) =>
+loading.then(() => self.postMessage({ type: 'ready' })).catch((err) =>
   self.postMessage({ type: 'load-error', error: String((err && err.message) || err) })
 );

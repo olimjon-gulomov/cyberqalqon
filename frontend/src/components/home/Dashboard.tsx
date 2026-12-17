@@ -7,6 +7,7 @@ import { isMinor, isUnder13 } from '@/lib/ageGroups';
 import { levelFromXp } from '@/lib/gamification';
 import { fill, scoreText } from '@/lib/interview';
 import { questionCount } from '@/lib/plural';
+import { topicHref } from '@/lib/practice';
 import type { LabId } from '@/lib/blocks';
 import { solvedLabs } from '@/lib/labs/progress';
 import { fetchKits, fetchPaths, fetchStats, type ContinueTarget, type Domain, type Kit, type StatsPayload } from '@/lib/api';
@@ -219,7 +220,7 @@ export default function Dashboard() {
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {domains.map(d => (
               <li key={d.slug}>
-                <Link href={`/problems?domain=${d.slug}`} className="flex h-full gap-x-3.5 gap-y-2.5 rounded-lg bg-surface-900 px-4 py-4 max-sm:flex-col sm:items-center sm:px-5 transition-colors hover:bg-surface-800">
+                <Link href={topicHref(d.slug)} className="flex h-full gap-x-3.5 gap-y-2.5 rounded-lg bg-surface-900 px-4 py-4 max-sm:flex-col sm:items-center sm:px-5 transition-colors hover:bg-surface-800">
                   <DomainIcon slug={d.slug} size={24} className="shrink-0 text-cyan-300" />
                   <span className="min-w-0">
                     <span className="block text-base font-semibold leading-snug text-text-primary max-sm:text-sm [overflow-wrap:anywhere]">{d.title}</span>

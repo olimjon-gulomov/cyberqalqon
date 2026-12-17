@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
+import { solveHref, topicHref } from '@/lib/practice';
 import { questionCount } from '@/lib/plural';
 import {
   ApiError,
@@ -316,7 +317,7 @@ export default function PracticePage() {
                           <p className="truncate text-xs text-text-muted">{a.module_title}</p>
                         </div>
                         <ButtonLink
-                          href={`/problems?module=${encodeURIComponent(a.module_slug)}&exercise=${encodeURIComponent(a.exercise_id)}`}
+                          href={solveHref(a)}
                           variant="secondary"
                           size="sm"
                           className="w-full shrink-0 justify-center sm:w-auto"
@@ -359,7 +360,7 @@ export default function PracticePage() {
                           />
                         </span>
                         <ButtonLink
-                          href={`/problems?domain=${encodeURIComponent(t.slug)}`}
+                          href={topicHref(t.slug)}
                           variant="secondary"
                           size="sm"
                           className="w-full shrink-0 justify-center sm:w-auto"
@@ -403,7 +404,7 @@ export default function PracticePage() {
                           </p>
                         </div>
                         <ButtonLink
-                          href={`/problems?domain=${encodeURIComponent(c.slug)}&difficulty=advanced`}
+                          href={`${topicHref(c.slug)}&difficulty=advanced`}
                           variant="secondary"
                           size="sm"
                           className="w-full shrink-0 justify-center sm:w-auto"

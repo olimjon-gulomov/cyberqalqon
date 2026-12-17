@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Masalalar',
+  title: 'Mashq',
   description:
-    'Mavzu, qiyinlik va tur boʻyicha filtrlangan masalalar - real oʻquv dasturidan mashq qiling.',
+    'Kiberxavfsizlik, Python va SQL boʻyicha masalalar: mavzuni tanlang, yeching va yulduz yigʻing.',
 };
 
 export default function ProblemsLayout({ children }: { children: React.ReactNode }) {

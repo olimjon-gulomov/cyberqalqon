@@ -251,7 +251,9 @@
     to { box-shadow: 0 0 0 12px rgb(var(--success) / 0); }
   }
 
-  .page-enter { animation: cq-page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* 'backwards', not 'both': an animation that keeps filling leaves a stacking
+     context behind, which would trap the full-screen solve view under the header. */
+  .page-enter { animation: cq-page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
   /* Lists: items arrive in sequence; --i is the (capped) index, set by lib/motion. */
   .stagger-item {
     animation: cq-page-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;

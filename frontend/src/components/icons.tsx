@@ -51,6 +51,9 @@ import {
   ShieldCheck,
   Siren,
   Sparkle,
+  Star,
+  ArrowsIn,
+  ArrowsOut,
   Sun,
   Target,
   TerminalWindow,
@@ -139,6 +142,11 @@ export const HeartIcon = ({ filled = false, ...p }: IconProps & { filled?: boole
 export const BoltIcon = ({ filled = false, ...p }: IconProps & { filled?: boolean }) =>
   filled ? <Lightning weight="fill" size={p.size ?? 20} aria-hidden="true" focusable="false" {...p} /> : <BoltBase {...p} />;
 
+export const StarIcon = ({ filled = false, size = 20, ...p }: IconProps & { filled?: boolean }) => (
+  <Star weight={filled ? 'fill' : WEIGHT} size={size} aria-hidden="true" focusable="false" {...p} />
+);
+export const FullScreenIcon = make(ArrowsOut);
+export const ExitFullScreenIcon = make(ArrowsIn);
 export const SignOutIcon = make(SignOut);
 export const SunIcon = make(Sun);
 export const MoonIcon = make(Moon);

@@ -82,6 +82,18 @@ language check, these points need a person who can confirm them:
 
 The lab texts (`frontend/src/components/labs/`) are drafts as well.
 
+## Code tasks and write-ups (draft)
+
+| What | File | Amount |
+|---|---|---|
+| Python tasks, second set | `backend/curriculum/challenges-more.js` | 27, uz + ru |
+| SQL tasks | `backend/curriculum/challenges-sql.js` | 12, uz + ru |
+| Write-ups for all code tasks | `backend/curriculum/editorials.js` | 52, uz + ru |
+| Names of skills and subtopics | `backend/curriculum/challengeGroups.js` | uz + ru |
+
+The tests check the code and the expected results. They do not check the wording: please read the
+task texts and the write-ups as a beginner would. All people and addresses in the database are invented.
+
 ## Track copy (draft)
 
 Titles, descriptions and learning objectives for all eight tracks in

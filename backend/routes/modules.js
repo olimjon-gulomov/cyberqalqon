@@ -181,10 +181,8 @@ router.post('/:slug/check', lessonLimiter, requireAuth, async (req, res, next) =
     if (!m) {
       return res.status(404).json({ error: { code: 'MODULE_NOT_FOUND', message: 'Module not found.' } });
     }
-    {
-      const blocker = await lockedBy(req.user.id, m);
-      if (blocker) return res.status(403).json(LOCKED(blocker));
-    }
+    // Tasks are open in any order, so Practice works across the whole topic.
+    // Only finishing a lesson (/complete) waits for the one before it.
     const ex = (m.exercises ?? []).find(e => e.id === exercise_id);
     if (!ex) {
       return res.status(404).json({ error: { code: 'EXERCISE_NOT_FOUND', message: 'Exercise not found.' } });

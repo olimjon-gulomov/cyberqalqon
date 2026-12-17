@@ -32,6 +32,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const bare = pathname?.startsWith('/auth');
+  // The solve screen is an app window of its own: two panes to the edges, no
+  // footer and no bottom bar, so the answer has the whole viewport.
+  const work = pathname?.startsWith('/problems/solve') || pathname?.startsWith('/challenges/solve');
 
   // Route widths, owned by the shell so pages never re-declare a container:
   // lessons and legal prose stay at a reading-measure column; landing,
@@ -54,6 +57,15 @@ function Shell({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1} className="flex flex-1 items-center px-4 py-8 focus:outline-none sm:px-6 sm:py-10 lg:px-8 lg:py-12">
           {children}
         </main>
+      </div>
+    );
+  }
+
+  if (work) {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <NavBar />
+        <main id="main" tabIndex={-1} className="w-full flex-1 focus:outline-none">{children}</main>
       </div>
     );
   }

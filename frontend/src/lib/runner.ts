@@ -10,7 +10,7 @@ export interface TestCase {
   hidden: boolean;
 }
 
-export type RawCase = { ok: true; value: unknown } | { ok: false; error: string };
+export type RawCase = { ok: true; value: unknown; columns?: string[] } | { ok: false; error: string };
 
 export interface RunnerReply {
   ok: boolean;
@@ -28,6 +28,8 @@ export interface CaseOutcome {
   args?: unknown[];
   expected?: unknown;
   got?: unknown;
+  /** SQL only: names of the returned columns. */
+  columns?: string[];
   error?: string;
 }
 
@@ -76,7 +78,7 @@ export function evaluate(tests: TestCase[], reply: RunnerReply, only?: number[])
     if (!r) return { ...base, error: 'no result' };
     if (!r.ok) return { ...base, ...(show ? { args: t.args, expected: t.expected } : {}), error: show ? r.error : undefined };
     const passed = jsonEqual(r.value, t.expected);
-    return { ...base, passed, ...(show ? { args: t.args, expected: t.expected, got: r.value } : {}) };
+    return { ...base, passed, ...(show ? { args: t.args, expected: t.expected, got: r.value, columns: r.columns } : {}) };
   });
 
   const passed = outcomes.filter(o => o.passed).length;
@@ -91,4 +93,22 @@ export function sampleIndexes(tests: TestCase[]): number[] {
 /** Compact "f(1, 'a')" rendering of a call, for the results list. */
 export function formatCall(entry: string, args: unknown[]): string {
   return `${entry}(${args.map(a => JSON.stringify(a)).join(', ')})`;
+}
+
+/**
+ * Custom input: one JSON value per line, one line per argument.
+ * Returns the arguments, or the number of the first line that is not JSON.
+ */
+export function parseArgs(text: string): { args: unknown[] } | { badLine: number } {
+  const args: unknown[] = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    try {
+      args.push(JSON.parse(lines[i]));
+    } catch {
+      return { badLine: i + 1 };
+    }
+  }
+  return { args };
 }

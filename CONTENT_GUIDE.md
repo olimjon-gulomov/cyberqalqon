@@ -59,7 +59,8 @@ Check with `cd frontend && npm test` (blocks, sections, tables) and `cd backend 
 
 ## A coding challenge
 
-Add an object to `backend/curriculum/challenges.js`:
+Add an object to `backend/curriculum/challenges.js` or `challenges-more.js` (Python), or to
+`challenges-sql.js` (SQL):
 
 ```js
 {
@@ -77,6 +78,20 @@ Add an object to `backend/curriculum/challenges.js`:
 `npm test` runs every `reference` through `python3` against its tests and checks the
 `starter` does not already pass. Tests are function calls: `args` are passed to
 `solve(*args)` and the JSON-serialised result must equal `expected`.
+
+Then, for every new challenge:
+
+- put its `slug` into a group in `backend/curriculum/challengeGroups.js`. The groups are the
+  subtopics on the skill page and set the order of the tasks; each group names the lesson that teaches it;
+- write a short explanation in `backend/curriculum/editorials.js` (uz + ru). Learners can open it,
+  together with the `reference`, after solving the task or after three submissions.
+
+SQL tasks use `language: 'sql'` and `entry: 'query'`. Their tests name a data set instead of arguments
+(`args: ['main']`): the learner sees `main`, the hidden tests run the same query on `alt` and `small`.
+Make sure the expected rows are not empty on the hidden sets. Queries run on SQLite.
+
+Points and stars: easy, medium and hard lesson questions give 5, 10 and 20 points; a code task gives its
+own `points`. A skill's five stars open at 10, 25, 50, 75 and 100 % of its points (`backend/lib/skills.js`).
 
 **Trust model:** challenges run in the learner's browser (Pyodide). The server cannot
 verify a "solved" claim and hidden tests are delivered to the client, so challenge

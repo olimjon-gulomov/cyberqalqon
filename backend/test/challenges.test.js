@@ -1,7 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { CHALLENGES, DIFFICULTIES, MAX_CODE_BYTES, bySlug, summary, detail, validateReport } = require('../lib/challenges');
+const {
+  CHALLENGES, SKILLS, LANGUAGES, DIFFICULTIES, MAX_CODE_BYTES, EDITORIALS, EDITORIAL_AFTER, DATABASE,
+  bySlug, summary, detail, neighbours, editorialOpen, validateReport,
+} = require('../lib/challenges');
+const PYTHON = CHALLENGES.filter(c => c.language === 'python');
+const SQL = CHALLENGES.filter(c => c.language === 'sql');
 const { loadModules } = require('../curriculum');
 
 const hasPython = spawnSync('python3', ['--version']).status === 0;
@@ -17,16 +22,19 @@ test('challenge content is complete, bilingual and well-formed', () => {
     assert.ok(DIFFICULTIES.includes(c.difficulty), c.slug);
     assert.ok(Number.isInteger(c.points) && c.points > 0);
     assert.ok(c.tags.length >= 1);
-    assert.equal(c.language, 'python');
+    assert.ok(LANGUAGES.includes(c.language), c.slug);
     assert.equal(c.needs_review, true, `${c.slug}: drafts must stay flagged`);
     assert.ok(moduleSlugs.has(c.module), `${c.slug}: unknown module ${c.module}`);
     for (const l of ['uz', 'ru']) {
       assert.ok(c.title[l] && c.statement[l] && c.constraints[l], `${c.slug} ${l}`);
     }
-    assert.match(c.starter, new RegExp(`def ${c.entry}\\(`));
-    assert.ok(c.examples.length >= 1);
-    assert.ok(c.tests.filter(t => !t.hidden).length >= 2, `${c.slug}: needs >=2 visible tests`);
-    assert.ok(c.tests.filter(t => t.hidden).length >= 3, `${c.slug}: needs >=3 hidden tests`);
+    // A SQL test is a whole data set, so one open and two hidden ones are enough.
+    const [open, hidden] = c.language === 'sql' ? [1, 2] : [2, 3];
+    if (c.language === 'python') assert.match(c.starter, new RegExp(`def ${c.entry}\\(`));
+    assert.ok(detail(c, 'ru').examples.length >= 1);
+    assert.ok(c.tests.filter(t => !t.hidden).length >= open, `${c.slug}: needs >=${open} visible tests`);
+    assert.ok(c.tests.filter(t => t.hidden).length >= hidden, `${c.slug}: needs >=${hidden} hidden tests`);
+    for (const l of ['uz', 'ru']) assert.ok(EDITORIALS[c.slug]?.[l]?.length > 60, `${c.slug}: no ${l} write-up`);
     for (const t of c.tests) assert.deepEqual(JSON.parse(JSON.stringify(t)), t, 'tests must be plain JSON');
   }
   assert.ok(CHALLENGES.length >= 12);
@@ -60,11 +68,62 @@ function runPython(code, c) {
 }
 
 test('every reference solution passes every test (independent python3 check)', { skip: skipPy }, () => {
-  for (const c of CHALLENGES) assert.deepEqual(runPython(c.reference, c), [], c.slug);
+  for (const c of PYTHON) assert.deepEqual(runPython(c.reference, c), [], c.slug);
 });
 
 test('the starter code does NOT already solve the challenge', { skip: skipPy }, () => {
-  for (const c of CHALLENGES) assert.ok(runPython(c.starter, c).length > 0, `${c.slug} starter already passes`);
+  for (const c of PYTHON) assert.ok(runPython(c.starter, c).length > 0, `${c.slug} starter already passes`);
+});
+
+const RUN_SQL = `
+import json, sqlite3, sys
+spec = json.load(sys.stdin)
+out = []
+for t in spec["tests"]:
+    db = sqlite3.connect(":memory:")
+    db.executescript(spec["setups"][t["args"][0]])
+    out.append([list(r) for r in db.execute(spec["code"]).fetchall()])
+print(json.dumps(out))
+`;
+
+test('every reference query returns the expected rows on every data set', { skip: skipPy }, () => {
+  for (const c of SQL) {
+    const r = spawnSync('python3', ['-I', '-c', RUN_SQL], {
+      input: JSON.stringify({ code: c.reference, tests: c.tests, setups: DATABASE.setups }), encoding: 'utf8', timeout: 10_000,
+    });
+    assert.equal(r.status, 0, `${c.slug}: ${r.stderr}`);
+    assert.deepEqual(JSON.parse(r.stdout), c.tests.map(t => t.expected), c.slug);
+    // The open answer typed in by hand must not pass on the hidden sets.
+    assert.ok(c.tests.some(t => t.hidden && JSON.stringify(t.expected) !== JSON.stringify(c.tests[0].expected)), c.slug);
+  }
+});
+
+test('every challenge sits in exactly one subtopic of its own skill, with a real lesson', () => {
+  const lessons = new Set(loadModules().map(m => m.slug));
+  const listed = SKILLS.flatMap(s => s.groups.flatMap(g => g.challenges));
+  assert.equal(new Set(listed).size, listed.length, 'a challenge is listed twice');
+  const authored = [...require('../curriculum/challenges'), ...require('../curriculum/challenges-more'), ...require('../curriculum/challenges-sql').CHALLENGES];
+  assert.deepEqual([...listed].sort(), authored.map(c => c.slug).sort());
+  for (const s of SKILLS) {
+    for (const g of s.groups) {
+      assert.ok(lessons.has(g.lesson), `${s.slug}/${g.slug}: lesson ${g.lesson}`);
+      for (const slug of g.challenges) assert.equal(bySlug.get(slug).language, s.slug, slug);
+    }
+  }
+});
+
+test('previous and next stay inside one skill', () => {
+  const first = neighbours(PYTHON[0]);
+  assert.deepEqual([first.number, first.prev, first.next], [1, null, PYTHON[1].slug]);
+  assert.equal(neighbours(PYTHON.at(-1)).next, null);
+  assert.equal(neighbours(SQL[0]).prev, null);
+});
+
+test('the write-up opens after solving or after enough tries', () => {
+  assert.equal(editorialOpen(undefined), false);
+  assert.equal(editorialOpen({ solved: false, attempts: EDITORIAL_AFTER - 1 }), false);
+  assert.equal(editorialOpen({ solved: false, attempts: EDITORIAL_AFTER }), true);
+  assert.equal(editorialOpen({ solved: true, attempts: 1 }), true);
 });
 
 test('API shapes never contain the reference solution', () => {
@@ -72,7 +131,10 @@ test('API shapes never contain the reference solution', () => {
     for (const lang of ['uz', 'ru']) {
       const json = JSON.stringify([summary(c, lang), detail(c, lang)]);
       assert.equal(json.includes('"reference"'), false);
-      assert.equal(json.includes(c.reference.split('\n')[1]?.trim() ?? '\u0000'), false, `${c.slug} leaks solution text`);
+      // The line that does the work; trivial one-line bodies can repeat the statement.
+      const line = c.language === 'sql' ? c.reference : c.reference.split('\n').at(-1).trim();
+      if (line.length > 12) assert.equal(json.includes(JSON.stringify(line).slice(1, -1)), false, `${c.slug} leaks solution text`);
+      assert.equal(json.includes(EDITORIALS[c.slug][lang].slice(0, 40)), false, `${c.slug} leaks its write-up`);
     }
     assert.equal(JSON.stringify(summary(c, 'uz')).includes('"tests"'), false, 'list rows carry no tests');
   }

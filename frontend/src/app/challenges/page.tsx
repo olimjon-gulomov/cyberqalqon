@@ -1,150 +1,102 @@
 'use client';
-import { stagger } from '@/lib/motion';
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
-import { ChallengeDifficulty, ChallengeList, ChallengeStatus, fetchChallenges } from '@/lib/api';
-import PracticeTabs from '@/components/PracticeTabs';
-import { Badge, Card, DifficultyTag, EmptyState, ErrorNote, Skeleton } from '@/components/ui';
-import { CodeIcon } from '@/components/icons';
+import { fetchChallenges, type ChallengeLanguage, type ChallengeList, type ChallengeSummary } from '@/lib/api';
+import { DIFF_KEY, STATUS_KEY, challengeHref, isLanguage, toggleValue } from '@/lib/practice';
+import TaskBrowser from '@/components/practice/TaskBrowser';
+import { Skeleton } from '@/components/ui';
 
-const DIFF_KEY = { easy: 'chEasy', medium: 'chMedium', hard: 'chHard' } as const;
-const STATUS_KEY = { new: 'statusNew', attempted: 'statusAttempted', solved: 'statusSolved' } as const;
+const NONE = { status: [], difficulty: [], group: [] } as Record<string, string[]>;
 
 export default function ChallengesPage() {
-  const { lang, user } = useApp();
-  const tr = makeT(lang);
+  return <Suspense fallback={<Skeleton className="h-96 w-full" />}><Keyed /></Suspense>;
+}
 
-  const [difficulty, setDifficulty] = useState<'' | ChallengeDifficulty>('');
-  const [tag, setTag] = useState('');
-  const [status, setStatus] = useState<'' | ChallengeStatus>('');
-  const [search, setSearch] = useState('');
+function Keyed() {
+  const v = useSearchParams().get('language');
+  const language = isLanguage(v) ? v : 'python';
+  return <CodeSkill key={language} language={language} />;
+}
+
+/** One code skill. The list is small, so it is filtered here, without refetching. */
+function CodeSkill({ language }: { language: ChallengeLanguage }) {
+  const { lang, user, ready } = useApp();
+  const tr = makeT(lang);
   const [data, setData] = useState<ChallengeList | null>(null);
   const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [picked, setPicked] = useState(NONE);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
-    if (!user && status) setStatus('');
-  }, [user, status]);
-
-  const params = useMemo(
-    () => ({
-      lang,
-      difficulty: difficulty || undefined,
-      tag: tag || undefined,
-      status: status || undefined,
-      q: search.trim() || undefined,
-    }),
-    [lang, difficulty, tag, status, search]
-  );
-
-  useEffect(() => {
+    if (!ready) return;
     let alive = true;
     setFailed(false);
-    const t = window.setTimeout(() => {
-      fetchChallenges(params)
-        .then(d => alive && setData(d))
-        .catch(() => alive && setFailed(true));
-    }, 200);
+    fetchChallenges(lang, language)
+      .then(d => alive && setData(d))
+      .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
-      window.clearTimeout(t);
     };
-  }, [params, user?.id]);
+  }, [lang, language, ready, user?.id, reload]);
+
+  const all = data?.challenges ?? [];
+  const groups = data?.skill?.groups ?? [];
+  const needle = query.trim().toLowerCase();
+  const shown = all.filter(
+    c =>
+      Object.entries(picked).every(([k, v]) => !v.length || v.includes(String(c[k as keyof ChallengeSummary]))) &&
+      (!needle || `${c.title} ${c.tags.join(' ')}`.toLowerCase().includes(needle))
+  );
+  const options = <T extends string>(key: 'status' | 'difficulty' | 'group', values: readonly T[], label: (v: T) => string) =>
+    values.map(v => ({ value: v, label: label(v), count: all.filter(c => c[key] === v).length })).filter(o => o.count > 0);
 
   return (
-    <div>
-      <PracticeTabs
-        title={tr('chTitle')}
-        subtitle={tr('chIntro')}
-        note={<p className="mt-1.5 text-xs text-text-muted">{tr('chDraftNote')}</p>}
-      />
-
-      {data?.summary && (
-        <p className="num mt-4 text-sm text-text-secondary">
-          <span className="font-bold text-text-primary">
-            {data.summary.solved}/{data.summary.total}
-          </span>{' '}
-          {tr('chSolved')} · <span className="font-bold text-warning">{data.summary.points}</span> {tr('chPoints')}
-          <span className="ml-2 text-xs text-text-muted">({tr('chUnverified')})</span>
-        </p>
-      )}
-
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-4">
-        <label className="block sm:col-span-2">
-          <span className="form-label">{tr('problemSearch')}</span>
-          <input className="input-base" value={search} onChange={e => setSearch(e.target.value)} placeholder={tr('problemSearchPlaceholder')} />
-        </label>
-        <label className="block">
-          <span className="form-label">{tr('difficultyLabel')}</span>
-          <select className="input-base" value={difficulty} onChange={e => setDifficulty(e.target.value as '' | ChallengeDifficulty)}>
-            <option value="">{tr('filterAll')}</option>
-            {(['easy', 'medium', 'hard'] as const).map(d => (
-              <option key={d} value={d}>
-                {tr(DIFF_KEY[d])} ({data?.facets.difficulties.find(x => x.key === d)?.count ?? 0})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="form-label">{tr('chTopic')}</span>
-          <select className="input-base" value={tag} onChange={e => setTag(e.target.value)}>
-            <option value="">{tr('filterAll')}</option>
-            {data?.facets.tags.map(t => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        {user && (
-          <label className="block sm:col-span-2">
-            <span className="form-label">{tr('filterStatus')}</span>
-            <select className="input-base" value={status} onChange={e => setStatus(e.target.value as '' | ChallengeStatus)}>
-              <option value="">{tr('filterAll')}</option>
-              {(['new', 'attempted', 'solved'] as const).map(s => (
-                <option key={s} value={s}>{tr(STATUS_KEY[s])}</option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-
-      <div className="mt-6">
-        {failed ? (
-          <ErrorNote>{tr('networkError')}</ErrorNote>
-        ) : !data ? (
-          <div className="flex flex-col gap-3">
-            <Skeleton className="h-20 w-full" />
-            <Skeleton className="h-20 w-full" />
-          </div>
-        ) : data.challenges.length === 0 ? (
-          <Card>
-            <EmptyState icon={<CodeIcon size={26} className="text-text-muted" />} title={tr('chEmpty')} body="" />
-          </Card>
-        ) : (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {data.challenges.map((c, i) => (
-              <li key={c.slug} className="stagger-item" style={stagger(i)}>
-                <Link href={`/challenges/solve?slug=${c.slug}`} className="block h-full">
-                  <Card hover className="flex h-full flex-col gap-3 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-base font-bold leading-snug text-text-primary">{c.title}</h2>
-                      {c.status === 'solved' && <Badge tone="success">{tr('statusSolved')}</Badge>}
-                      {c.status === 'attempted' && <Badge tone="neutral">{tr('statusAttempted')}</Badge>}
-                    </div>
-                    <div className="mt-auto flex flex-wrap items-center gap-2 text-xs">
-                      <DifficultyTag level={c.difficulty} label={tr(DIFF_KEY[c.difficulty])} />
-                      <span className="num font-semibold text-warning">{c.points} {tr('chPoints')}</span>
-                      {c.tags.map(t => (
-                        <span key={t} className="rounded-md bg-surface-800 px-2 py-0.5 text-text-secondary">#{t}</span>
-                      ))}
-                    </div>
-                  </Card>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+    <TaskBrowser
+      title={data?.skill?.title ?? (language === 'sql' ? 'SQL' : 'Python')}
+      description={data?.skill?.description}
+      totals={data?.totals ?? null}
+      note={tr('prUnverified')}
+      groups={groups
+        .map(g => {
+          const own = all.filter(c => c.group === g.slug);
+          return {
+            slug: g.slug,
+            title: g.title,
+            lesson: g.lesson,
+            solved: own.filter(c => c.status === 'solved').length,
+            total: own.length,
+            tasks: shown.filter(c => c.group === g.slug).map(c => ({
+              id: c.slug,
+              href: challengeHref(c.slug),
+              title: c.title,
+              level: c.difficulty,
+              levelLabel: tr(DIFF_KEY[c.difficulty]),
+              points: c.points,
+              rate: c.success_rate,
+              status: c.status,
+            })),
+          };
+        })
+        .filter(g => g.tasks.length > 0)}
+      filters={[
+        { key: 'status', label: tr('filterStatus'), options: user ? options('status', ['new', 'attempted', 'solved'] as const, v => tr(STATUS_KEY[v])) : [] },
+        { key: 'difficulty', label: tr('filterDifficulty'), options: options('difficulty', ['easy', 'medium', 'hard'] as const, v => tr(DIFF_KEY[v])) },
+        { key: 'group', label: tr('prSubtopic'), options: options('group', groups.map(g => g.slug), v => groups.find(g => g.slug === v)!.title) },
+      ]}
+      picked={picked}
+      onPick={(key, value) => setPicked(p => ({ ...p, [key]: toggleValue(p[key], value) }))}
+      onClear={() => {
+        setPicked(NONE);
+        setQuery('');
+      }}
+      query={query}
+      onQuery={setQuery}
+      found={shown.length}
+      state={failed ? 'error' : data ? 'ready' : 'loading'}
+      onRetry={() => setReload(n => n + 1)}
+    />
   );
 }

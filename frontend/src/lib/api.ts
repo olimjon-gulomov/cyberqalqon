@@ -221,33 +221,38 @@ export function fetchProblems(params: {
   lang: string;
   domain?: string;
   track?: string;
-  difficulty?: Difficulty;
-  type?: ExerciseType;
-  status?: ProblemStatus;
+  /** Comma-separated values: several may be picked at once. */
+  lesson?: string;
+  difficulty?: string;
+  type?: string;
+  status?: string;
   q?: string;
-  /** Age group: the arena lists that group's own questions. */
+  /** Age group: without a topic, the list shows that group's own questions. */
   age?: string | null;
   limit?: number;
   offset?: number;
 }) {
-  const q = new URLSearchParams({ lang: params.lang });
-  if (params.age) q.set('age', params.age);
-  if (params.domain) q.set('domain', params.domain);
-  if (params.track) q.set('track', params.track);
-  if (params.difficulty) q.set('difficulty', params.difficulty);
-  if (params.type) q.set('type', params.type);
-  if (params.status) q.set('status', params.status);
-  if (params.q) q.set('q', params.q);
-  if (params.limit != null) q.set('limit', String(params.limit));
-  if (params.offset != null) q.set('offset', String(params.offset));
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
   return req<ProblemsPayload>(`/problems?${q}`);
 }
 
+const problemPath = (moduleSlug: string, exerciseId: string) =>
+  `/problems/${encodeURIComponent(moduleSlug)}/${encodeURIComponent(exerciseId)}`;
+
 /** One problem, answers stripped. Grading still goes through checkAnswer. */
 export function fetchProblem(moduleSlug: string, exerciseId: string, lang: string) {
-  return req<{ problem: ProblemDetail }>(
-    `/problems/${encodeURIComponent(moduleSlug)}/${encodeURIComponent(exerciseId)}?lang=${lang}`
-  );
+  return req<{ problem: ProblemDetail; totals: SkillTotals }>(`${problemPath(moduleSlug, exerciseId)}?lang=${lang}`);
+}
+
+/** The learner's own graded answers to one problem, newest first. */
+export function fetchProblemAttempts(moduleSlug: string, exerciseId: string) {
+  return req<{ attempts: { correct: boolean; answered_at: string }[] }>(`${problemPath(moduleSlug, exerciseId)}/attempts`);
+}
+
+/** Every practice skill with its points, stars and next open task. */
+export function fetchSkills(lang: string, age?: string | null) {
+  return req<{ skills: Skill[] }>(`/skills?lang=${lang}${age ? `&age=${encodeURIComponent(age)}` : ''}`);
 }
 
 // ── Review ────────────────────────────────────────────────────────────────────
@@ -579,9 +584,34 @@ export interface AttemptsPayload {
 }
 
 /** A problem-arena row: one real curriculum exercise plus derived metadata. */
-export interface ProblemSummary {
+/** Where a learner stands in one skill. `next_at` is null with all stars. */
+export interface SkillTotals {
+  solved: number;
+  total: number;
+  points: number;
+  points_max: number;
+  stars: number;
+  prev_at: number;
+  next_at: number | null;
+}
+
+interface SkillBase extends SkillTotals {
+  slug: string;
+  title: string;
+  description: string;
+}
+export type Skill =
+  | (SkillBase & { kind: 'topic'; next: ProblemRef | null })
+  | (SkillBase & { kind: 'code'; next: string | null });
+
+export interface ProblemRef {
   module_slug: string;
   exercise_id: string;
+}
+
+export interface ProblemSummary extends ProblemRef {
+  /** Position inside its lesson, from 1. */
+  number: number;
   type: ExerciseType;
   question: string;
   domain_slug: string;
@@ -593,27 +623,20 @@ export interface ProblemSummary {
   module_title: string;
   module_kind: 'lesson' | 'checkpoint';
   difficulty: Difficulty;
+  points: number;
+  /** Percent of learners who solved it, or null while too few have tried. */
+  success_rate: number | null;
   status: ProblemStatus;
-  solved: boolean;
-  attempted: boolean;
 }
 
-export interface ProblemDetail {
-  module_slug: string;
-  exercise_id: string;
-  type: ExerciseType;
-  difficulty: Difficulty;
-  domain_slug: string;
-  domain_title: string;
-  domain_icon: string;
-  path_slug: string;
-  path_title: string;
-  module_title: string;
-  module_kind: 'lesson' | 'checkpoint';
-  status: ProblemStatus;
-  solved: boolean;
-  attempted: boolean;
+export interface ProblemDetail extends ProblemSummary {
   exercise: Exercise;
+  wrong_attempts: number;
+  /** Position inside the topic, from 1. */
+  position: number;
+  total: number;
+  prev: ProblemRef | null;
+  next: ProblemRef | null;
 }
 
 export interface ProblemsPayload {
@@ -622,11 +645,12 @@ export interface ProblemsPayload {
   limit: number;
   offset: number;
   has_more: boolean;
-  catalogue_total: number;
-  solved_total: number;
+  /** The topic or track the list is limited to, if any. */
+  topic: { slug: string; title: string; description: string } | null;
+  totals: SkillTotals;
   facets: {
-    domains: { slug: string; title: string; icon: string; count: number }[];
-    tracks: { slug: string; title: string; icon: string; count: number }[];
+    /** Lessons of the topic; empty when the list spans several topics. */
+    lessons: { slug: string; title: string; count: number; solved: number }[];
     difficulties: { key: Difficulty; count: number }[];
     types: { key: ExerciseType; count: number }[];
     /** Empty when signed out - status is per-learner, never global. */
@@ -760,27 +784,33 @@ export function submitAssessment(id: string, answers: { n: number; value: Answer
 export type ChallengeDifficulty = 'easy' | 'medium' | 'hard';
 export type ChallengeStatus = 'new' | 'attempted' | 'solved';
 
+export type ChallengeLanguage = 'python' | 'sql';
 export interface ChallengeSummary {
   slug: string;
   title: string;
   difficulty: ChallengeDifficulty;
   points: number;
   tags: string[];
-  language: 'python';
+  language: ChallengeLanguage;
+  /** Subtopic inside the skill. */
+  group: string;
   module: string;
   needs_review: boolean;
   tests_total: number;
   status: ChallengeStatus;
+  success_rate: number | null;
 }
-
 export interface ChallengeList {
   challenges: ChallengeSummary[];
-  total: number;
-  facets: { difficulties: { key: ChallengeDifficulty; count: number }[]; tags: string[] };
-  /** null when signed out. Self-reported, so `verified` is always false. */
-  summary: { solved: number; total: number; points: number; verified: false } | null;
+  skill: { slug: string; title: string; description: string; groups: { slug: string; title: string; lesson: string }[] } | null;
+  /** Self-reported: code runs in the learner's browser. Never part of XP. */
+  totals: SkillTotals;
 }
-
+export interface SqlTable {
+  name: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+}
 export interface ChallengeDetail extends Omit<ChallengeSummary, 'status'> {
   statement: string;
   constraints: string;
@@ -788,35 +818,46 @@ export interface ChallengeDetail extends Omit<ChallengeSummary, 'status'> {
   entry: string;
   examples: { args: unknown[]; expected: unknown }[];
   tests: { args: unknown[]; expected: unknown; hidden: boolean }[];
+  /** SQL only: the tables to show and one setup script per data set. */
+  database?: { tables: SqlTable[]; setups: Record<string, string> };
+  skill_title: string;
+  group_title: string;
+  number: number;
+  total: number;
+  prev: string | null;
+  next: string | null;
+}
+export interface ChallengeSubmission {
+  id: string;
+  passed: number;
+  total: number;
+  solved: boolean;
+  code: string;
+  created_at: string;
 }
 
-export function fetchChallenges(params: {
-  lang: string;
-  difficulty?: ChallengeDifficulty;
-  tag?: string;
-  status?: ChallengeStatus;
-  q?: string;
-}) {
-  const q = new URLSearchParams({ lang: params.lang });
-  if (params.difficulty) q.set('difficulty', params.difficulty);
-  if (params.tag) q.set('tag', params.tag);
-  if (params.status) q.set('status', params.status);
-  if (params.q) q.set('q', params.q);
-  return req<ChallengeList>(`/challenges?${q}`);
+export function fetchChallenges(lang: string, language?: ChallengeLanguage) {
+  return req<ChallengeList>(`/challenges?lang=${lang}${language ? `&language=${language}` : ''}`);
 }
-
 export function fetchChallenge(slug: string, lang: string) {
   return req<{
     challenge: ChallengeDetail;
-    progress: { status: ChallengeStatus; best_passed: number; attempts: number } | null;
+    progress: { status: ChallengeStatus; best_passed: number; attempts: number; editorial_open: boolean } | null;
+    /** Submissions after which the write-up opens even if unsolved. */
+    editorial_after: number;
   }>(`/challenges/${encodeURIComponent(slug)}?lang=${lang}`);
 }
-
 export function submitChallenge(slug: string, body: { passed: number; total: number; code: string }) {
-  return req<{ solved: boolean; best_passed: number; attempts: number; total: number; points: number; verified: false }>(
-    `/challenges/${encodeURIComponent(slug)}/submit`,
-    { method: 'POST', body: JSON.stringify(body) }
-  );
+  return req<{
+    solved: boolean; best_passed: number; attempts: number; total: number; points: number;
+    editorial_open: boolean; totals: SkillTotals; verified: false;
+  }>(`/challenges/${encodeURIComponent(slug)}/submit`, { method: 'POST', body: JSON.stringify(body) });
+}
+export function fetchSubmissions(slug: string) {
+  return req<{ submissions: ChallengeSubmission[] }>(`/challenges/${encodeURIComponent(slug)}/submissions`);
+}
+export function fetchEditorial(slug: string, lang: string) {
+  return req<{ editorial: { text: string; code: string } }>(`/challenges/${encodeURIComponent(slug)}/editorial?lang=${lang}`);
 }
 
 // ── Activity map ──────────────────────────────────────────────────────────────

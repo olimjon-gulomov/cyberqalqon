@@ -19,6 +19,7 @@ const assessmentsRouter = require('./routes/assessments');
 const challengesRouter  = require('./routes/challenges');
 const interviewsRouter  = require('./routes/interviews');
 const kitsRouter        = require('./routes/kits');
+const skillsRouter      = require('./routes/skills');
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 
@@ -72,6 +73,7 @@ app.use('/v1/assessments', assessmentsRouter);
 app.use('/v1/challenges',  challengesRouter);
 app.use('/v1/interviews',  interviewsRouter);
 app.use('/v1/kits',        kitsRouter);
+app.use('/v1/skills',      skillsRouter);
 app.use('/v1/modules',     modulesRouter);   // per-route limiters live inside
 app.use('/v1/modules',     hintsRouter);     // POST /:slug/hint (shares the path)
 app.use('/v1/problems',    problemsRouter);  // read-only view over the curriculum
@@ -88,7 +90,7 @@ app.get('/', (_req, res) => {
       <ul>
         <li><a style="color:#38bdf8" href="/v1/paths">/v1/paths</a> — learning paths</li>
         <li><a style="color:#38bdf8" href="/v1/modules">/v1/modules</a> — list all modules</li>
-        <li><a style="color:#38bdf8" href="/v1/problems?limit=5">/v1/problems</a> — problem arena</li>
+        <li><a style="color:#38bdf8" href="/v1/problems?limit=5">/v1/problems</a> — practice questions</li>
         <li><a style="color:#38bdf8" href="/v1/leaderboard?period=week">/v1/leaderboard?period=week</a> — weekly league</li>
         <li><a style="color:#38bdf8" href="/v1/modules/intro-to-networking">/v1/modules/intro-to-networking</a> — sample module</li>
       </ul>

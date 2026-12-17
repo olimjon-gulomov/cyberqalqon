@@ -1,3 +1,4 @@
+import type { ChallengeLanguage } from './api';
 import type { RawCase, RunnerReply } from './runner';
 
 /**
@@ -5,8 +6,8 @@ import type { RawCase, RunnerReply } from './runner';
  *
  * Learner code can loop forever, so every run has a deadline; on timeout the
  * worker is terminated (the only way to stop WebAssembly) and a fresh one is
- * started for the next run. Pyodide's files come from the browser cache after
- * the first load.
+ * started for the next run. SQL uses the same worker with Python's sqlite3.
+ * Pyodide's files come from the browser cache after the first load.
  */
 const WORKER_URL = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/workers/py-runner.js`;
 const LOAD_TIMEOUT_MS = 90_000;
@@ -15,6 +16,8 @@ const RUN_TIMEOUT_MS = 8_000;
 type Pending = { resolve: (r: RunnerReply) => void; timer: number };
 
 export class PyRunner {
+  constructor(private language: ChallengeLanguage = 'python') {}
+
   private worker: Worker | null = null;
   private ready: Promise<void> | null = null;
   private seq = 0;
@@ -22,7 +25,7 @@ export class PyRunner {
 
   private start(): Promise<void> {
     this.stop();
-    const worker = new Worker(WORKER_URL);
+    const worker = new Worker(`${WORKER_URL}?language=${this.language}`);
     this.worker = worker;
     this.ready = new Promise<void>((resolve, reject) => {
       const timer = window.setTimeout(() => reject(new Error('load-timeout')), LOAD_TIMEOUT_MS);
@@ -57,6 +60,7 @@ export class PyRunner {
     return this.ready;
   }
 
+  /** @param cases argument lists for Python, one-item lists with a setup script for SQL */
   async run(code: string, entry: string, cases: unknown[][]): Promise<RunnerReply> {
     try {
       await this.warm();

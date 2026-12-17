@@ -3,61 +3,42 @@ const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
 const { isUnder13 } = require('../curriculum/ageGroups');
-const { CHALLENGES, DIFFICULTIES, bySlug, pickLang, summary, detail, validateReport } = require('../lib/challenges');
+const {
+  CHALLENGES, SKILLS, LANGUAGES, DIFFICULTIES, EDITORIAL_AFTER,
+  bySlug, pickLang, summary, detail, groupsOf, neighbours, editorialOpen, editorial, validateReport,
+} = require('../lib/challenges');
+const { progressFor, challengeRates, statusOf } = require('../lib/challengeProgress');
+const { skillTotals } = require('../lib/skills');
 
 const router = Router();
 const submitLimiter = rateLimit({ windowMs: 60_000, max: 20, standardHeaders: true, legacyHeaders: false });
+const MAX_SUBMISSIONS = 30;
 
-async function progressFor(userId) {
-  const map = new Map();
-  if (!userId) return map;
-  const { rows } = await pool.query(
-    `SELECT challenge_slug, solved, best_passed, attempts FROM challenge_progress WHERE user_id = $1`,
-    [userId]
-  );
-  for (const r of rows) map.set(r.challenge_slug, r);
-  return map;
-}
+const NOT_FOUND = { error: { code: 'CHALLENGE_NOT_FOUND', message: 'Challenge not found.' } };
 
-const status = p => (!p ? 'new' : p.solved ? 'solved' : 'attempted');
-
-/* ── GET /challenges — filterable list + the learner's totals ───────────── */
+/* ── GET /challenges — every challenge, or one language with its subtopics ──
+   The whole list is small, so the client filters it; the server only adds the
+   learner's status and the shared success rates. */
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
     const lang = pickLang(req.query.lang);
-    const difficulty = DIFFICULTIES.includes(req.query.difficulty) ? req.query.difficulty : '';
-    const tag = typeof req.query.tag === 'string' ? req.query.tag.slice(0, 40) : '';
-    const wanted = ['new', 'attempted', 'solved'].includes(req.query.status) ? req.query.status : '';
-    const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase().slice(0, 80) : '';
+    const language = LANGUAGES.includes(req.query.language) ? req.query.language : '';
+    const [progress, rates] = await Promise.all([progressFor(req.user?.id), challengeRates()]);
 
-    if (wanted && !req.user) {
-      return res.status(401).json({ error: { code: 'AUTH_REQUIRED', message: 'Sign in to filter by your progress.' } });
-    }
-    const progress = await progressFor(req.user?.id);
+    const challenges = CHALLENGES.filter(c => !language || c.language === language).map(c => ({
+      ...summary(c, lang),
+      status: statusOf(progress.get(c.slug)),
+      success_rate: rates.get(c.slug) ?? null,
+    }));
+    const skill = SKILLS.find(s => s.slug === language);
 
-    const all = CHALLENGES.map(c => ({ ...summary(c, lang), status: status(progress.get(c.slug)) }));
-    const tags = [...new Set(CHALLENGES.flatMap(c => c.tags))].sort();
-
-    const challenges = all.filter(
-      c =>
-        (!difficulty || c.difficulty === difficulty) &&
-        (!tag || c.tags.includes(tag)) &&
-        (!wanted || c.status === wanted) &&
-        (!q || `${c.title} ${c.tags.join(' ')}`.toLowerCase().includes(q))
-    );
-
-    const solved = all.filter(c => c.status === 'solved');
     res.json({
       challenges,
-      total: challenges.length,
-      facets: {
-        difficulties: DIFFICULTIES.map(key => ({ key, count: all.filter(c => c.difficulty === key).length })),
-        tags,
-      },
-      // Self-reported (browser-run) — see lib/challenges.js. Not part of XP.
-      summary: req.user
-        ? { solved: solved.length, total: all.length, points: solved.reduce((n, c) => n + c.points, 0), verified: false }
+      skill: skill
+        ? { slug: skill.slug, title: skill.title[lang], description: skill.description[lang], groups: groupsOf(skill, lang) }
         : null,
+      // Self-reported (browser-run), see lib/challenges.js. Not part of XP.
+      totals: skillTotals(challenges),
     });
   } catch (err) {
     next(err);
@@ -68,12 +49,54 @@ router.get('/', optionalAuth, async (req, res, next) => {
 router.get('/:slug', optionalAuth, async (req, res, next) => {
   try {
     const c = bySlug.get(req.params.slug);
-    if (!c) return res.status(404).json({ error: { code: 'CHALLENGE_NOT_FOUND', message: 'Challenge not found.' } });
-    const p = (await progressFor(req.user?.id)).get(c.slug);
+    if (!c) return res.status(404).json(NOT_FOUND);
+    const lang = pickLang(req.query.lang);
+    const [progress, rates] = await Promise.all([progressFor(req.user?.id), challengeRates()]);
+    const p = progress.get(c.slug);
+    const skill = SKILLS.find(s => s.slug === c.language);
     res.json({
-      challenge: detail(c, pickLang(req.query.lang)),
-      progress: req.user ? { status: status(p), best_passed: p?.best_passed ?? 0, attempts: p?.attempts ?? 0 } : null,
+      challenge: {
+        ...detail(c, lang),
+        ...neighbours(c),
+        skill_title: skill.title[lang],
+        group_title: skill.groups.find(g => g.slug === c.group).title[lang],
+        success_rate: rates.get(c.slug) ?? null,
+      },
+      progress: req.user
+        ? { status: statusOf(p), best_passed: p?.best_passed ?? 0, attempts: p?.attempts ?? 0, editorial_open: editorialOpen(p) }
+        : null,
+      editorial_after: EDITORIAL_AFTER,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* ── GET /challenges/:slug/submissions — the learner's own code, newest first */
+router.get('/:slug/submissions', requireAuth, async (req, res, next) => {
+  try {
+    if (!bySlug.has(req.params.slug)) return res.status(404).json(NOT_FOUND);
+    const { rows } = await pool.query(
+      `SELECT id, passed, total, solved, code, created_at FROM challenge_submissions
+        WHERE user_id = $1 AND challenge_slug = $2 ORDER BY created_at DESC, id DESC LIMIT $3`,
+      [req.user.id, req.params.slug, MAX_SUBMISSIONS]
+    );
+    res.json({ submissions: rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* ── GET /challenges/:slug/editorial — the write-up and reference solution ── */
+router.get('/:slug/editorial', requireAuth, async (req, res, next) => {
+  try {
+    const c = bySlug.get(req.params.slug);
+    if (!c) return res.status(404).json(NOT_FOUND);
+    const p = (await progressFor(req.user.id)).get(c.slug);
+    if (!editorialOpen(p)) {
+      return res.status(403).json({ error: { code: 'EDITORIAL_LOCKED', message: `Solve the task or submit it ${EDITORIAL_AFTER} times first.` } });
+    }
+    res.json({ editorial: editorial(c, pickLang(req.query.lang)) });
   } catch (err) {
     next(err);
   }
@@ -83,7 +106,7 @@ router.get('/:slug', optionalAuth, async (req, res, next) => {
 router.post('/:slug/submit', submitLimiter, requireAuth, async (req, res, next) => {
   try {
     const c = bySlug.get(req.params.slug);
-    if (!c) return res.status(404).json({ error: { code: 'CHALLENGE_NOT_FOUND', message: 'Challenge not found.' } });
+    if (!c) return res.status(404).json(NOT_FOUND);
     const { rows: who } = await pool.query('SELECT age_group FROM users WHERE id = $1', [req.user.id]);
     if (isUnder13(who[0]?.age_group)) {
       return res.status(403).json({ error: { code: 'AGE_RESTRICTED', message: 'Code challenges are not available for this age group.' } });
@@ -110,12 +133,16 @@ router.post('/:slug/submit', submitLimiter, requireAuth, async (req, res, next) 
       [req.user.id, c.slug, v.solved, passed]
     );
     const r = rows[0];
+    const progress = await progressFor(req.user.id);
+    const tasks = CHALLENGES.filter(x => x.language === c.language).map(x => ({ points: x.points, status: statusOf(progress.get(x.slug)) }));
     res.json({
       solved: r.solved,
       best_passed: r.best_passed,
       attempts: r.attempts,
       total: c.tests.length,
       points: r.solved ? c.points : 0,
+      editorial_open: editorialOpen(r),
+      totals: skillTotals(tasks),
       verified: false,
     });
   } catch (err) {

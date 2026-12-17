@@ -56,7 +56,7 @@ function optionClass(state: 'idle' | 'paired' | 'selected' | 'correct' | 'wrong'
 }
 
 /* ── Shared question card ──────────────────────────────────────────────────── */
-function Question({ ex, children }: { ex: Exercise; children: React.ReactNode }) {
+export function Question({ ex, children }: { ex: Exercise; children?: React.ReactNode }) {
   const { lang } = useApp();
   const tr = makeT(lang);
   const [hintOpen, setHintOpen] = useState(false);
@@ -581,18 +581,21 @@ export function ExerciseRenderer({
   onChange,
   locked,
   reveal,
+  answersOnly = false,
 }: {
   ex: Exercise;
   value: AnswerValue | undefined;
   onChange: (v: AnswerValue) => void;
   locked: boolean;
   reveal?: import('@/lib/api').Reveal;
+  /** The question itself is already on screen next to the answers. */
+  answersOnly?: boolean;
 }) {
   const { lang } = useApp();
   const v: AnswerValue = value ?? null;
 
-  return (
-    <Question ex={ex}>
+  const answers = (
+    <>
       {ex.type === 'mc' && (
         <SelectOne ex={ex} value={v} onChange={onChange} locked={locked} reveal={reveal} />
       )}
@@ -611,6 +614,7 @@ export function ExerciseRenderer({
       {ex.type === 'input' && (
         <TextInput ex={ex} value={v} onChange={onChange} locked={locked} reveal={reveal} lang={lang} />
       )}
-    </Question>
+    </>
   );
+  return answersOnly ? <div className="flex flex-col gap-4">{answers}</div> : <Question ex={ex}>{answers}</Question>;
 }

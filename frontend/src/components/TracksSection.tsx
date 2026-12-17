@@ -41,7 +41,7 @@ function TrackRow({ track, tr }: { track: Track; tr: (k: string) => string }) {
         {mastery && mastery.distinct > 0 && <span className="num text-text-muted lg:ml-2">{mastery.accuracy ?? 0}%</span>}
       </div>
       <div className="flex items-center gap-2 max-lg:flex-row-reverse max-lg:justify-end lg:w-52 lg:justify-end">
-        <ButtonLink href={`/problems?track=${track.slug}`} size="sm" variant="ghost" aria-label={`${tr('trackPractice')}: ${track.title}`}>{tr('trackPractice')}</ButtonLink>
+        <ButtonLink href={`/problems/topic?track=${track.slug}`} size="sm" variant="ghost" aria-label={`${tr('trackPractice')}: ${track.title}`}>{tr('trackPractice')}</ButtonLink>
         {track.next ? (
           <ButtonLink href={`/modules/${track.next.slug}`} size="sm" variant="secondary" aria-label={`${tr(completion.completed > 0 ? 'trackContinue' : 'trackStart')}: ${track.title}`}>
             {completion.completed > 0 ? tr('trackContinue') : tr('trackStart')}

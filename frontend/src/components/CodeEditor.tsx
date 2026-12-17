@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import type { ChallengeLanguage } from '@/lib/api';
 
 /**
  * CodeMirror 6 editor, loaded lazily (it is only needed on the solve page, so
@@ -14,12 +15,20 @@ export default function CodeEditor({
   onChange,
   onRun,
   label,
+  language = 'python',
+  flush = false,
+  schema,
 }: {
   value: string;
   onChange: (v: string) => void;
   /** Ctrl/Cmd+Enter */
   onRun?: () => void;
   label: string;
+  language?: ChallengeLanguage;
+  /** Fill a pane edge to edge, without its own frame. */
+  flush?: boolean;
+  /** SQL only: table name to column names, for completion. */
+  schema?: Record<string, string[]>;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<import('@codemirror/view').EditorView | null>(null);
@@ -31,10 +40,10 @@ export default function CodeEditor({
   useEffect(() => {
     let disposed = false;
     (async () => {
-      const [{ EditorView, basicSetup }, { keymap }, { python }, { oneDark }] = await Promise.all([
+      const [{ EditorView, basicSetup }, { keymap }, syntax, { oneDark }] = await Promise.all([
         import('codemirror'),
         import('@codemirror/view'),
-        import('@codemirror/lang-python'),
+        language === 'sql' ? import('@codemirror/lang-sql').then(m => m.sql({ dialect: m.SQLite, schema })) : import('@codemirror/lang-python').then(m => m.python()),
         import('@codemirror/theme-one-dark'),
       ]);
       if (disposed || !host.current) return;
@@ -43,12 +52,14 @@ export default function CodeEditor({
         parent: host.current,
         extensions: [
           basicSetup,
-          python(),
+          syntax,
           // Earlier extensions win, so this has to come before oneDark's own rules.
           EditorView.theme({
-            '&': { height: '100%', fontSize: '14px' },
+            '&': { height: '100%', fontSize: '15px' },
             '.cm-activeLine': { backgroundColor: 'rgba(0, 0, 0, 0.18)' },
-            '.cm-scroller': { fontFamily: 'var(--font-mono), ui-monospace, monospace', minHeight: '16rem' },
+            '.cm-scroller': { fontFamily: 'var(--font-mono), ui-monospace, monospace', minHeight: 'var(--cm-min, 16rem)' },
+            '.cm-completionIcon': { display: 'none' },
+            '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-mono), ui-monospace, monospace' },
           }),
           oneDark,
           keymap.of([{ key: 'Mod-Enter', run: () => (onRunRef.current?.(), true) }]),
@@ -76,5 +87,5 @@ export default function CodeEditor({
     }
   }, [value]);
 
-  return <div ref={host} className="h-full min-h-[16rem] overflow-hidden rounded-lg border border-border-light bg-[#282c34]" />;
+  return <div ref={host} className={`h-full min-h-[16rem] overflow-hidden bg-[#282c34] ${flush ? 'lg:min-h-0 lg:[--cm-min:0px]' : 'rounded-lg border border-border-light'}`} />;
 }

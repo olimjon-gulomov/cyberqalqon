@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, formatCall, jsonEqual, sampleIndexes } from './runner.ts';
+import { evaluate, formatCall, jsonEqual, parseArgs, sampleIndexes } from './runner.ts';
 import type { TestCase } from './runner.ts';
 
 const tests: TestCase[] = [
@@ -86,4 +86,10 @@ test('an empty test list can never be "all passed"', () => {
 
 test('formatCall renders arguments as JSON', () => {
   assert.equal(formatCall('solve', ['a', [1, 2]]), 'solve("a", [1,2])');
+});
+
+test('custom input is one JSON value per line, and a bad line is named', () => {
+  assert.deepEqual(parseArgs('[1, 2]\n"a b"\n\n3'), { args: [[1, 2], 'a b', 3] });
+  assert.deepEqual(parseArgs('1\nAli'), { badLine: 2 });
+  assert.deepEqual(parseArgs(''), { args: [] });
 });

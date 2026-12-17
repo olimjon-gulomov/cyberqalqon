@@ -24,3 +24,8 @@ export function lessonsLeft(n: number, lang: Lang): string {
     ? `Осталось ${n} ${ruForm(n, ['урок', 'урока', 'уроков'])}`
     : `${n} dars qoldi`;
 }
+
+/** "35 очков" / "35 ball". */
+export function pointsCount(n: number, lang: Lang): string {
+  return `${n} ${lang === 'ru' ? ruForm(n, ['очко', 'очка', 'очков']) : 'ball'}`;
+}
