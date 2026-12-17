@@ -148,15 +148,15 @@ export default function LeaderboardPage() {
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-sm font-semibold ${isMe ? 'text-cyan-300' : 'text-text-primary'}`}>
                         {entry.display_name}
-                        {isMe && <span className="ml-1.5 text-[0.6875rem] text-text-secondary">({tr('you')})</span>}
+                        {isMe && <span className="ml-1.5 text-xs text-text-secondary">({tr('you')})</span>}
                       </p>
-                      <p className="num text-[0.6875rem] text-text-muted">
+                      <p className="num text-xs text-text-muted">
                         {entry.modules_completed} {tr('modulesDone')}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="num text-sm font-bold text-warning">{entry.total_xp}</p>
-                      <p className="text-[0.625rem] font-semibold text-text-muted">XP</p>
+                      <p className="text-[0.6875rem] font-semibold text-text-muted">XP</p>
                     </div>
                   </div>
                 </li>

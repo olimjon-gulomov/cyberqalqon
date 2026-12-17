@@ -138,7 +138,7 @@ export default function SolveChallengePage() {
             <Markdown>{ch.statement}</Markdown>
           </div>
 
-          <h2 className="mt-5 text-sm font-bold uppercase tracking-wide text-text-muted">{tr('chExamples')}</h2>
+          <h2 className="mt-5 text-sm font-bold text-text-muted">{tr('chExamples')}</h2>
           <ul className="mt-2 flex flex-col gap-2">
             {ch.examples.map((x, i) => (
               <li key={i} className="rounded-lg border border-border bg-surface-900 p-3 font-mono text-xs">
@@ -148,7 +148,7 @@ export default function SolveChallengePage() {
             ))}
           </ul>
 
-          <h2 className="mt-5 text-sm font-bold uppercase tracking-wide text-text-muted">{tr('chConstraints')}</h2>
+          <h2 className="mt-5 text-sm font-bold text-text-muted">{tr('chConstraints')}</h2>
           <div className="lesson mt-2 text-sm"><Markdown>{ch.constraints}</Markdown></div>
         </section>
 

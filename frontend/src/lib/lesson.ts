@@ -11,3 +11,42 @@ export function stripLeadingTitle(markdown: string, title: string): string {
   if (!m || norm(m[1]) !== norm(title)) return markdown;
   return markdown.slice(m[0].length).replace(/^\s+/, '');
 }
+
+/** Separates the short intro from the in-depth part. A link definition, so any
+ *  markdown renderer draws nothing for it. Written by backend/curriculum/index.js. */
+export const DEEP_MARK = '[//]: # (deep)';
+
+export interface LessonSection {
+  title: string;
+  body: string;
+}
+
+/** First heading of a markdown text, and the text without it. */
+function takeHeading(md: string, fallback: string): LessonSection {
+  const m = md.match(/^\s*##[ \t]+(.+?)[ \t]*(?:\r?\n|$)/);
+  if (!m) return { title: fallback, body: md.trim() };
+  return { title: m[1].replace(/[*`]/g, ''), body: md.slice(m[0].length).trim() };
+}
+
+/**
+ * A lesson as steps: the intro, then one step per `##` heading of the in-depth
+ * part. Headings inside code fences do not split.
+ */
+export function splitLesson(markdown: string, title: string): LessonSection[] {
+  const [intro, deep = ''] = markdown.split(DEEP_MARK);
+  const out = [takeHeading(stripLeadingTitle(intro, title), title)];
+  let fenced = false;
+  let current: string[] = [];
+  const flush = () => {
+    const text = current.join('\n').trim();
+    if (text) out.push(takeHeading(text, title));
+    current = [];
+  };
+  for (const line of deep.split('\n')) {
+    if (line.startsWith('```')) fenced = !fenced;
+    if (!fenced && line.startsWith('## ')) flush();
+    current.push(line);
+  }
+  flush();
+  return out;
+}

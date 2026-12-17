@@ -21,7 +21,7 @@ const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Mirrors the backend rule (backend/routes/auth.js): 8+ chars with an
- *  uppercase letter, a lowercase letter and a digit. */
+ *  letter, a lowercase letter and a digit. */
 const isStrongPassword = (pw: string) => passwordChecks(pw).every(c => c.ok);
 
 /** 0-4: drives the bar inside the password field. */
@@ -275,7 +275,7 @@ export default function AuthPage() {
         body={isRegister ? tr('authBodyRegister') : tr('authBodyLogin')}
       >
         <div className="mt-8 rounded-md border border-border bg-surface-950/50">
-          <p className="border-b border-border px-4 py-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-text-muted">
+          <p className="border-b border-border px-4 py-2 text-xs font-semibold text-text-muted">
             {tr('secPanelTitle')}
           </p>
           <ul className="divide-y divide-border/60">
@@ -393,7 +393,7 @@ export default function AuthPage() {
           </div>
 
           {caps && (
-            <p role="status" className="rise-in -mt-1.5 mb-2 font-mono text-[0.6875rem] font-semibold text-warning">
+            <p role="status" className="rise-in -mt-1.5 mb-2 text-xs font-semibold text-warning">
               {tr('capsOn')}
             </p>
           )}
@@ -407,7 +407,7 @@ export default function AuthPage() {
                     <li
                       key={c.key}
                       title={tr(c.key)}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[0.6875rem] font-semibold transition-colors duration-300 ${
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold transition-colors duration-300 ${
                         c.ok ? 'border-success/40 bg-success/10 text-success' : 'border-border text-text-muted'
                       }`}
                     >
@@ -419,7 +419,7 @@ export default function AuthPage() {
                 </ul>
                 {breach && (
                   <p
-                    className={`rise-in mt-2 font-mono text-[0.6875rem] ${
+                    className={`rise-in mt-2 text-xs ${
                       pwned ? 'font-semibold text-danger' : breach !== 'checking' && breach.status === 'safe' ? 'text-success' : 'text-text-muted'
                     }`}
                   >
@@ -455,7 +455,7 @@ export default function AuthPage() {
                       aria-pressed={on}
                       aria-label={`${g.title[lang]} - ${g.who[lang]}`}
                       onClick={() => setAgeGroup(g.slug)}
-                      className={`rounded-md border py-2 font-mono text-xs font-semibold transition-[color,background-color,border-color,transform] duration-200 active:scale-95 ${
+                      className={`rounded-md border py-2 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-200 active:scale-95 ${
                         on
                           ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-300'
                           : 'border-border bg-surface-800 text-text-secondary hover:border-surface-500 hover:text-text-primary'

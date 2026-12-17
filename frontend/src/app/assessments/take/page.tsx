@@ -198,7 +198,7 @@ export default function TakeAssessmentPage() {
           </div>
         </Card>
 
-        <h2 className="mt-8 text-sm font-bold uppercase tracking-wide text-text-muted">
+        <h2 className="mt-8 text-sm font-bold text-text-muted">
           {tr('assessReview')} ({wrong.length}/{result.total} {tr('assessToReview')})
         </h2>
         <ul className="mt-3 flex flex-col gap-4">

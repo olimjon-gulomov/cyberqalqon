@@ -46,7 +46,7 @@ export default function AgePicker({
               <span className="num text-sm font-bold text-text-primary">{g.title[lang]}</span>
             </span>
             <span className="text-xs text-text-secondary">{g.who[lang]}</span>
-            {!compact && <span className="mt-0.5 hidden text-[0.6875rem] leading-snug text-text-muted lg:block">{g.description[lang]}</span>}
+            {!compact && <span className="mt-0.5 hidden text-xs leading-snug text-text-muted lg:block">{g.description[lang]}</span>}
           </button>
         );
       })}

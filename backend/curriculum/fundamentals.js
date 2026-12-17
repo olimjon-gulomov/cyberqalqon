@@ -31,7 +31,7 @@ U faqat "hakerlarga qarshi" emas. Kiber xavfsizlik - bu:
 - **Aniqlash** - huzur bo'layotgan hujumni tez ko'rish
 - **Tiklash** - hujumdan keyin ishlarni qayta boshlash
 
-> **Eslatma:** Xavfsizlik - bu mahsulot, lekin hech qachon 100% emas. Vazifa - xavfni qabul qilib bo'ladigan darajaga tushirish.`,
+> **Eslatma:** Xavfsizlik - bir marta sotib olinadigan mahsulot emas, balki doimiy jarayon va u hech qachon 100% bo'lmaydi. Vazifa - xavfni qabul qilib bo'ladigan darajaga tushirish.`,
       ru: `## Что такое кибербезопасность?
 
 Кибербезопасность - искусство защиты данных от несанкционированного доступа, кражи и повреждений.
@@ -42,7 +42,7 @@ U faqat "hakerlarga qarshi" emas. Kiber xavfsizlik - bu:
 - **Обнаружение** - быстрая фиксация идущей атаки
 - **Восстановление** - возврат к работе после атаки
 
-> **Важно:** безопасность - это продукт, но никогда не 100%. Задача - снизить риск до приемлемого уровня.`,
+> **Важно:** безопасность - это не продукт, который покупают один раз, а постоянный процесс, и 100% не бывает. Задача - снизить риск до приемлемого уровня.`,
     },
     exercises: [
       {
@@ -233,7 +233,7 @@ Bu uchtasi bir-biriga o'xshaydi, lekin turli narsa:
 Tahdid + Zaiflik = Risk
 \`\`\`
 
-Zaiflikni yopganingizda - risk tugaydi. Shuning uchun yangilanishlar (update) shunchaki "bezovta" emas.`,
+Zaiflikni yopganingizda - risk keskin kamayadi. Shuning uchun yangilanishlar (update) shunchaki "bezovta" emas.`,
       ru: `## Три термина - не путайте их
 
 Они похожи, но это разные вещи:
@@ -246,7 +246,7 @@ Zaiflikni yopganingizda - risk tugaydi. Shuning uchun yangilanishlar (update) sh
 Угроза + Уязвимость = Риск
 \`\`\`
 
-Закрыли уязвимость - риск исчезает. Поэтому обновления - это не «назойливость», а защита.`,
+Закрыли уязвимость - риск резко снижается. Поэтому обновления - это не «назойливость», а защита.`,
     },
     exercises: [
       {
@@ -345,7 +345,7 @@ Zaiflikni yopganingizda - risk tugaydi. Shuning uchun yangilanishlar (update) sh
 | **Вирус** | «Прилипает» к другому файлу и распространяется при запуске |
 | **Червь** | Сам распространяется по сети, без участия человека |
 | **Троянец** | Приходит под видом полезной программы |
-| **Рансомшифровальщик** | Шифрует файлы и требует деньги |
+| **Программа-вымогатель** | Шифрует файлы и требует деньги |
 
 > **Главное правило:** от ransomware надёжнее всего защищают резервные копии.`,
     },
@@ -359,14 +359,14 @@ Zaiflikni yopganingizda - risk tugaydi. Shuning uchun yangilanishlar (update) sh
         },
         options: [
           { id: 'a', uz: 'Trojan', ru: 'Троянец' },
-          { id: 'b', uz: 'Ransomware', ru: 'Рансомшифровальщик' },
+          { id: 'b', uz: 'Ransomware', ru: 'Программа-вымогатель' },
           { id: 'c', uz: 'Firewall', ru: 'Файрвол' },
           { id: 'd', uz: 'Cookie', ru: 'Cookie' },
         ],
         answer: 'b',
         explain: {
           uz: 'Ransomware (ransom = pul tikish) fayllarni shifrlab, ochish uchun to\'lov talab qiladi. Firewall - himoya vositasi, cookie - brauzer ma\'lumoti.',
-          ru: 'Рансомшифровальщик шифрует файлы и требует выкуп. Файрвол - средство защиты, cookie - данные браузера.',
+          ru: 'Программа-вымогатель шифрует файлы и требует выкуп. Файрвол - средство защиты, cookie - данные браузера.',
         },
       },
       {

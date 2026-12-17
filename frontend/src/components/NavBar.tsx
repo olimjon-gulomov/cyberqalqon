@@ -11,30 +11,23 @@ import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { Lang, LANGS, makeT } from '@/lib/i18n';
 import {
-  BookIcon,
-  BriefcaseIcon,
-  CodeIcon,
-  HomeIcon,
   SearchIcon,
   SignalOffIcon,
   SignalOnIcon,
-  TargetIcon,
-  UserIcon,
-  type IconProps,
 } from '@/components/icons';
 
-type NavItem = { href: string; label: string; Icon: (p: IconProps) => React.ReactElement; also?: string[] };
+type NavItem = { href: string; label: string; also?: string[] };
 
-// Six destinations (the bottom bar folds Interviews into Assessments). "Practice" is the challenge catalogue; mistake review
-// (/review) and the leaderboard live under Progress, and `also` keeps Progress
-// highlighted on those pages. The legacy /practice URL redirects to /review.
+// The logo is the way home, as on most sites, so the bar lists only places to
+// work. Mistake review and the leaderboard live under Progress, and `also`
+// keeps a destination highlighted on its sub-pages.
 const NAV: NavItem[] = [
-  { href: '/', label: 'navHome', Icon: HomeIcon },
-  { href: '/learn', label: 'navLearn', Icon: BookIcon },
-  { href: '/problems', label: 'navPractice', Icon: CodeIcon, also: ['/challenges'] },
-  { href: '/assessments', label: 'navAssessments', Icon: TargetIcon },
-  { href: '/interviews', label: 'navInterviews', Icon: BriefcaseIcon },
-  { href: '/profile', label: 'navProgress', Icon: UserIcon, also: ['/review', '/leaderboard', '/practice'] },
+  { href: '/learn', label: 'navLearn', also: ['/modules', '/kit'] },
+  { href: '/problems', label: 'navPractice', also: ['/challenges'] },
+  { href: '/labs', label: 'navLabs' },
+  { href: '/assessments', label: 'navAssessments' },
+  { href: '/interviews', label: 'navInterviews' },
+  { href: '/profile', label: 'navProgress', also: ['/review', '/leaderboard', '/practice'] },
 ];
 
 export default function NavBar() {
@@ -94,9 +87,7 @@ export default function NavBar() {
   };
 
   const isActive = (item: NavItem) =>
-    item.href === '/'
-      ? pathname === '/'
-      : [item.href, ...(item.also ?? [])].some(h => pathname.startsWith(h));
+    [item.href, ...(item.also ?? [])].some(h => pathname.startsWith(h));
 
   return (
     <>
@@ -107,7 +98,7 @@ export default function NavBar() {
           : 'border-border bg-surface-950/70 supports-[backdrop-filter]:bg-surface-950/60'
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label={tr('appName')}
@@ -120,7 +111,7 @@ export default function NavBar() {
           <Wordmark className="hidden text-[0.9375rem] min-[420px]:inline" />
         </Link>
 
-        <nav ref={navRef} aria-label={tr('tracks')} className="relative hidden items-center gap-0.5 sm:flex">
+        <nav ref={navRef} aria-label={tr('tracks')} className="relative hidden items-center lg:flex">
           {NAV.map(item => {
             const active = isActive(item);
             return (
@@ -128,18 +119,10 @@ export default function NavBar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`group flex items-center gap-1.5 rounded-md px-2.5 py-2 font-mono text-[0.75rem] font-medium tracking-wide transition-colors ${
-                  active
-                    ? 'text-text-primary'
-                    : 'text-text-secondary hover:bg-surface-800/80 hover:text-text-primary'
+                className={`flex h-16 items-center px-2.5 text-sm font-semibold transition-colors xl:px-3.5 ${
+                  active ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <item.Icon
-                  size={15}
-                  className={`hidden shrink-0 transition-[transform,color] duration-200 group-hover:-translate-y-px lg:block ${
-                    active ? 'text-cyan-400' : 'text-text-muted group-hover:text-cyan-400'
-                  }`}
-                />
                 {tr(item.label)}
               </Link>
             );
@@ -155,10 +138,10 @@ export default function NavBar() {
             aria-label={tr('searchOpen')}
             aria-keyshortcuts="Control+K Meta+K"
             title={tr('searchOpen')}
-            className="group flex h-9 items-center gap-2 rounded-lg px-2.5 text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary lg:border lg:border-border lg:pr-2 lg:hover:border-border-light"
+            className="group flex h-9 items-center gap-2 rounded-lg px-2.5 text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary xl:border xl:border-border xl:pr-2 xl:hover:border-border-light"
           >
             <SearchIcon size={17} className="transition-transform duration-200 group-hover:scale-110" />
-            <kbd className="hidden font-sans text-[0.6875rem] text-text-muted lg:block">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+            <kbd className="hidden font-sans text-xs text-text-muted xl:block">{mac ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
           <ThemeToggle />
 
@@ -171,7 +154,7 @@ export default function NavBar() {
               <LowBandwidthToggle on={lowBandwidth} toggle={() => setLowBandwidth(!lowBandwidth)} label={tr('lowBandwidth')} />
               <Link
                 href="/auth"
-                className="ml-1 rounded-lg bg-cyan-400 px-3.5 py-2 text-[0.8125rem] font-bold text-text-inverse transition-[background-color,transform] hover:bg-cyan-300 active:scale-[0.97]"
+                className="ml-1 rounded-md bg-cyan-400 px-4 py-2 text-sm font-bold text-text-inverse transition-[background-color,transform] hover:bg-cyan-300 active:scale-[0.97]"
               >
                 {tr('login')}
               </Link>
@@ -224,7 +207,7 @@ function LangToggle({
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`relative z-10 min-w-9 px-2 py-2 text-[0.6875rem] font-bold uppercase tracking-wide transition-colors duration-200 ${
+          className={`relative z-10 min-w-9 px-2 py-2 text-xs font-bold uppercase transition-colors duration-200 ${
             lang === l ? 'text-cyan-300' : 'text-text-muted hover:text-text-secondary'
           }`}
         >

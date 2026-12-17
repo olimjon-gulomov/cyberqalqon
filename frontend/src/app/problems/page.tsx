@@ -87,10 +87,8 @@ const errText = (e: unknown) =>
   e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
 
 const chipClass = (active: boolean) =>
-  `inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-    active
-      ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
-      : 'border-border bg-surface-800 text-text-muted hover:text-text-primary'
+  `inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${
+    active ? 'bg-cyan-400 text-text-inverse' : 'bg-surface-800 text-text-secondary hover:bg-surface-700 hover:text-text-primary'
   }`;
 
 /**
@@ -598,7 +596,7 @@ export default function ProblemsPage() {
             </Card>
           ) : (
             <>
-              <ul className="flex flex-col gap-2" role="list">
+              <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-900" role="list">
                 {problems.map(p => {
                   const id = `${p.module_slug}::${p.exercise_id}`;
                   const active = id === selectedId;
@@ -608,15 +606,7 @@ export default function ProblemsPage() {
                         type="button"
                         onClick={() => selectProblem(p)}
                         aria-current={active ? 'true' : undefined}
-                        className={`w-full rounded-lg border px-4 py-3 text-left transition-colors ${
-                          active
-                            ? 'border-cyan-500/40 bg-cyan-500/[0.06]'
-                            : p.solved
-                              ? 'border-success/30 bg-surface-900 hover:border-success/50'
-                              : p.attempted
-                                ? 'border-warning/30 bg-surface-900 hover:border-warning/50'
-                                : 'border-border bg-surface-900 hover:border-border-light'
-                        }`}
+                        className={`w-full px-5 py-4 text-left transition-colors ${active ? 'bg-surface-700' : 'hover:bg-surface-800'}`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -638,14 +628,12 @@ export default function ProblemsPage() {
                               )}
                             </div>
                             <p
-                              className={`line-clamp-2 text-sm font-medium leading-relaxed ${
-                                active ? 'text-white' : 'text-text-primary'
-                              }`}
+                              className="line-clamp-2 text-base font-medium leading-snug text-text-primary"
                             >
                               {p.question}
                             </p>
-                            <p className="mt-1 truncate text-xs text-text-muted">
-                              {p.domain_title} · {p.module_title}
+                            <p className="mt-1 truncate text-sm text-text-muted">
+                              {p.module_title}
                             </p>
                           </div>
                           <ChevronRightIcon size={16} className="mt-1 shrink-0 text-text-muted" />
@@ -731,7 +719,7 @@ export default function ProblemsPage() {
                     the skill being practised, and difficulty/status come from
                     the curriculum and the learner's own attempts. No invented
                     scenario prose - the exercise's own question is the task. */}
-                <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+                <p className="text-xs font-semibold text-text-muted">
                   {tr('missionBrief')}
                 </p>
                 <h2 className="mt-1 text-base font-bold leading-snug text-white">

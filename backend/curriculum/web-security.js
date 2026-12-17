@@ -27,7 +27,7 @@ module.exports = [
 
 **SQL injection** - sayt foydalanuvchi kiritgan matnni to'g'ridan-to'g'ri SQL so'roviga qo'shib yuboradi va shu matn so'rov mantiqini "buzib yuboradi".
 
-Klassik namuna - kirish formasiga shunday matn tushadi:
+Klassik namuna - parol maydoniga shunday matn yoziladi:
 
 \`\`\`
 ' OR '1'='1
@@ -40,7 +40,7 @@ Mantiqiy shart doimiy ravishda to'g'ri chiqadi va kirish tekshiruvi chetlab o'ti
 
 **SQL injection** - сайт подставляет введённый пользователем текст прямо в SQL-запрос, и пользователь может «сломать» логику запроса.
 
-Классический пример - в поле логина появляется такой текст:
+Классический пример - в поле пароля вводят такой текст:
 
 \`\`\`
 ' OR '1'='1
@@ -75,8 +75,8 @@ Mantiqiy shart doimiy ravishda to'g'ri chiqadi va kirish tekshiruvi chetlab o'ti
         type: 'mc',
         code: "' OR '1'='1",
         q: {
-          uz: 'Bu matn kirish formasiga kiritilsa, nima bo\'ladi?',
-          ru: 'Что произойдёт, если ввести этот текст в поле входа?',
+          uz: 'Zaif kirish formasida bu matn parol maydoniga yozilsa, nima bo\'ladi?',
+          ru: 'Что произойдёт, если ввести этот текст в поле пароля уязвимой формы входа?',
         },
         options: [
           { id: 'a', uz: 'So\'rov sharti doim to\'g\'ri bo\'lib qoladi va kirish tekshiruvi chetlab o\'tadi', ru: 'Условие запроса становится всегда истинным, и проверка входа обходится' },

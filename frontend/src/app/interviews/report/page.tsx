@@ -225,7 +225,7 @@ export default function InterviewReportPage() {
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="truncate text-text-secondary">{s.label}</span>
                     <span
-                      className={`shrink-0 text-[0.6875rem] font-semibold ${
+                      className={`shrink-0 text-xs font-semibold ${
                         s.status === 'strong' ? 'text-success' : s.status === 'ok' ? 'text-warning' : 'text-danger'
                       }`}
                     >
@@ -236,7 +236,7 @@ export default function InterviewReportPage() {
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-700">
                       <div className={`h-full rounded-full ${scoreTone(s.score)}`} style={{ width: `${Math.max(4, s.score)}%` }} />
                     </div>
-                    <span className="num w-10 text-right text-[0.6875rem] text-text-muted">
+                    <span className="num w-10 text-right text-xs text-text-muted">
                       {s.ok}/{s.total}
                     </span>
                   </div>

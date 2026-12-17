@@ -44,7 +44,7 @@ export default function InterviewsPage() {
           <span aria-hidden="true" className="absolute left-[0.9375rem] top-4 bottom-4 w-px bg-border sm:left-4 sm:right-4 sm:top-[0.9375rem] sm:bottom-auto sm:h-px sm:w-auto" />
           {steps.map((k, i) => (
             <li key={k} className="stagger-item relative flex items-start gap-3 sm:flex-col sm:gap-2.5" style={{ ['--i' as string]: i }}>
-              <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-cyan-400/40 bg-bg font-mono text-xs font-bold text-cyan-300">
+              <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-cyan-400/40 bg-bg text-xs font-bold text-cyan-300">
                 {i + 1}
               </span>
               <span className="pt-1.5 text-sm leading-snug text-text-secondary sm:pt-0">{tr(k)}</span>
@@ -148,7 +148,7 @@ export default function InterviewsPage() {
                     <span className={`hidden text-xs font-semibold sm:block ${VERDICT[h.verdict].tone}`}>{tr(VERDICT[h.verdict].label)}</span>
                     <span className="hidden gap-3 sm:flex" aria-hidden="true">
                       {DIMS.slice(0, 3).map(d => (
-                        <span key={d.key} className="text-[0.6875rem] text-text-muted">
+                        <span key={d.key} className="text-xs text-text-muted">
                           {tr(d.label).slice(0, 1)} <span className="num font-semibold text-text-secondary">{h.dims?.[d.key] ?? 0}</span>
                         </span>
                       ))}

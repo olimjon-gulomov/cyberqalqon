@@ -4,7 +4,6 @@ import {
   defaultOpenDomain,
   domainStatus,
   filterDirectory,
-  nextCheckpoint,
   pathTotals,
 } from './directory.ts';
 import type { LearningPath, PathModule } from './api.ts';
@@ -128,27 +127,6 @@ test('default open domain follows the continue target', () => {
   assert.equal(defaultOpenDomain([path], 'permissions'), 'linux');
   assert.equal(defaultOpenDomain([path], null), null);
   assert.equal(defaultOpenDomain([path], 'nope'), null);
-});
-
-test('next checkpoint prefers an unlocked assessment and skips locked ones', () => {
-  const withCp: LearningPath = {
-    ...path,
-    domains: [
-      {
-        ...path.domains[0],
-        modules: [
-          ...path.domains[0].modules,
-          mod({ slug: 'net-check', state: 'locked', kind: 'checkpoint' }),
-        ],
-      },
-      {
-        ...path.domains[1],
-        modules: [...path.domains[1].modules, mod({ slug: 'linux-check', state: 'current', kind: 'checkpoint' })],
-      },
-    ],
-  };
-  assert.deepEqual(nextCheckpoint([withCp]), { slug: 'linux-check', domainTitle: 'Linux' });
-  assert.equal(nextCheckpoint([path]), null);
 });
 
 test('domain status is derived from module states', () => {

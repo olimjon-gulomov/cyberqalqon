@@ -17,8 +17,8 @@ import {
 // leaderboard are reached from Progress (`also` keeps it highlighted there).
 const TABS = [
   { href: '/', label: 'navHome', Icon: HomeIcon, also: [] as string[] },
-  { href: '/learn', label: 'navLearn', Icon: BookIcon, also: [] as string[] },
-  { href: '/problems', label: 'navPractice', Icon: CodeIcon, also: ['/challenges'] as string[] },
+  { href: '/learn', label: 'navLearn', Icon: BookIcon, also: ['/modules', '/kit'] as string[] },
+  { href: '/problems', label: 'navPractice', Icon: CodeIcon, also: ['/challenges', '/labs'] as string[] },
   { href: '/assessments', label: 'navAssessments', Icon: TargetIcon, also: ['/interviews'] as string[] },
   { href: '/profile', label: 'navProgress', Icon: UserIcon, also: ['/review', '/leaderboard', '/practice'] },
 ] as const;
@@ -32,7 +32,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label={tr('tracks')}
-      className="fixed inset-x-0 bottom-0 z-nav border-t border-border bg-surface-950/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface-950/80 sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-nav border-t border-border bg-surface-950/90 backdrop-blur-md supports-[backdrop-filter]:bg-surface-950/80 lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <ul ref={listRef} className="relative mx-auto flex max-w-3xl items-stretch">
@@ -45,7 +45,7 @@ export default function BottomNav() {
               <Link
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex h-14 flex-col items-center justify-center gap-1 px-0.5 text-[0.625rem] font-semibold transition-colors ${
+                className={`flex h-14 flex-col items-center justify-center gap-1 px-0.5 text-[0.6875rem] font-semibold transition-colors ${
                   active ? 'text-cyan-300' : 'text-text-muted'
                 }`}
               >

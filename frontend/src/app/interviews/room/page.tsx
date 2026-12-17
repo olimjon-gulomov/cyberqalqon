@@ -84,7 +84,7 @@ function Options({
             }`}
           >
             <span
-              className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border font-mono text-xs font-bold transition-colors ${
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border text-sm font-bold transition-colors ${
                 on ? 'border-cyan-400 bg-cyan-400 text-text-inverse' : 'border-border text-text-muted group-hover:border-surface-500'
               }`}
             >
@@ -425,7 +425,7 @@ export default function InterviewRoomPage() {
                       style={{ width: `${fillPct}%` }}
                     />
                   </div>
-                  <p className={`mt-1 truncate text-[0.6875rem] font-semibold ${i === round ? 'text-text-primary' : 'text-text-muted'}`}>
+                  <p className={`mt-1 truncate text-xs font-semibold ${i === round ? 'text-text-primary' : 'text-text-muted'}`}>
                     {done && <CheckIcon size={10} className="mr-0.5 inline text-cyan-400" />}
                     {tr(ROUND_LABEL[r.kind])}
                   </p>
@@ -436,7 +436,7 @@ export default function InterviewRoomPage() {
           <div
             role="timer"
             aria-label={tr('ivTimeLeft')}
-            className={`flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-sm font-bold tabular-nums transition-colors ${
+            className={`flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-bold tabular-nums transition-colors ${
               danger ? 'border-danger/60 bg-danger/10 text-danger' : warn ? 'border-warning/50 bg-warning/10 text-warning' : 'border-border text-text-primary'
             }`}
           >
@@ -455,7 +455,7 @@ export default function InterviewRoomPage() {
             </span>
             <div>
               <p className="text-sm font-bold text-text-primary">{tr('ivInterviewer')}</p>
-              <p className="text-[0.6875rem] text-text-muted">{session.role.title}</p>
+              <p className="text-xs text-text-muted">{session.role.title}</p>
             </div>
           </div>
           <div className="flex-1 overflow-y-auto px-3 py-4" aria-live="polite">
@@ -586,7 +586,7 @@ export default function InterviewRoomPage() {
                 </div>
                 <ul className="mt-4 flex flex-col gap-1.5">
                   {current.task.tests.filter(t => !t.hidden).map((t, i) => (
-                    <li key={i} className="overflow-x-auto rounded-md border border-border bg-surface-950 p-2.5 font-mono text-[0.6875rem] leading-relaxed text-text-secondary">
+                    <li key={i} className="overflow-x-auto rounded-md border border-border bg-surface-950 p-2.5 text-xs leading-relaxed text-text-secondary">
                       <div className="whitespace-pre-wrap break-all text-text-primary">{formatCall(current.task.entry, t.args)}</div>
                       <div>→ {JSON.stringify(t.expected)}</div>
                     </li>

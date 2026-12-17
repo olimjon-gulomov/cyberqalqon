@@ -50,7 +50,7 @@ export default function ActivityMap({ activity, today }: { activity: ActivityDay
           />
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-end font-mono text-[0.6875rem] text-text-muted">
+      <div className="mt-3 flex items-center justify-end text-xs text-text-muted">
         <span aria-hidden="true" className="flex items-center gap-1">
           {tr('activityLess')}
           {FILL.map((f, i) => (

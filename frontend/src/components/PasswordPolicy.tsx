@@ -39,7 +39,7 @@ export default function PasswordPolicy({
     <div className="rounded-md border border-border bg-surface-950/50 p-3" aria-live="polite">
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
         {checks.map(c => (
-          <li key={c.key} className={`flex items-center gap-1.5 font-mono text-[0.6875rem] ${c.ok ? 'text-success' : 'text-text-muted'}`}>
+          <li key={c.key} className={`flex items-center gap-1.5 text-xs ${c.ok ? 'text-success' : 'text-text-muted'}`}>
             {c.ok ? <CheckIcon size={13} /> : <CloseIcon size={13} />}
             {tr(c.key)}
           </li>
@@ -47,7 +47,7 @@ export default function PasswordPolicy({
       </ul>
 
       <p
-        className={`mt-2.5 border-t border-border/60 pt-2 font-mono text-[0.6875rem] ${
+        className={`mt-2.5 border-t border-border/60 pt-2 text-xs ${
           breach && breach !== 'checking' && breach.status === 'pwned'
             ? 'font-semibold text-danger'
             : breach && breach !== 'checking' && breach.status === 'safe'
@@ -65,7 +65,7 @@ export default function PasswordPolicy({
                 ? tr('pwnedUnknown')
                 : tr('pwnedIdle')}
       </p>
-      <p className="mt-1 text-[0.6875rem] leading-snug text-text-muted">{tr('pwnedPrivacy')}</p>
+      <p className="mt-1 text-xs leading-snug text-text-muted">{tr('pwnedPrivacy')}</p>
     </div>
   );
 }

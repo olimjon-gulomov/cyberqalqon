@@ -79,13 +79,13 @@ function SkillMatrix({ stats }: { stats: StatsPayload }) {
         <h2 id="skills-h" className="text-base font-bold tracking-tight text-text-primary">
           {tr('skillsMatrixTitle')}
         </h2>
-        <span className="text-[0.6875rem] text-text-muted">{tr('skillsMatrixHint')}</span>
+        <span className="text-xs text-text-muted">{tr('skillsMatrixHint')}</span>
       </div>
 
       {/* Improvement over time - hidden when either 7-day window has too few
           graded answers, because a number off two answers is noise. */}
       <div className="mb-2.5 rounded-lg border border-border bg-surface-900 px-3.5 py-2.5">
-        <p className="text-[0.6875rem] font-bold uppercase tracking-wide text-text-muted">
+        <p className="text-xs font-bold text-text-muted">
           {tr('trendTitle')}
         </p>
         {trend ? (
@@ -126,7 +126,7 @@ function SkillMatrix({ stats }: { stats: StatsPayload }) {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-text-primary">{s.title}</p>
-                  <p className="num mt-1 flex items-center gap-2 text-[0.6875rem] text-text-muted">
+                  <p className="num mt-1 flex items-center gap-2 text-xs text-text-muted">
                     <span>
                       {s.modules_completed}/{s.modules_total} {tr('modulesDone')}
                     </span>
@@ -147,7 +147,7 @@ function SkillMatrix({ stats }: { stats: StatsPayload }) {
           })}
         </ul>
       </div>
-      <p className="mt-1.5 px-1 text-[0.6875rem] leading-relaxed text-text-muted">
+      <p className="mt-1.5 px-1 text-xs leading-relaxed text-text-muted">
         {tr('skillsRuleBody')}
       </p>
     </section>
@@ -222,7 +222,7 @@ function HistoryCard({ lang }: { lang: Lang }) {
   return (
     <Card className="mt-6 overflow-hidden">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 pt-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">{tr('historyTitle')}</p>
+        <p className="text-xs font-bold text-text-secondary">{tr('historyTitle')}</p>
         <p className="num text-xs text-text-muted">
           {tr('historyCorrect')}: {totals.correct} · {tr('historyWrong')}: {totals.wrong}
         </p>
@@ -380,7 +380,7 @@ function KpiStrip({ stats }: { stats: StatsPayload }) {
     <dl className="grid grid-cols-2 divide-border overflow-hidden rounded-lg border border-border bg-surface-900 sm:grid-cols-4 sm:divide-x [&>div]:border-border max-sm:[&>div:nth-child(n+3)]:border-t max-sm:[&>div:nth-child(even)]:border-l">
       {items.map(({ Icon, label, value, suffix, sub, tone }, i) => (
         <div key={label} className="stagger-item p-4" style={stagger(i)}>
-          <dt className="flex items-center gap-1.5 font-mono text-[0.6875rem] uppercase tracking-wider text-text-muted">
+          <dt className="flex items-center gap-1.5 text-xs text-text-muted">
             <Icon size={14} /> {label}
           </dt>
           <dd className={`num mt-1.5 text-2xl font-bold ${tone}`}>{value === null ? '-' : <CountUp value={value} suffix={suffix} />}</dd>
@@ -398,7 +398,7 @@ function TracksTable({ tracks }: { tracks: Track[] }) {
   const stateKey = { not_started: 'masteryNotStarted', practising: 'masteryPractising', mastered: 'masteryMastered' } as const;
   return (
     <Card className="overflow-hidden">
-      <div className="hidden grid-cols-[minmax(0,1fr)_7rem_11rem_7rem] gap-3 border-b border-border/60 bg-surface-950/40 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-text-muted md:grid">
+      <div className="hidden grid-cols-[minmax(0,1fr)_7rem_11rem_7rem] gap-3 border-b border-border/60 bg-surface-950/40 px-4 py-2 text-xs text-text-muted md:grid">
         <span>{tr('colTrack')}</span>
         <span>{tr('colLessons')}</span>
         <span>{tr('colMastery')}</span>
@@ -530,8 +530,8 @@ export default function ProfilePage() {
           <h1 className="truncate text-2xl font-bold tracking-tight text-text-primary">{user.display_name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <Badge>{tier}</Badge>
-            <span className="num font-mono text-xs text-text-muted">Lv.{level.level}</span>
-            <span className="num font-mono text-xs text-text-muted">{level.intoLevel}/{level.toNext} XP</span>
+            <span className="num text-sm text-text-muted">Lv.{level.level}</span>
+            <span className="num text-sm text-text-muted">{level.intoLevel}/{level.toNext} XP</span>
           </div>
           <div className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-sm bg-surface-700" aria-hidden="true">
             <div className="fill-x h-full bg-cyan-400" style={{ transform: `scaleX(${level.intoLevel / level.toNext})`, transformOrigin: 'left' }} />
@@ -549,7 +549,7 @@ export default function ProfilePage() {
             aria-selected={tab === t.key}
             aria-controls={`panel-${t.key}`}
             onClick={() => selectTab(t.key)}
-            className={`shrink-0 px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+            className={`shrink-0 px-4 py-2.5 text-base font-semibold transition-colors ${
               tab === t.key ? 'text-text-primary' : 'text-text-muted hover:text-text-primary'
             }`}
           >
@@ -571,17 +571,17 @@ export default function ProfilePage() {
             {!stats ? <Skeleton className="h-24 w-full" /> : <KpiStrip stats={stats} />}
 
             <Card className="p-4">
-              <h2 className="mb-3 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{tr('activityTitle')}</h2>
+              <h2 className="mb-3 text-xs font-semibold text-text-muted">{tr('activityTitle')}</h2>
               {activity ? (
                 <div className="flex flex-wrap items-start justify-between gap-x-12 gap-y-5">
                   <ActivityMap activity={activity} today={appDayKey()} />
                   <dl className="grid grid-cols-3 gap-x-8 gap-y-4 sm:grid-cols-1 sm:border-l sm:border-border sm:pl-8">
                     <div>
-                      <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-text-muted">{tr('activityAnswers')}</dt>
+                      <dt className="text-xs text-text-muted">{tr('activityAnswers')}</dt>
                       <dd className="num text-2xl font-bold text-text-primary">{activity.reduce((n, a) => n + a.answers, 0)}</dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-text-muted">{tr('activityActive')}</dt>
+                      <dt className="text-xs text-text-muted">{tr('activityActive')}</dt>
                       <dd className="num text-2xl font-bold text-text-primary">{activity.filter(a => a.answers > 0).length}</dd>
                     </div>
                   </dl>
@@ -591,7 +591,7 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <Card className="flex flex-col p-4">
-                <h2 className="mb-3 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{tr('nextUpTitle')}</h2>
+                <h2 className="mb-3 text-xs font-semibold text-text-muted">{tr('nextUpTitle')}</h2>
                 {!tracks ? (
                   <Skeleton className="h-16 w-full" />
                 ) : next && next.next ? (
@@ -613,7 +613,7 @@ export default function ProfilePage() {
               </Card>
 
               <Card className="flex flex-col p-4">
-                <h2 className="mb-3 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{tr('sharpenTitle')}</h2>
+                <h2 className="mb-3 text-xs font-semibold text-text-muted">{tr('sharpenTitle')}</h2>
                 {!stats ? (
                   <Skeleton className="h-16 w-full" />
                 ) : stats.weak_topics.some(t => t.accuracy < 80) ? (
@@ -640,7 +640,7 @@ export default function ProfilePage() {
             </div>
 
             <Card className="overflow-hidden">
-              <h2 className="px-4 pt-3 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{tr('achievements')}</h2>
+              <h2 className="px-4 pt-3 text-xs font-semibold text-text-muted">{tr('achievements')}</h2>
               {!stats || stats.achievements.length === 0 ? (
                 <p className="px-4 pb-4 pt-2 text-sm text-text-muted">{tr('achievementsEmpty')}</p>
               ) : (

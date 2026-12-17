@@ -108,10 +108,7 @@ export function SectionHeading({
 }) {
   return (
     <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      {/* A real heading step (17px) above the 15px body - the old `text-sm`
-          (13px) heading sat *below* body size, so every section read as a
-          caption instead of a landmark. Weight + white carry the rest. */}
-      <h2 className="text-lg font-bold tracking-tight text-text-primary before:mr-2 before:font-mono before:text-cyan-400 before:content-['>']">{children}</h2>
+      <h2 className="text-xl font-bold tracking-tight text-text-primary ">{children}</h2>
       {action}
     </div>
   );
@@ -121,12 +118,12 @@ export function SectionHeading({
 type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'xp' | 'danger';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'border border-border bg-surface-800 text-text-muted',
-  primary: 'border border-cyan-500/30 bg-cyan-500/10 text-cyan-300',
-  success: 'border border-success/30 bg-success/10 text-success',
-  warning: 'border border-warning/30 bg-warning/10 text-warning',
-  xp: 'border border-warning/30 bg-warning/10 text-warning',
-  danger: 'border border-danger/30 bg-danger/10 text-danger',
+  neutral: 'bg-surface-800 text-text-secondary',
+  primary: 'bg-cyan-500/[0.14] text-cyan-300',
+  success: 'bg-success/[0.14] text-success',
+  warning: 'bg-warning/[0.14] text-warning',
+  xp: 'bg-warning/[0.14] text-warning',
+  danger: 'bg-danger/[0.14] text-danger',
 };
 
 export function Badge({
@@ -139,7 +136,7 @@ export function Badge({
   className?: string;
 }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider ${BADGE_TONES[tone]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-semibold ${BADGE_TONES[tone]} ${className}`}>
       {children}
     </span>
   );
@@ -159,7 +156,7 @@ export function DifficultyTag({ level, label, className = '' }: { level: Difficu
   const fill = n === 1 ? 'bg-success' : n === 2 ? 'bg-warning' : 'bg-danger';
   const text = n === 1 ? 'text-success' : n === 2 ? 'text-warning' : 'text-danger';
   return (
-    <span className={`inline-flex items-center gap-1.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider ${text} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${text} ${className}`}>
       <span aria-hidden="true" className="flex items-end gap-px">
         {[1, 2, 3].map(i => (
           <span key={i} className={`w-[3px] rounded-[1px] ${i <= n ? fill : 'bg-border-light'}`} style={{ height: 4 + i * 3 }} />
@@ -225,7 +222,7 @@ type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 // chosen emoji; initials read as a professional account marker and carry no
 // cartoon character into the interface.
 const AVATAR_SIZES: Record<AvatarSize, string> = {
-  xs: 'h-6 w-6 text-[0.625rem] rounded-md',
+  xs: 'h-6 w-6 text-[0.6875rem] rounded-md',
   sm: 'h-8 w-8 text-xs rounded-md',
   md: 'h-10 w-10 text-sm rounded-lg',
   lg: 'h-12 w-12 text-base rounded-lg',

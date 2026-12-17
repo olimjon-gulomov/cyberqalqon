@@ -1,12 +1,10 @@
 'use client';
-import { stagger } from '@/lib/motion';
 import { ContentIcon } from '@/components/icons';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { Track, TracksPayload, fetchTracks } from '@/lib/api';
-import { Badge, ButtonLink, Card, SectionHeading, Skeleton } from '@/components/ui';
+import { Badge, ButtonLink, Progress, SectionHeading, Skeleton } from '@/components/ui';
 
 /**
  * Learning tracks with two separate measures per track: completion (lessons
@@ -14,81 +12,45 @@ import { Badge, ButtonLink, Card, SectionHeading, Skeleton } from '@/components/
  * backend/lib/mastery.js). They are shown side by side so one is never
  * mistaken for the other.
  */
-function TrackCard({ track, tr }: { track: Track; tr: (k: string) => string }) {
+function TrackRow({ track, tr }: { track: Track; tr: (k: string) => string }) {
   const { completion, mastery } = track;
-  const pct = completion.total ? Math.round((completion.completed / completion.total) * 100) : 0;
   const state = mastery?.state ?? 'not_started';
   const stateLabel =
     state === 'mastered' ? tr('masteryMastered') : state === 'practising' ? tr('masteryPractising') : tr('masteryNotStarted');
 
   return (
-    <Card hover className="group/track flex h-full flex-col p-3.5 sm:p-4">
-      <div className="flex items-start gap-3">
-        {/* Icon on its own tile: gives every card the same anchor point. */}
-        <span
-          aria-hidden="true"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cyan-500/25 bg-cyan-500/[0.08] text-cyan-300 transition-colors group-hover/track:border-cyan-500/45"
-        >
-          <ContentIcon name={track.icon} size={21} />
-        </span>
-        <div className="min-w-0 flex-1">
-          {/* needs_review is an editorial status for the content team, not
-              something a learner can act on, so it is not shown here. */}
-          <div>
-            <h3 className="text-[0.9375rem] font-bold leading-snug text-text-primary">{track.title}</h3>
-          </div>
-          {/* Hidden on phones: eight descriptions made the dashboard a very long scroll. */}
-          <p className="mt-1 hidden text-xs leading-relaxed text-text-secondary sm:block">{track.description}</p>
-        </div>
-      </div>
-
-      {/* The two measures side by side, each in its own column, so completion
-          and mastery are read as separate numbers. */}
-      <div className="mt-3.5 grid grid-cols-2 gap-4 rounded-md border border-border bg-surface-950/40 px-3 py-2.5">
+    <li className="grid gap-x-8 gap-y-3.5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_10rem_11rem_auto] lg:items-center">
+      <div className="flex items-start gap-4">
+        <ContentIcon name={track.icon} size={24} className="mt-0.5 shrink-0 text-cyan-300" />
+        {/* needs_review is an editorial status for the content team, not
+            something a learner can act on, so it is not shown here. */}
         <div className="min-w-0">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="label">{tr('trackLessons')}</span>
-            <span className="num text-xs font-semibold text-text-primary">
-              {completion.completed}/{completion.total}
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label={track.title}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={pct}
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-800"
-          >
-            <div className="h-full rounded-full bg-cyan-400" style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-        <div className="min-w-0 border-l border-border pl-4">
-          <span className="label block">{tr('trackMastery')}</span>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Badge tone={state === 'mastered' ? 'success' : state === 'practising' ? 'primary' : 'neutral'}>{stateLabel}</Badge>
-            {mastery && mastery.distinct > 0 && (
-              <span className="num text-[0.6875rem] text-text-muted">
-                {mastery.distinct} {tr('masteryExercises')} · {mastery.accuracy ?? 0}%
-              </span>
-            )}
-          </div>
+          <h3 className="text-lg font-bold leading-snug text-text-primary">{track.title}</h3>
+          <p className="mt-0.5 max-w-[60ch] text-sm leading-relaxed text-text-secondary max-sm:hidden">{track.description}</p>
         </div>
       </div>
-
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3.5">
+      <div>
+        <p className="mb-1.5 flex justify-between text-sm text-text-secondary">
+          {tr('trackLessons')} <span className="num font-semibold text-text-primary">{completion.completed}/{completion.total}</span>
+        </p>
+        <Progress value={completion.completed} max={completion.total} label={`${tr('trackLessons')}: ${track.title}`} />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-secondary max-sm:hidden lg:block">
+        <span className="lg:mb-1 lg:block">{tr('trackMastery')}</span>
+        <span className={`font-semibold ${state === 'mastered' ? 'text-success' : state === 'practising' ? 'text-cyan-300' : 'text-text-muted'}`}>{stateLabel}</span>
+        {mastery && mastery.distinct > 0 && <span className="num text-text-muted lg:ml-2">{mastery.accuracy ?? 0}%</span>}
+      </div>
+      <div className="flex items-center gap-2 max-lg:flex-row-reverse max-lg:justify-end lg:w-52 lg:justify-end">
+        <ButtonLink href={`/problems?track=${track.slug}`} size="sm" variant="ghost" aria-label={`${tr('trackPractice')}: ${track.title}`}>{tr('trackPractice')}</ButtonLink>
         {track.next ? (
-          <ButtonLink href={`/modules/${track.next.slug}`} size="sm">
+          <ButtonLink href={`/modules/${track.next.slug}`} size="sm" variant="secondary" aria-label={`${tr(completion.completed > 0 ? 'trackContinue' : 'trackStart')}: ${track.title}`}>
             {completion.completed > 0 ? tr('trackContinue') : tr('trackStart')}
           </ButtonLink>
         ) : (
           <Badge tone="success">{tr('trackCompleted')}</Badge>
         )}
-        <Link href={`/problems?track=${track.slug}`} className="inline-flex h-9 items-center rounded-md px-3 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/10">
-          {tr('trackPractice')}
-        </Link>
       </div>
-    </Card>
+    </li>
   );
 }
 
@@ -116,16 +78,12 @@ export default function TracksSection() {
       <SectionHeading>
         <span id="tracks-h">{tr('tracksTitle')}</span>
       </SectionHeading>
-      <p className="-mt-1 mb-3 text-xs text-text-muted">{tr('masteryRule')}</p>
+      <p className="-mt-1 mb-5 max-w-[70ch] text-base text-text-secondary">{tr('masteryRule')}</p>
       {!data ? (
         <Skeleton className="h-40 w-full" />
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {data.tracks.map((t, i) => (
-            <li key={t.slug} className="stagger-item" style={stagger(i)}>
-              <TrackCard track={t} tr={tr} />
-            </li>
-          ))}
+        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-900">
+          {data.tracks.map(t => <TrackRow key={t.slug} track={t} tr={tr} />)}
         </ul>
       )}
     </section>

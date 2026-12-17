@@ -199,7 +199,7 @@ export default function HintLadder({
   return (
     <div className={`rounded-lg border border-border bg-surface-950/50 px-3 py-2.5 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
           <EyeIcon size={13} aria-hidden="true" /> {tr('hintsLabel')}
         </p>
         <div className="flex gap-2">

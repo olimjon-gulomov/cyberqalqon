@@ -962,3 +962,28 @@ export function finishInterview(id: string, answers: InterviewAnswers, lang: str
     body: JSON.stringify(answers),
   });
 }
+
+// ── Prep kits (one plan per job role) ─────────────────────────────────────────
+export interface KitItem { slug: string; title: string; done: boolean }
+export interface Kit {
+  slug: string;
+  icon: string;
+  level: 'junior' | 'middle';
+  title: string;
+  summary: string;
+  minutes: number;
+  rounds: { kind: InterviewRoundKind; minutes: number }[];
+  lessons: KitItem[];
+  /** Lab ids; solved labs are known to the browser only. */
+  labs: string[];
+  challenges: (KitItem & { difficulty: ChallengeDifficulty })[];
+  assessments: KitItem[];
+  interview: { best: number | null };
+  next_lesson: { slug: string; title: string } | null;
+  done: number;
+  total: number;
+}
+
+export function fetchKits(lang: string) {
+  return req<{ kits: Kit[] }>(`/kits?lang=${lang}`);
+}

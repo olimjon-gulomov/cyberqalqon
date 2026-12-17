@@ -66,8 +66,8 @@ function Shell({ children }: { children: ReactNode }) {
         tabIndex={-1}
         className={
           test
-            ? `mx-auto flex w-full flex-1 flex-col px-4 pb-24 pt-5 focus:outline-none sm:px-6 sm:pb-8 sm:pt-6 lg:px-8 lg:pb-8 lg:pt-8 ${width}`
-            : `mx-auto w-full flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-6 sm:pb-16 sm:pt-8 lg:px-8 lg:pt-10 ${width}`
+            ? `mx-auto flex w-full flex-1 flex-col px-4 pb-24 pt-5 focus:outline-none sm:px-6 sm:pt-6 lg:px-8 lg:pb-8 ${width}`
+            : `mx-auto w-full flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-6 sm:pt-8 lg:px-8 lg:pb-20 lg:pt-10 ${width}`
         }
       >
         {children}
@@ -82,7 +82,7 @@ function Footer() {
   const { lang } = useApp();
   const tr = makeT(lang);
   return (
-    <footer className="mx-auto hidden w-full max-w-7xl px-4 pb-8 sm:block sm:px-6 lg:px-8">
+    <footer className="mx-auto hidden w-full max-w-7xl px-4 pb-8 lg:block sm:px-6 lg:px-8">
       <div className="flex items-center justify-between gap-4 border-t border-border/60 pt-5 text-xs text-text-muted">
         <p>CyberQalqon | {tr('tagline')}</p>
         <nav className="flex gap-4">

@@ -9,6 +9,9 @@
  * code changes required - the UI renders whatever this registry returns.
  */
 
+const fs = require('fs');
+const path = require('path');
+
 const FILES = [
   { file: 'fundamentals', domain: 'fundamentals' },
   { file: 'networking', domain: 'networking' },
@@ -156,10 +159,29 @@ const DOMAINS = [
     description: { uz: "Python asoslari va xavfsizlikni avtomatlashtirish.", ru: 'Основы Python и автоматизация безопасности.' } },
 ];
 
+/**
+ * In-depth part of each lesson: deep/<any>.js exports { slug: { uz, ru } }.
+ * It is appended to the short intro after DEEP_MARK, which draws nothing in
+ * markdown; the site splits on it to build the lesson's steps.
+ */
+const DEEP_MARK = '[//]: # (deep)';
+function loadDeep() {
+  const dir = path.join(__dirname, 'deep');
+  const out = new Map();
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) {
+    for (const [slug, text] of Object.entries(require(path.join(dir, file)))) {
+      if (out.has(slug)) throw new Error(`curriculum/deep/${file}: ${slug} is written twice`);
+      out.set(slug, text);
+    }
+  }
+  return out;
+}
+
 /** All curriculum files flattened, each module tagged with its domain slug. */
 function loadModules() {
   const out = [];
   const seen = new Set();
+  const deep = loadDeep();
   for (const { file, domain } of FILES) {
     let mods;
     try {
@@ -174,9 +196,15 @@ function loadModules() {
       if (seen.has(m.slug)) throw new Error(`duplicate module slug: ${m.slug}`);
       seen.add(m.slug);
       const { domain: _ignored, ...rest } = m;
-      out.push({ ...rest, domain: d });
+      const more = deep.get(m.slug);
+      deep.delete(m.slug);
+      const content = more
+        ? { uz: `${m.content.uz}\n\n${DEEP_MARK}\n\n${more.uz.trim()}`, ru: `${m.content.ru}\n\n${DEEP_MARK}\n\n${more.ru.trim()}` }
+        : m.content;
+      out.push({ ...rest, content, domain: d });
     }
   }
+  if (deep.size) throw new Error(`curriculum/deep: no such lesson: ${[...deep.keys()].join(', ')}`);
   return out;
 }
 

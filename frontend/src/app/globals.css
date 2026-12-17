@@ -11,25 +11,20 @@
     /* Console palette: near-black with a faint green cast, one signal-green
        accent. The accent keeps its historical token name ("cyan-*") so every
        existing class follows the theme; the VALUES are green. */
-    --bg: 6 9 8;
+    --bg: 11 15 14;
     --surface-50: 246 250 248; --surface-100: 232 240 236; --surface-200: 208 220 214;
     --surface-300: 170 186 179; --surface-400: 125 145 137; --surface-500: 74 92 85;
-    --surface-600: 40 54 49;    --surface-700: 27 37 33;    --surface-800: 17 24 21;
-    --surface-900: 11 16 14;    --surface-950: 6 9 8;
-    --text-primary: 232 240 236; --text-secondary: 150 167 159;
-    --text-muted: 125 145 137;   --text-inverse: 3 16 9;
-    --border: 27 37 33; --border-light: 40 54 49;
+    --surface-600: 54 70 64;    --surface-700: 38 50 46;    --surface-800: 28 37 34;
+    --surface-900: 19 26 24;    --surface-950: 11 15 14;
+    --text-primary: 236 242 239; --text-secondary: 172 187 180;
+    --text-muted: 140 158 150;   --text-inverse: 3 16 9;
+    --border: 36 47 43; --border-light: 54 70 64;
     --cyan-300: 130 240 180; --cyan-400: 57 217 138; --cyan-500: 34 197 120; --cyan-600: 22 163 100;
     --success-light: 74 222 128;  --success: 34 197 94;  --success-dark: 22 163 74;
     --warning-light: 251 191 36;  --warning: 245 158 11; --warning-dark: 217 119 6;
     --danger-light: 248 113 113;  --danger: 239 68 68;   --danger-dark: 220 38 38;
     --shadow: 0 4 2;
     --sh-near: 0.5; --sh-far: 0.75; --sh-near-hover: 0.55; --sh-far-hover: 0.85;
-    --grid: 57 217 138;
-    --grid-alpha: 0.045;
-    --glow-alpha: 0.075;
-    /* Card face: a whisper of light at the top edge, flat below. */
-    --card-sheen: 0.035;
   }
 
   /* Light: bright, friendly, high-contrast text. Surfaces are inverted so the
@@ -37,11 +32,11 @@
      their meaning. Accent/semantic colours are darkened to stay AA on white. */
   :root[data-theme='light'] {
     color-scheme: light;
-    --bg: 238 244 241;
+    --bg: 246 249 248;
     --surface-50: 12 22 17;    --surface-100: 30 42 36;   --surface-200: 51 66 59;
     --surface-300: 71 89 80;   --surface-400: 100 120 111; --surface-500: 148 165 157;
-    --surface-600: 205 217 211; --surface-700: 228 236 232; --surface-800: 243 247 245;
-    --surface-900: 255 255 255; --surface-950: 238 244 241;
+    --surface-600: 198 212 205; --surface-700: 221 231 226; --surface-800: 235 241 238;
+    --surface-900: 255 255 255; --surface-950: 246 249 248;
     --text-primary: 12 22 17; --text-secondary: 62 80 71;
     --text-muted: 88 107 97;  --text-inverse: 255 255 255;
     --border: 224 233 228; --border-light: 205 217 211;
@@ -51,10 +46,6 @@
     --danger-light: 220 38 38;   --danger: 185 28 28;   --danger-dark: 153 27 27;
     --shadow: 12 22 17;
     --sh-near: 0.05; --sh-far: 0.1; --sh-near-hover: 0.07; --sh-far-hover: 0.16;
-    --grid: 15 118 70;
-    --grid-alpha: 0.05;
-    --glow-alpha: 0.06;
-    --card-sheen: 0;
   }
   /* Plain white text means "primary text" outside solid fills; in light mode
      that must flip to dark. Solid fills use text-onaccent, which never flips. */
@@ -67,28 +58,6 @@
 
   body {
     @apply bg-bg text-text-primary font-sans antialiased;
-    /* One soft pool of signal-green light above the fold: gives the canvas a
-       top, so the page reads as lit from the header down. */
-    background-image: radial-gradient(70rem 32rem at 50% -12rem, rgb(var(--cyan-400) / var(--glow-alpha)), transparent 70%);
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-  }
-  /* Faint console grid: structure, not decoration. Fixed so it never scrolls,
-     and masked so it dissolves toward the bottom and edges instead of tiling
-     flat across the whole screen. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgb(var(--grid) / var(--grid-alpha)) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--grid) / var(--grid-alpha)) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position: center top;
-    -webkit-mask-image: radial-gradient(ellipse 100% 85% at 50% 0%, #000 35%, transparent 100%);
-    mask-image: radial-gradient(ellipse 100% 85% at 50% 0%, #000 35%, transparent 100%);
   }
 
   /* Focus visible — keyboard only */
@@ -96,12 +65,14 @@
     @apply outline-none ring-2 ring-cyan-400 ring-offset-2 ring-offset-bg rounded-[inherit];
   }
 
-  /* Tabular numbers for XP counters and ranks */
+  /* Equal-width digits for counters and ranks, in the text face */
   .num {
-    font-family: theme('fontFamily.mono');
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
   }
+
+  ::placeholder { color: rgb(var(--text-muted)); }
+  input, textarea { caret-color: rgb(var(--cyan-400)); }
 
   /* Selection */
   ::selection {
@@ -141,18 +112,15 @@
 }
 
 @layer components {
-  /* Top highlight on cards — suggests a single overhead light source. */
-  .edge-light {
-    box-shadow: inset 0 1px 0 0 rgb(var(--surface-400) / 0.08);
-    background-image: linear-gradient(180deg, rgb(var(--surface-200) / var(--card-sheen)), transparent 7rem);
-  }
+  /* Hairline of light on a card's top edge. */
+  .edge-light { box-shadow: inset 0 1px 0 0 rgb(var(--surface-300) / 0.05); }
 
-  /* Section label — small caps micro-label */
+  /* Small label above a value */
   .label {
     /* break-words: Russian/Uzbek words can be longer than a narrow column
        (e.g. "Продолжить" at 320px); without it the label paints over its
        neighbours instead of wrapping. */
-    @apply font-mono text-[0.6875rem] font-semibold tracking-widest text-text-muted uppercase break-words;
+    @apply text-xs font-semibold text-text-muted break-words;
   }
 
   /* Skeleton loaders */
@@ -199,11 +167,6 @@
      fully visible immediately — no rise, no cascade, no layout shift. Motion is
      reserved for interaction feedback only. */
 
-  /* Low bandwidth mode */
-  .low-bandwidth body {
-    background-image: none;
-  }
-  .low-bandwidth body::before { display: none; }
 
   /* Input base styles */
   .input-base {
@@ -219,7 +182,7 @@
 
   /* Label styles */
   .form-label {
-    @apply mb-2 block font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-secondary;
+    @apply mb-2 block text-sm font-semibold text-text-secondary;
   }
 
   .form-error {
@@ -333,41 +296,33 @@
 }
 
 /* ── Lesson prose ─────────────────────────────────────────────────────────── */
-.lesson {
-  max-width: 65ch;
-  /* surface-200 is bright in dark and dark in light: always readable prose. */
-  color: rgb(var(--surface-200));
-}
-.lesson > * + * { margin-top: 0.875rem; }
+.lesson { color: rgb(var(--surface-200)); }
+/* Prose keeps a reading measure; diagrams, tables and labs may use more. */
+.lesson > * { max-width: 70ch; }
+.lesson > * + * { margin-top: 1rem; }
 .lesson > :first-child { margin-top: 0; }
-.lesson h2 {
-  @apply text-lg font-bold text-text-primary tracking-tight;
-  margin-top: 1.75rem;
-  text-wrap: balance;
-}
-.lesson h3 { @apply text-base font-semibold text-text-primary tracking-tight; margin-top: 1.25rem; }
-.lesson p { @apply leading-[1.75] text-pretty; }
-.lesson ul { @apply list-disc space-y-1.5 pl-5; }
-.lesson ol { @apply list-decimal space-y-1.5 pl-5; }
-.lesson li::marker { @apply text-cyan-500/60; }
-.lesson strong { @apply font-semibold text-text-primary; }
-.lesson em { @apply text-text-secondary; }
-.lesson code {
-  @apply rounded-sm bg-surface-800 px-1.5 py-0.5 font-mono text-[0.8125em] text-cyan-300;
-}
-.lesson pre {
-  @apply my-4 overflow-x-auto rounded-lg border border-border bg-surface-950 p-4 font-mono text-[0.8125rem] leading-relaxed text-success;
-}
-.lesson pre code { @apply bg-transparent p-0 text-inherit; }
-.lesson blockquote {
-  @apply my-4 rounded-lg border border-warning/30 bg-warning/[0.07] px-4 py-2.5 text-[0.9375rem] text-text-primary;
-}
-.lesson-table { @apply my-4 overflow-x-auto rounded-md border border-border; }
-.lesson table { @apply w-full border-collapse text-sm; }
-.lesson th { @apply whitespace-nowrap border-b border-border bg-surface-800 px-3 py-2 text-left font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-secondary; }
-.lesson td { @apply border-b border-border px-3 py-2 align-top text-text-secondary; }
-.lesson tr:last-child td { @apply border-b-0; }
-.lesson hr { @apply my-6 border-border; }
+.lesson > .lesson-block, .lesson > .lesson-table, .lesson > pre { max-width: 52rem; margin-top: 1.5rem; margin-bottom: 1.5rem; }
+.lesson > .lesson-wide { max-width: none; }
+/* Live blocks style themselves, so prose rules stop at their edge. */
+.lesson h2:not(.lesson-block *) { @apply text-xl font-bold text-text-primary tracking-tight text-balance; margin-top: 2rem; }
+.lesson h3:not(.lesson-block *) { @apply text-lg font-semibold text-text-primary tracking-tight; margin-top: 1.5rem; }
+.lesson p:not(.lesson-block *) { @apply leading-[1.75] text-pretty; }
+.lesson ul:not(.lesson-block *) { @apply list-disc space-y-2 pl-5; }
+.lesson ol:not(.lesson-block *) { @apply list-decimal space-y-2 pl-5; }
+.lesson li:not(.lesson-block *)::marker { @apply text-text-muted; }
+.lesson strong:not(.lesson-block *) { @apply font-semibold text-text-primary; }
+.lesson em:not(.lesson-block *) { @apply text-text-secondary; }
+.lesson code:not(.lesson-block *) { @apply rounded-xs bg-surface-800 px-1.5 py-0.5 font-mono text-[0.875em] text-cyan-300; }
+.lesson pre:not(.lesson-block *) { @apply overflow-x-auto rounded-lg border border-border bg-surface-950 p-4 font-mono text-sm leading-relaxed; }
+.lesson pre:not(.lesson-block *) code { @apply bg-transparent p-0 text-[1em] text-text-primary; }
+.lesson blockquote:not(.lesson-block *) { @apply rounded-lg bg-surface-800 px-5 py-4 text-text-primary; }
+.lesson blockquote > * + * { margin-top: 0.75rem; }
+.lesson-table { @apply overflow-x-auto rounded-lg border border-border; }
+.lesson-table table { @apply w-full border-collapse text-[0.9375rem]; }
+.lesson-table th { @apply border-b border-border bg-surface-800 px-4 py-2.5 text-left text-sm font-semibold text-text-secondary; }
+.lesson-table td { @apply border-b border-border px-4 py-2.5 align-top text-text-secondary; }
+.lesson-table tr:last-child td { @apply border-b-0; }
+.lesson hr:not(.lesson-block *) { @apply my-6 border-border; }
 
 /* Children (5-7, 8-12): larger reading size and bigger answer targets. */
 .kid-mode .lesson { font-size: 1.1875rem; line-height: 1.85; }

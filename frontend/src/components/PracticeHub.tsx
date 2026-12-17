@@ -74,18 +74,18 @@ export default function PracticeHub() {
       <dl className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-lg border border-border bg-surface-900">
         {kpis.map(k => (
           <div key={k.label} className="p-3.5">
-            <dt className="font-mono text-[0.6875rem] uppercase tracking-wider text-text-muted">{k.label}</dt>
+            <dt className="text-xs text-text-muted">{k.label}</dt>
             <dd className="num mt-1 text-xl font-bold text-text-primary">
               {k.value === null ? '-' : <CountUp value={k.value} suffix={k.suffix} />}
               {k.of !== null && <span className="text-text-muted">/{k.of}</span>}
             </dd>
-            {k.sub && <dd className="num mt-0.5 text-[0.6875rem] text-warning">{k.sub}</dd>}
+            {k.sub && <dd className="num mt-0.5 text-xs text-warning">{k.sub}</dd>}
           </div>
         ))}
       </dl>
 
       <div className="rounded-lg border border-border bg-surface-900">
-        <h2 className="border-b border-border/60 px-4 py-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">
+        <h2 className="border-b border-border/60 px-4 py-2 text-xs font-semibold text-text-muted">
           {tr('hubNext')}
         </h2>
         <ul className="divide-y divide-border/60">

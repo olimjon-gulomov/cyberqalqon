@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { searchKey } from '@/lib/uzText';
-import { isMinor } from '@/lib/ageGroups';
+import { isMinor, isUnder13 } from '@/lib/ageGroups';
+import { LABS, LAB_ORDER } from '@/components/labs/meta';
 import {
   BookIcon,
+  ChatIcon,
   CodeIcon,
   GlobeIcon,
   HomeIcon,
@@ -15,6 +17,7 @@ import {
   SignalOffIcon,
   SignOutIcon,
   TargetIcon,
+  TerminalIcon,
   TrophyIcon,
   UserIcon,
   type IconProps,
@@ -49,12 +52,17 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'home', group: 'searchPages', label: tr('navHome'), hint: '/', Icon: HomeIcon, run: go('/') },
       { id: 'learn', group: 'searchPages', label: tr('navLearn'), hint: '/learn', Icon: BookIcon, run: go('/learn') },
       { id: 'practice', group: 'searchPages', label: tr('navPractice'), hint: '/problems', Icon: CodeIcon, run: go('/problems') },
+      { id: 'labs', group: 'searchPages', label: tr('labsTitle'), hint: '/labs', Icon: TerminalIcon, run: go('/labs') },
+      ...(isUnder13(ageGroup)
+        ? []
+        : [{ id: 'interviews', group: 'searchPages' as const, label: tr('hmInterviews'), hint: '/interviews', Icon: ChatIcon, run: go('/interviews') }]),
       { id: 'assess', group: 'searchPages', label: tr('navAssessments'), hint: '/assessments', Icon: TargetIcon, run: go('/assessments') },
       { id: 'progress', group: 'searchPages', label: tr('navProgress'), hint: '/profile', Icon: UserIcon, run: go('/profile') },
       { id: 'review', group: 'searchPages', label: tr('reviewTitle'), hint: '/review', Icon: RefreshIcon, run: go('/review') },
       ...(isMinor(ageGroup)
         ? []
         : [{ id: 'board', group: 'searchPages' as const, label: tr('leaderboard'), hint: '/leaderboard', Icon: TrophyIcon, run: go('/leaderboard') }]),
+      ...LAB_ORDER.map(l => ({ id: `lab-${l}`, group: 'searchPages' as const, label: `${tr('labsTitle')}: ${LABS[l].title[lang]}`, Icon: TerminalIcon, run: go(`/labs?lab=${l}`) })),
     ];
     const actions: Entry[] = [
       {
@@ -145,9 +153,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             aria-autocomplete="list"
             autoComplete="off"
             spellCheck={false}
-            className="h-12 w-full bg-transparent font-mono text-sm text-text-primary placeholder:text-text-muted !outline-none"
+            className="h-12 w-full bg-transparent text-base text-text-primary placeholder:text-text-muted !outline-none"
           />
-          <kbd className="hidden rounded-sm border border-border px-1.5 py-0.5 font-mono text-[0.625rem] text-text-muted sm:block">Esc</kbd>
+          <kbd className="hidden rounded-sm border border-border px-1.5 py-0.5 text-xs text-text-muted sm:block">Esc</kbd>
         </div>
 
         <ul id={listId} role="listbox" aria-label={tr('searchOpen')} className="max-h-[50vh] overflow-y-auto p-1.5">
@@ -158,7 +166,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             return (
               <li key={e.id} role="presentation">
                 {header && (
-                  <p className="px-2.5 pb-1 pt-2 font-mono text-[0.625rem] uppercase tracking-wider text-text-muted">{tr(e.group)}</p>
+                  <p className="px-2.5 pb-1 pt-2 text-xs text-text-muted">{tr(e.group)}</p>
                 )}
                 <div
                   id={`${listId}-${e.id}`}
@@ -172,7 +180,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                 >
                   <e.Icon size={17} className={i === active ? 'text-cyan-300' : 'text-text-muted'} />
                   <span className="min-w-0 flex-1 truncate">{e.label}</span>
-                  {e.hint && <span className="font-mono text-[0.6875rem] text-text-muted">{e.hint}</span>}
+                  {e.hint && <span className="text-xs text-text-muted">{e.hint}</span>}
                 </div>
               </li>
             );

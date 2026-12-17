@@ -50,7 +50,7 @@ export default function LessonTable({
     <div className="border-t border-border/60">
       <div
         aria-hidden="true"
-        className={`hidden gap-3 border-b border-border/60 bg-surface-950/40 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-text-muted md:grid ${cols}`}
+        className={`hidden gap-3 border-b border-border/60 bg-surface-950/40 px-4 py-2 text-sm sm:px-6 font-semibold text-text-muted md:grid ${cols}`}
       >
         <span />
         <span>{tr('colTitle')}</span>
@@ -65,35 +65,27 @@ export default function LessonTable({
           const action =
             m.state === 'done' ? tr('rowReview') : tr('startLesson');
           return (
-            <li key={m.slug} style={stagger(i)} className={`stagger-item grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 ${cols} ${locked ? 'opacity-70' : ''}`}>
+            <li key={m.slug} style={stagger(i)} className={`stagger-item grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6 ${cols}`}>
               <span className="grid place-items-center">
                 <Status state={m.state} />
               </span>
 
               <div className="min-w-0">
-                <p className="flex items-baseline gap-2 text-sm font-semibold text-text-primary">
+                <p className="flex items-baseline gap-2 text-base font-semibold leading-snug text-text-primary">
                   <span className="num shrink-0 text-text-muted">{number}.</span>
                   <span className="min-w-0 break-words">{m.title}</span>
                   {m.kind === 'checkpoint' && <Badge tone="warning" className="shrink-0 self-center">{tr('checkpoint')}</Badge>}
                 </p>
-                <p className="num mt-0.5 text-xs text-text-muted">
-                  {questionCount(m.exercise_count, lang)}
-                  <span className="md:hidden">
-                    {showDifficulty && (
-                      <>
-                        {' | '}
-                        <DifficultyTag level={m.difficulty} label={tr(DIFF_KEY[m.difficulty])} />
-                      </>
-                    )}
-                    {' | '}
-                    {m.xp_reward} XP
-                  </span>
+                <p className="num mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-text-muted">
+                  <span>{questionCount(m.exercise_count, lang)}</span>
+                  {showDifficulty && <span className="md:hidden"><DifficultyTag level={m.difficulty} label={tr(DIFF_KEY[m.difficulty])} /></span>}
+                  <span className="md:hidden">{m.xp_reward} XP</span>
+                  {locked && m.prerequisite && (
+                    <span className="max-md:hidden">
+                      {tr('prereqNeeded')} <span className="text-text-secondary">{m.prerequisite.title}</span>
+                    </span>
+                  )}
                 </p>
-                {locked && m.prerequisite && (
-                  <p className="mt-1 text-xs text-text-muted">
-                    {tr('prereqNeeded')} <span className="text-text-secondary">{m.prerequisite.title}</span>
-                  </p>
-                )}
               </div>
 
               {showDifficulty && <span className="hidden md:block"><DifficultyTag level={m.difficulty} label={tr(DIFF_KEY[m.difficulty])} /></span>}
@@ -101,12 +93,12 @@ export default function LessonTable({
 
               <div className="justify-self-end">
                 {locked ? (
-                  <span className="sr-only text-xs font-medium text-text-muted sm:not-sr-only">{tr('stateLocked')}</span>
+                  <span className="sr-only text-sm text-text-muted sm:not-sr-only">{tr('stateLocked')}</span>
                 ) : (
                   <Link
                     href={`/modules/${m.slug}`}
                     aria-label={`${action}: ${m.title}`}
-                    className={`inline-flex h-9 items-center rounded-md px-3 text-xs md:h-8 font-semibold transition-colors ${
+                    className={`inline-flex h-9 items-center rounded-md px-3.5 text-sm font-semibold transition-colors ${
                       m.state === 'current'
                         ? 'bg-cyan-400 text-text-inverse hover:bg-cyan-300'
                         : 'border border-border text-text-primary hover:bg-surface-800'

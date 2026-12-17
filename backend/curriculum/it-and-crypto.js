@@ -821,8 +821,8 @@ Kompyuterning uchta asosiy qismi bor - vazifalari har xil:
         },
         answer: 'true',
         explain: {
-          uz: 'To\'g\'ri: CPU bir vaqtda bitta buyruqni bajaradi, lekin OS jarayonlar orasida tez almashib, ko\'p dastur "birga" ishlayotgandek ko\'rinadi.',
-          ru: 'Верно: ЦП выполняет по одному запросу за раз, но ОС быстро переключает процессы, и создаётся впечатление, что программы работают одновременно.',
+          uz: 'To\'g\'ri: dasturlar soni CPU yadrolaridan ancha ko\'p. OS yadrolarni jarayonlar orasida tez almashtiradi, shuning uchun ular "birga" ishlayotgandek ko\'rinadi.',
+          ru: 'Верно: программ намного больше, чем ядер у процессора. ОС быстро переключает ядра между процессами, и кажется, что все программы работают одновременно.',
         },
       },
     ],

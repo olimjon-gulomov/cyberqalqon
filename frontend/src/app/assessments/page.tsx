@@ -100,7 +100,7 @@ export default function AssessmentsPage() {
       )}
 
       {scored && (
-        <p className="num mt-4 font-mono text-sm text-text-secondary">
+        <p className="num mt-4 text-sm text-text-secondary">
           <span className="font-bold text-text-primary">{passedCount}</span>
           <span aria-hidden="true">/</span>
           <span>{scored.length}</span> {tr('assessSummary')}
@@ -129,7 +129,7 @@ export default function AssessmentsPage() {
           <Card className="overflow-hidden">
             <div
               aria-hidden="true"
-              className="hidden grid-cols-[minmax(0,1fr)_6rem_6rem_10.5rem_7rem] gap-3 border-b border-border/60 bg-surface-950/40 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-wider text-text-muted md:grid"
+              className="hidden grid-cols-[minmax(0,1fr)_6rem_6rem_10.5rem_7rem] gap-3 border-b border-border/60 bg-surface-950/40 px-4 py-2 text-xs text-text-muted md:grid"
             >
               <span>{tr('colTrack')}</span>
               <span>{tr('colLessons')}</span>
@@ -151,7 +151,7 @@ export default function AssessmentsPage() {
                         <ContentIcon name={a.icon} size={18} className="shrink-0 text-cyan-300" />
                         <span className="min-w-0 break-words">{a.title}</span>
                       </p>
-                      <p className="num mt-0.5 pl-[1.625rem] font-mono text-[0.6875rem] text-text-muted">
+                      <p className="num mt-0.5 pl-[1.625rem] text-xs text-text-muted">
                         {a.question_count} {tr('assessQuestions')} | {a.time_limit_minutes} {tr('assessMinutes')} | {a.pass_mark}%
                       </p>
                     </div>
@@ -204,7 +204,7 @@ export default function AssessmentsPage() {
 
       {checkpoints && checkpoints.length > 0 && (
         <details className="mt-8 rounded-lg border border-border bg-surface-900">
-          <summary className="cursor-pointer select-none px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-text-secondary hover:text-text-primary">
             {tr('assessCheckpointsTitle')} ({checkpoints.length})
           </summary>
           <ul className="divide-y divide-border/60 border-t border-border/60">

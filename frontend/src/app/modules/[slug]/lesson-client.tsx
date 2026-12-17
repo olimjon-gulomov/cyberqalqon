@@ -1,8 +1,9 @@
 'use client';
-import { stripLeadingTitle } from '@/lib/lesson';
+import { splitLesson } from '@/lib/lesson';
+import { fill } from '@/lib/interview';
 import { stagger } from '@/lib/motion';
 import CountUp from '@/components/CountUp';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Markdown from '@/components/Markdown';
 import { useApp } from '@/context/AppContext';
@@ -16,10 +17,10 @@ import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LockIcon } from '@/components
 type Phase = 'loading' | 'ready' | 'done' | 'error';
 
 /**
- * A lesson is a workspace, not a quiz: the concept on the left, the tasks on
- * the right. Tasks can be attempted in any order and retried freely; the
- * lesson is complete when every task is solved. All grading and the
- * "solved" rule live on the server.
+ * A lesson is a sequence of steps: the theory, one idea per step, then the
+ * tasks. The outline on the left shows the whole lesson and jumps anywhere, so
+ * tasks can still be tried in any order and retried freely. The lesson is
+ * complete when every task is solved; grading and that rule live on the server.
  */
 export default function LessonView({ slug }: { slug: string }) {
   const { lang, user, setUser, ready: sessionReady, ageGroup } = useApp();
@@ -75,6 +76,30 @@ export default function LessonView({ slug }: { slug: string }) {
     [user, setUser]
   );
 
+  const sections = useMemo(() => (module ? splitLesson(module.content, module.title) : []), [module]);
+  const [step, setStep] = useState(0);
+  const top = useRef<HTMLDivElement>(null);
+  const steps = sections.length + exercises.length;
+  const go = useCallback((n: number) => {
+    setStep(n);
+    // Start each step at its top, but only when the page has scrolled past it.
+    const el = top.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' });
+  }, []);
+
+  // Left and right arrows move between steps, unless a control needs them.
+  useEffect(() => {
+    if (phase !== 'ready') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if ((e.target as HTMLElement).closest('input, textarea, select, button, [role=radiogroup], [role=group], [contenteditable], pre, .lesson-block')) return;
+      if (e.key === 'ArrowRight' && step < steps - 1) go(step + 1);
+      if (e.key === 'ArrowLeft' && step > 0) go(step - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, step, steps, go]);
+
   const total = exercises.length;
   const solvedCount = useMemo(() => exercises.filter(e => solved.has(e.id)).length, [exercises, solved]);
   const allSolved = total > 0 && solvedCount === total;
@@ -107,11 +132,11 @@ export default function LessonView({ slug }: { slug: string }) {
   /* ── Loading / error ── */
   if (phase === 'loading') {
     return (
-      <div className="grid gap-6 lg:grid-cols-[5fr_7fr]" aria-busy="true">
-        <Skeleton className="h-80 w-full" />
+      <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]" aria-busy="true">
+        <Skeleton className="hidden h-72 w-full lg:block" />
         <div className="flex flex-col gap-4">
-          <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-10 w-2/3" />
+          <Skeleton className="h-80 w-full" />
         </div>
       </div>
     );
@@ -185,99 +210,138 @@ export default function LessonView({ slug }: { slug: string }) {
     );
   }
 
-  /* ── Workspace ── */
+  /* ── Lesson ── */
+  const inTheory = step < sections.length;
+  const taskIndex = step - sections.length;
+  const currentSolved = !inTheory && solved.has(exercises[taskIndex]?.id);
+  const last = step === steps - 1;
+  const minutes = Math.max(3, Math.round(sections.reduce((n, p) => n + p.body.split(/\s+/).length, 0) / 160 + total));
+
+  const outlineItem = (i: number, label: string, done: boolean) => {
+    const on = i === step;
+    return (
+      <li key={i}>
+        <button
+          type="button"
+          onClick={() => go(i)}
+          aria-current={on ? 'step' : undefined}
+          className={`flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left text-sm leading-snug transition-colors ${
+            on ? 'bg-surface-800 font-semibold text-text-primary' : 'text-text-secondary hover:bg-surface-900 hover:text-text-primary'
+          }`}
+        >
+          <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full ${done ? 'bg-success text-text-inverse' : on ? 'border-2 border-cyan-400' : 'border-2 border-surface-600'}`}>
+            {done && <CheckIcon size={10} />}
+          </span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+        </button>
+      </li>
+    );
+  };
+
   return (
     <div className={kidMode ? 'kid-mode' : undefined}>
-      <nav aria-label="breadcrumb" className="mb-3 flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
-        <Link href="/learn" className="inline-flex min-h-9 items-center gap-1 font-medium hover:text-text-primary">
-          <ArrowLeftIcon size={14} />
-          {tr('navLearn')}
+      <nav aria-label="breadcrumb" className="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
+        <Link href={`/learn?domain=${module.domain_slug}`} className="inline-flex min-h-9 items-center gap-1.5 font-medium transition-colors hover:text-text-primary">
+          <ArrowLeftIcon size={15} />
+          {module.domain_title}
         </Link>
-        <span aria-hidden="true">/</span>
-        <span>{module.domain_title}</span>
       </nav>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary [overflow-wrap:anywhere] lg:text-3xl">{module.title}</h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            {module.kind === 'checkpoint' ? <Badge tone="warning">{tr('checkpoint')}</Badge> : null}{' '}
-            <span className="num">{total}</span> {tr('lessonTasks').toLowerCase()} | <span className="num">{module.xp_reward}</span> XP
-          </p>
-        </div>
-        <div className="w-full sm:w-56 sm:rounded-lg sm:border sm:border-border sm:bg-surface-900 sm:px-3 sm:py-2.5">
-          <div className="mb-1 flex justify-between text-xs text-text-muted">
-            <span>{tr('lessonSolvedOf')}</span>
-            <span className="num font-semibold text-text-primary">{solvedCount}/{total}</span>
-          </div>
-          <Progress value={total ? (solvedCount / total) * 100 : 0} label={tr('lessonSolvedOf')} />
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <h1 className="min-w-0 text-2xl font-bold tracking-tight text-text-primary [overflow-wrap:anywhere] sm:text-3xl">{module.title}</h1>
+        <p className="flex items-center gap-3 text-sm text-text-secondary">
+          {module.kind === 'checkpoint' && <Badge tone="warning">{tr('checkpoint')}</Badge>}
+          <span>{fill(tr('minShort'), { m: minutes })}</span>
+          <span className="num font-semibold text-warning">+{module.xp_reward} XP</span>
+        </p>
       </div>
 
       {lockedBy && (
-        <div
-          role="status"
-          className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-warning/40 bg-warning/[0.07] px-4 py-3.5"
-        >
-          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-warning/15 text-warning">
-            <LockIcon size={18} />
-          </span>
+        <div role="status" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg bg-warning/[0.1] px-4 py-3.5">
+          <LockIcon size={20} className="shrink-0 text-warning" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-text-primary">{tr('lessonLockedTitle')}</p>
+            <p className="text-base font-bold text-text-primary">{tr('lessonLockedTitle')}</p>
             <p className="mt-0.5 text-sm text-text-secondary">
               {tr('lessonLockedBody')} <span className="font-semibold text-text-primary">{lockedBy.title}</span>
             </p>
           </div>
-          <ButtonLink href={`/modules/${lockedBy.slug}`} size="sm" className="group max-sm:w-full">
+          <ButtonLink href={`/modules/${lockedBy.slug}`} size="sm" variant="secondary" className="max-sm:w-full">
             {tr('lessonLockedGo')}
-            <ArrowRightIcon size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ArrowRightIcon size={15} />
           </ButtonLink>
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start xl:gap-8 xl:grid-cols-[minmax(0,4fr)_minmax(0,6fr)]">
-        {/* Concept */}
-        <section
-          aria-label={tr('lessonConcept')}
-          className="rounded-lg border border-border bg-surface-900 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto"
-        >
-          <h2 className="border-b border-border/60 px-4 py-2.5 text-sm font-bold text-text-primary">{tr('lessonConcept')}</h2>
-          <div className="lesson px-5 py-5 text-[0.9375rem] leading-relaxed lg:text-base">
-            <Markdown>{stripLeadingTitle(module.content, module.title)}</Markdown>
+      <div ref={top} className="mt-6 grid scroll-mt-20 gap-x-10 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+        {/* Outline: a segment bar on phones, the full plan beside the text on laptops. */}
+        <div className="lg:hidden">
+          <div className="flex gap-1" aria-hidden="true">
+            {Array.from({ length: steps }, (_, i) => {
+              const done = i < sections.length ? i < step : solved.has(exercises[i - sections.length].id);
+              return <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i === step ? 'bg-cyan-400' : done ? 'bg-success/60' : 'bg-surface-700'}`} />;
+            })}
           </div>
-        </section>
+          <p className="mt-2 text-sm text-text-muted">{fill(tr('lsStepOf'), { n: step + 1, m: steps })}</p>
+        </div>
+        <nav aria-label={tr('lsOutline')} className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+          <p className="px-2.5 pb-1.5 text-sm font-semibold text-text-muted">{tr('lsTheory')}</p>
+          <ol className="flex flex-col gap-0.5">{sections.map((p, i) => outlineItem(i, p.title, i < step))}</ol>
+          <p className="flex justify-between px-2.5 pb-1.5 pt-5 text-sm font-semibold text-text-muted">
+            {tr('lsTasks')} <span className="num">{solvedCount}/{total}</span>
+          </p>
+          <ol className="flex flex-col gap-0.5">
+            {exercises.map((ex, i) => outlineItem(sections.length + i, `${tr('lsTask')} ${i + 1}`, solved.has(ex.id)))}
+          </ol>
+        </nav>
 
-        {/* Tasks */}
-        <section aria-label={tr('lessonTasks')} className="flex min-w-0 flex-col gap-4">
+        <div className="min-w-0">
+          {inTheory && (
+            <section key={step} className="rise-in" aria-labelledby="step-title">
+              {(step > 0 || sections[0].title !== module.title) && (
+                <h2 id="step-title" className="mb-4 max-w-[40ch] text-2xl font-bold tracking-tight text-text-primary text-balance">{sections[step].title}</h2>
+              )}
+              <div className="lesson text-[1.0625rem] leading-relaxed">
+                <Markdown>{sections[step].body}</Markdown>
+              </div>
+            </section>
+          )}
+
+          {/* Tasks stay mounted so a half-written answer survives a look back at the theory. */}
           {exercises.map((ex, i) => (
-            <TaskCard
-              key={ex.id}
-              slug={slug}
-              ex={ex}
-              index={i}
-              initiallySolved={initiallySolved.has(ex.id)}
-              canSubmit={Boolean(user) && !lockedBy}
-              blockedNote={lockedBy ? tr('lessonLockedTask') : undefined}
-              onResult={onResult}
-            />
+            <div key={ex.id} hidden={i !== taskIndex} className="max-w-3xl">
+              <TaskCard
+                slug={slug}
+                ex={ex}
+                index={i}
+                initiallySolved={initiallySolved.has(ex.id)}
+                canSubmit={Boolean(user) && !lockedBy}
+                blockedNote={lockedBy ? tr('lessonLockedTask') : undefined}
+                onResult={onResult}
+              />
+            </div>
           ))}
 
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-900 p-3 max-lg:sticky max-lg:bottom-[4.5rem] max-lg:z-10 max-lg:bg-surface-900/95 max-lg:backdrop-blur">
-            <span className="text-sm text-text-secondary">
-              {allSolved ? (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-success">
-                  <CheckIcon size={16} /> {tr('lessonAllSolved')}
-                </span>
-              ) : (
-                tr('lessonFinishLocked')
-              )}
-            </span>
-            <Button className="ml-auto" onClick={finish} disabled={!allSolved || finishing || !user || Boolean(lockedBy)}>
-              {finishing ? tr('taskChecking') : tr('lessonFinish')}
+          <div className="mt-8 flex max-w-[52rem] flex-wrap items-center gap-3 border-t border-border pt-5 max-lg:sticky max-lg:bottom-14 max-lg:z-10 max-lg:-mx-4 max-lg:mt-6 max-lg:bg-surface-950 max-lg:px-4 max-lg:py-3 max-lg:sm:-mx-6 max-lg:sm:px-6">
+            <Button variant="ghost" onClick={() => go(step - 1)} disabled={step === 0} className={step === 0 ? 'invisible' : ''}>
+              <ArrowLeftIcon size={17} /> {tr('lsPrev')}
             </Button>
+            <div className="ml-auto flex flex-wrap items-center gap-4">
+              {last ? (
+                <>
+                  {!allSolved && <span className="text-sm text-text-muted">{fill(tr('lsTasksLeft'), { n: total - solvedCount })}</span>}
+                  <Button onClick={finish} disabled={!allSolved || finishing || !user || Boolean(lockedBy)}>
+                    {finishing ? tr('taskChecking') : tr('lessonFinish')}
+                  </Button>
+                </>
+              ) : (
+                <Button variant={inTheory || currentSolved ? 'primary' : 'secondary'} onClick={() => go(step + 1)}>
+                  {step === sections.length - 1 ? tr('lsToTasks') : tr('lsNext')} <ArrowRightIcon size={17} />
+                </Button>
+              )}
+            </div>
             {finishError && <p role="alert" className="w-full text-sm text-danger">{finishError}</p>}
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );

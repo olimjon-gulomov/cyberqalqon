@@ -129,9 +129,9 @@ export function DailyGoal({ dailyXp, goal }: { dailyXp: number; goal: number }) 
         max={goal}
         ariaLabel={tr('dailyGoal')}
         label={
-          <span className="text-[0.6875rem] font-bold leading-tight">
+          <span className="text-xs font-bold leading-tight">
             <span className="num block text-xs">{Math.min(dailyXp, goal)}</span>
-            <span className="num block text-[0.625rem] text-text-muted">/ {goal}</span>
+            <span className="num block text-[0.6875rem] text-text-muted">/ {goal}</span>
           </span>
         }
       />

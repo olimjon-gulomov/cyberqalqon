@@ -284,7 +284,7 @@ export default function PracticePage() {
             <section aria-labelledby="missed-h">
               <SectionHeading
                 action={
-                  <span className="text-[0.6875rem] text-text-muted">{tr('reviewBasedOn')}</span>
+                  <span className="text-xs text-text-muted">{tr('reviewBasedOn')}</span>
                 }
               >
                 <span id="missed-h">{tr('reviewMissedTitle')}</span>
@@ -328,7 +328,7 @@ export default function PracticePage() {
                   </ul>
                 </div>
               )}
-              <p className="mt-1.5 px-1 text-[0.6875rem] text-text-muted">
+              <p className="mt-1.5 px-1 text-xs text-text-muted">
                 {tr('reviewMissedBody')}
               </p>
             </section>

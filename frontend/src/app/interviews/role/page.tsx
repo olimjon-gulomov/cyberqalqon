@@ -96,7 +96,7 @@ export default function InterviewRolePage() {
                       aria-expanded={isOpen}
                       className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-800"
                     >
-                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold ${isOpen ? 'border-cyan-400/50 text-cyan-300' : 'border-border text-text-muted'}`}>
+                      <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-sm font-bold ${isOpen ? 'border-cyan-400/50 text-cyan-300' : 'border-border text-text-muted'}`}>
                         {i + 1}
                       </span>
                       <span className="flex-1 font-semibold text-text-primary">{b.title}</span>

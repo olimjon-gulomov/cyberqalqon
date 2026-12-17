@@ -92,17 +92,6 @@ export function defaultOpenDomain(paths: LearningPath[], continueSlug?: string |
   return null;
 }
 
-/** The next checkpoint that is actually reachable (not locked), if any. */
-export function nextCheckpoint(paths: LearningPath[]): { slug: string; domainTitle: string } | null {
-  for (const p of paths) {
-    for (const d of p.domains) {
-      const cp = d.modules.find(m => m.kind === 'checkpoint' && m.state !== 'locked');
-      if (cp) return { slug: cp.slug, domainTitle: d.title };
-    }
-  }
-  return null;
-}
-
 /** Row status for a domain, from its own module states - never invented. */
 export function domainStatus(d: Pick<Domain, 'modules'>): DomainRowStatus {
   const { modules } = d;

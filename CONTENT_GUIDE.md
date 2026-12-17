@@ -23,6 +23,40 @@ the explanation and answer appear once the task is solved, or on request ("Show
 solution") after two failed attempts, which never counts as solving. A lesson is complete
 when every task is solved (enforced by the server from its own attempt records).
 
+## In-depth part of a lesson
+
+The module's `content` is a short intro. The in-depth part lives in
+`backend/curriculum/deep/<file>.js` as `{ '<module slug>': { uz, ru } }` and becomes the
+lesson's steps: **one `##` heading = one step**. Use 3-5 sections and 250-400 words per
+language. `dns-basics` in `deep/networking.js` is the model lesson.
+
+A good set of sections: how it works (with a diagram), hands-on (real commands and real
+output, read line by line), how it is attacked and defended (with a real case), remember
+and check yourself. Name each section after its content, not "Section 2".
+
+Four fenced blocks turn into live components (`frontend/src/lib/blocks.ts`):
+
+| Fence | What it draws | Format, one item per line |
+|---|---|---|
+| `flow` | Step-through diagram of messages | `title: ...`, `actors: A, B, C` (2-5, up to 18 characters each, no commas inside), then `1->2: label \| explanation`. `->` plain, `=>` encrypted or verified, `x>` hostile. Labels up to 42 characters. |
+| `stack` | Layers that open one by one | `title: ...`, then `name \| what it is \| detail` |
+| `check` | Questions with hidden answers | `Q: ...` then `A: ...` |
+| `lab` | An interactive lab | one id: `terminal`, `permissions`, `phishing`, `logs`, `firewall`, `sqli`, `hash`, `password`, `subnet` |
+
+Rules:
+
+- Both languages carry the same sections and the same blocks in the same order.
+- Facts must be ones you are sure of. A real case needs a name and a year that are widely
+  documented; otherwise write it openly as an example ("Imagine a company...").
+- Examples use reserved addresses only: `203.0.113.0/24`, `198.51.100.0/24`, `192.0.2.0/24`,
+  `10.0.0.0/8`, `192.168.0.0/16`, `2001:db8::/32`, and domains like `example.com`.
+- Defensive framing: show how an attack works well enough to recognise and stop it, not a
+  ready-to-run tool against real targets.
+- Uzbek uses `ʻ` in oʻ/gʻ and `ʼ` for the tutuq sign. Short sentences, no long dashes.
+- Do not repeat the intro or give away the answers to the lesson's own exercises word for word.
+
+Check with `cd frontend && npm test` (blocks, sections, tables) and `cd backend && npm test`.
+
 ## A coding challenge
 
 Add an object to `backend/curriculum/challenges.js`:

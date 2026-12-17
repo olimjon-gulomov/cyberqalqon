@@ -139,7 +139,7 @@ export default function AccountMenu() {
         >
           <div className="border-b border-border px-3.5 py-3">
             <p className="truncate text-sm font-bold text-text-primary">{user.display_name}</p>
-            <div className="mt-1.5 flex items-center justify-between font-mono text-[0.6875rem] text-text-muted">
+            <div className="mt-1.5 flex items-center justify-between text-xs text-text-muted">
               <span>
                 {tr('level')} <span className="num font-bold text-text-primary">{level.level}</span>
               </span>
