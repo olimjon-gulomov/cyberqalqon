@@ -47,4 +47,4 @@ The frontend calls the API at `http://localhost:3001` in development
 - **Order:** deploy the API first, then rebuild the frontend — the module list is
   fetched at build time, so a frontend rebuild before the API update freezes a
   stale module list.
-- Live: <https://cyber-qalqon.uz/> (DNS at ahost.uz: four GitHub Pages A records on `@`, `www` CNAME → `olimjongulomov320-eng.github.io`) 
+- Live: <https://cyber-qalqon.uz/> (DNS at ahost.uz: four GitHub Pages A records on `@`, `www` CNAME → `olimjon-gulomov.github.io`) 
