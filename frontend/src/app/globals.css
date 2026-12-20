@@ -331,3 +331,137 @@
 .kid-mode .lesson h2 { font-size: 1.5rem; }
 .kid-mode [role='radiogroup'] button,
 .kid-mode [role='group'] button { min-height: 3.5rem; font-size: 1.0625rem; }
+
+/* ── Lesson, made visual ──────────────────────────────────────────────────────
+   One material idea, carried from the logo: the octagon guard ring. Step
+   numbers, list nodes, packet heads and the solve burst are all octagons, and
+   the ring "draws itself" when something is earned. Every animation below
+   starts from a 'from' state on content that is rendered client-side, and the
+   global reduced-motion / low-bandwidth rules collapse it to the final state. */
+.octa { clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%); }
+
+@keyframes cq-reveal {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes cq-mark { from { background-size: 0% 38%; } to { background-size: 100% 38%; } }
+@keyframes cq-rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes cq-node { 0% { transform: scale(0.3) rotate(-45deg); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
+@keyframes cq-row { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+/* The packet rides a full-width carrier, so the trip is a transform, not 'left'. */
+@keyframes cq-travel { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+@keyframes cq-ping {
+  0% { box-shadow: 0 0 0 0 rgb(var(--tone) / 0.6); }
+  100% { box-shadow: 0 0 0 10px rgb(var(--tone) / 0); }
+}
+@keyframes cq-glitch {
+  0%, 100% { transform: translate(-50%, 0); clip-path: inset(0 0 0 0); }
+  20% { transform: translate(calc(-50% - 2px), 0); clip-path: inset(0 0 55% 0); }
+  40% { transform: translate(calc(-50% + 2px), 0); clip-path: inset(45% 0 0 0); }
+  60% { transform: translate(calc(-50% - 1px), 0); clip-path: inset(0 0 0 0); }
+}
+@keyframes cq-scan { from { transform: translateY(-100%); opacity: 0.9; } to { transform: translateY(100%); opacity: 0; } }
+@keyframes cq-shard {
+  0% { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(0.2); opacity: 0; }
+}
+@keyframes cq-float-up {
+  0% { transform: translateY(6px) scale(0.8); opacity: 0; }
+  20% { transform: translateY(0) scale(1.08); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(-26px) scale(1); opacity: 0; }
+}
+@keyframes cq-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--cyan-400) / 0); } 50% { box-shadow: 0 0 0 3px rgb(var(--cyan-400) / 0.18); } }
+
+/* A theory step arrives as a sequence: each block of prose in turn. */
+.lesson-reveal > * { animation: cq-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--d, 8) * 70ms + 80ms); }
+.lesson-reveal > :nth-child(1) { --d: 0; }
+.lesson-reveal > :nth-child(2) { --d: 1; }
+.lesson-reveal > :nth-child(3) { --d: 2; }
+.lesson-reveal > :nth-child(4) { --d: 3; }
+.lesson-reveal > :nth-child(5) { --d: 4; }
+.lesson-reveal > :nth-child(6) { --d: 5; }
+.lesson-reveal > :nth-child(7) { --d: 6; }
+
+/* Key terms: a highlighter passes over them once the paragraph has landed. */
+.lesson strong:not(.lesson-block *) {
+  background-image: linear-gradient(rgb(var(--cyan-400) / 0.22), rgb(var(--cyan-400) / 0.22));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 38%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: cq-mark 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 8) * 70ms + 520ms);
+}
+.lesson .callout strong { background-image: none; animation: none; }
+
+/* Numbered lists are a sequence: octagon nodes on a rail that draws down. */
+.lesson ol:not(.lesson-block *) { list-style: none; padding-left: 0; counter-reset: cq-step; }
+.lesson ol:not(.lesson-block *) > li { position: relative; counter-increment: cq-step; padding-left: 2.75rem; min-height: 2.25rem; padding-top: 0.2rem; }
+.lesson ol:not(.lesson-block *) > li::before {
+  content: counter(cq-step);
+  position: absolute; left: 0; top: 0;
+  display: grid; place-items: center;
+  width: 2rem; height: 2rem;
+  font-family: var(--font-mono), ui-monospace, monospace; font-size: 0.8125rem; font-weight: 700;
+  color: rgb(var(--cyan-300));
+  background: rgb(var(--cyan-400) / 0.14);
+  clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+  animation: cq-node 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 8) * 70ms + 160ms + var(--li, 0) * 110ms);
+}
+.lesson ol:not(.lesson-block *) > li:not(:last-child)::after {
+  content: '';
+  position: absolute; left: calc(1rem - 0.5px); top: 2.25rem; bottom: -0.4rem; width: 1px;
+  background: linear-gradient(rgb(var(--cyan-400) / 0.5), rgb(var(--border-light)));
+  transform-origin: top;
+  animation: cq-rail 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 8) * 70ms + 300ms + var(--li, 0) * 110ms);
+}
+/* Bullets: a small octagon node instead of a dot. */
+.lesson ul:not(.lesson-block *) { list-style: none; padding-left: 0; }
+.lesson ul:not(.lesson-block *) > li { position: relative; padding-left: 1.6rem; }
+.lesson ul:not(.lesson-block *) > li::before {
+  content: '';
+  position: absolute; left: 0.2rem; top: 0.62em;
+  width: 0.55rem; height: 0.55rem;
+  background: rgb(var(--cyan-400));
+  clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+  animation: cq-node 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 8) * 70ms + 160ms + var(--li, 0) * 90ms);
+}
+.lesson li:not(.lesson-block *):nth-child(1) { --li: 0; } .lesson li:not(.lesson-block *):nth-child(2) { --li: 1; }
+.lesson li:not(.lesson-block *):nth-child(3) { --li: 2; } .lesson li:not(.lesson-block *):nth-child(4) { --li: 3; }
+.lesson li:not(.lesson-block *):nth-child(5) { --li: 4; } .lesson li:not(.lesson-block *):nth-child(n+6) { --li: 5; }
+
+/* Tables: rows slide in, the first column reads as the row's name. */
+.lesson-table tbody tr { animation: cq-row 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--d, 8) * 70ms + 200ms + var(--tr, 5) * 60ms); transition: background-color 0.15s; }
+.lesson-table tbody tr:hover { background: rgb(var(--surface-800) / 0.6); }
+.lesson-table tbody tr:nth-child(1) { --tr: 0; } .lesson-table tbody tr:nth-child(2) { --tr: 1; }
+.lesson-table tbody tr:nth-child(3) { --tr: 2; } .lesson-table tbody tr:nth-child(4) { --tr: 3; }
+.lesson-table tbody tr:nth-child(5) { --tr: 4; }
+.lesson-table td:first-child { color: rgb(var(--text-primary)); font-weight: 600; }
+.lesson-table th { color: rgb(var(--cyan-300)); }
+
+/* Flow diagram: a packet travels the arrow, the receiver acknowledges it. */
+@keyframes cq-out { to { opacity: 0; transform: scale(0.4); } }
+.flow-carrier { position: absolute; inset: 0; animation: cq-travel 0.65s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.flow-packet { position: absolute; left: 0; top: 50%; translate: -50% -50%; animation: cq-out 0.3s ease-in 0.95s both; }
+.flow-ping { animation: cq-ping 0.7s ease-out 0.62s 1; }
+.flow-glitch { animation: cq-glitch 0.42s steps(2) 0.6s 2; }
+
+/* Self-check: cards flip to their answer. */
+.flip { perspective: 1200px; }
+.flip-inner { display: grid; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.flip[data-flipped='true'] .flip-inner { transform: rotateY(180deg); }
+.flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+/* Tasks: solve burst, wrong-answer scan, the waiting column in a match. */
+.burst-shard { position: absolute; left: 50%; top: 50%; width: 4px; height: 10px; margin: -5px 0 0 -2px; border-radius: 2px; transform-origin: 50% 50%; animation: cq-shard 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.float-up { animation: cq-float-up 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.scan-line { animation: cq-scan 0.55s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.await-pick { animation: cq-breathe 1.6s ease-in-out infinite; }
+.draw { stroke-dasharray: 1; animation: cq-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.cq-fade-fill { animation: cq-fade 0.4s ease-out both; }

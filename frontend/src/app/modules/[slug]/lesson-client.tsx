@@ -11,6 +11,8 @@ import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { ApiError, CompleteResult, Exercise, ModuleDetail, completeModule, fetchModule } from '@/lib/api';
 import { achievementMeta } from '@/lib/gamification';
+import { Confetti } from '@/components/game';
+import Octagon from '@/components/lesson/Octagon';
 import TaskCard, { TaskOutcome } from '@/components/TaskCard';
 import { Badge, Button, ButtonLink, Card, ErrorNote, Progress, Skeleton } from '@/components/ui';
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LockIcon } from '@/components/icons';
@@ -163,14 +165,21 @@ export default function LessonView({ slug }: { slug: string }) {
     const isCheckpoint = complete.is_checkpoint;
     return (
       <div className="mx-auto max-w-xl">
-        <Card className="p-6">
-          <p className="label">{module.domain_title}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-text-primary">
+        <Confetti show />
+        <Card className="relative overflow-hidden p-6 text-center sm:p-8">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,rgb(var(--cyan-400)/0.16),transparent)]" />
+          <Octagon size={96} draw width={1.4} className="relative mx-auto text-cyan-400">
+            <svg viewBox="0 0 24 24" width={44} height={44} fill="none" aria-hidden="true">
+              <path d="M5 12.5 10 17.5 19 7" pathLength={1} stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ animationDelay: '0.75s' }} />
+            </svg>
+          </Octagon>
+          <p className="label relative mt-5">{module.domain_title}</p>
+          <h1 className="relative mt-1 text-3xl font-extrabold tracking-tight text-text-primary text-balance">
             {isCheckpoint ? tr('checkpointComplete') : tr('lessonCompleteTitle')}
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">{module.title}</p>
+          <p className="relative mt-1 text-sm text-text-secondary">{module.title}</p>
 
-          <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
+          <dl className="relative mt-6 grid grid-cols-3 gap-3 text-center">
             <div className="stagger-item rounded-md border border-border p-3" style={stagger(1)}>
               <dd className="text-xl font-bold text-warning">+<CountUp value={complete.xp_earned} /></dd>
               <dt className="mt-0.5 text-xs text-text-muted">XP</dt>
@@ -188,7 +197,7 @@ export default function LessonView({ slug }: { slug: string }) {
           {complete.perfect && <p className="mt-4 text-sm font-semibold text-success">{tr('perfect')}</p>}
 
           {complete.new_achievements.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <ul className="mt-4 flex flex-wrap justify-center gap-2">
               {complete.new_achievements.map(k => (
                 <li key={k}>
                   <Badge tone="warning">{achievementMeta(k, lang, tr)?.title ?? k}</Badge>
@@ -197,7 +206,7 @@ export default function LessonView({ slug }: { slug: string }) {
             </ul>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="relative mt-7 flex flex-wrap justify-center gap-2">
             {complete.next_module_slug ? (
               <ButtonLink href={`/modules/${complete.next_module_slug}`}>
                 {tr('nextModule')}: {complete.next_module_title}
@@ -222,7 +231,7 @@ export default function LessonView({ slug }: { slug: string }) {
   const outlineItem = (i: number, label: string, done: boolean) => {
     const on = i === step;
     return (
-      <li key={i}>
+      <li key={i} className="relative">
         <button
           type="button"
           onClick={() => go(i)}
@@ -231,14 +240,22 @@ export default function LessonView({ slug }: { slug: string }) {
             on ? 'bg-surface-800 font-semibold text-text-primary' : 'text-text-secondary hover:bg-surface-900 hover:text-text-primary'
           }`}
         >
-          <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full ${done ? 'bg-success text-text-inverse' : on ? 'border-2 border-cyan-400' : 'border-2 border-surface-600'}`}>
-            {done && <CheckIcon size={10} />}
+          <span
+            key={done ? 'done' : 'open'}
+            className={`octa mt-px grid h-[1.125rem] w-[1.125rem] shrink-0 place-items-center transition-colors duration-300 ${done ? 'pop-in bg-success text-text-inverse' : on ? 'bg-cyan-400 text-text-inverse' : 'bg-surface-700'}`}
+          >
+            {done ? <CheckIcon size={11} /> : on ? <span className="octa block h-1.5 w-1.5 bg-surface-950" /> : null}
           </span>
           <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
         </button>
       </li>
     );
   };
+  const rail = (fraction: number) => (
+    <span aria-hidden="true" className="absolute bottom-4 left-[18.5px] top-4 w-px bg-surface-700">
+      <span className="block h-full w-full origin-top bg-cyan-400/70 transition-transform duration-500 ease-spring" style={{ transform: `scaleY(${Math.max(0, Math.min(1, fraction))})` }} />
+    </span>
+  );
 
   return (
     <div className={kidMode ? 'kid-mode' : undefined}>
@@ -287,23 +304,34 @@ export default function LessonView({ slug }: { slug: string }) {
         </div>
         <nav aria-label={tr('lsOutline')} className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
           <p className="px-2.5 pb-1.5 text-sm font-semibold text-text-muted">{tr('lsTheory')}</p>
-          <ol className="flex flex-col gap-0.5">{sections.map((p, i) => outlineItem(i, p.title, i < step))}</ol>
+          <ol className="relative flex flex-col gap-0.5">
+            {sections.length > 1 && rail(Math.min(step, sections.length - 1) / (sections.length - 1))}
+            {sections.map((p, i) => outlineItem(i, p.title, i < step))}
+          </ol>
           <p className="flex justify-between px-2.5 pb-1.5 pt-5 text-sm font-semibold text-text-muted">
             {tr('lsTasks')} <span className="num">{solvedCount}/{total}</span>
           </p>
-          <ol className="flex flex-col gap-0.5">
+          <ol className="relative flex flex-col gap-0.5">
+            {total > 1 && rail(solvedCount / total)}
             {exercises.map((ex, i) => outlineItem(sections.length + i, `${tr('lsTask')} ${i + 1}`, solved.has(ex.id)))}
           </ol>
         </nav>
 
         <div className="min-w-0">
           {inTheory && (
-            <section key={step} className="rise-in" aria-labelledby="step-title">
+            <section key={step} aria-labelledby="step-title">
               {(step > 0 || sections[0].title !== module.title) && (
-                <h2 id="step-title" className="mb-4 max-w-[40ch] text-2xl font-bold tracking-tight text-text-primary text-balance">{sections[step].title}</h2>
+                <header className="mb-6 flex items-center gap-4">
+                  <Octagon size={52} draw width={1.3} className="font-mono text-lg font-bold text-cyan-300">
+                    <span className="pop-in inline-block" style={{ animationDelay: '0.3s' }}>{step + 1}</span>
+                  </Octagon>
+                  <h2 id="step-title" className="rise-in max-w-[40ch] text-2xl font-bold tracking-tight text-text-primary text-balance sm:text-[1.875rem] sm:leading-tight">
+                    {sections[step].title}
+                  </h2>
+                </header>
               )}
-              <div className="lesson text-[1.0625rem] leading-relaxed">
-                <Markdown>{sections[step].body}</Markdown>
+              <div className="lesson lesson-reveal text-[1.0625rem] leading-relaxed">
+                <Markdown variant="lesson">{sections[step].body}</Markdown>
               </div>
             </section>
           )}

@@ -1,6 +1,17 @@
 import type { ComponentType } from 'react';
 import type { IconProps as PhosphorProps } from '@phosphor-icons/react/dist/lib/types';
 import {
+  ArrowsDownUp,
+  CheckSquare,
+  Copy,
+  Detective,
+  HardDrives,
+  ListNumbers,
+  Pause,
+  RadioButton,
+  Swap,
+  TextT,
+  User,
   ArrowClockwise,
   ArrowLeft,
   ArrowRight,
@@ -151,6 +162,17 @@ export const SignOutIcon = make(SignOut);
 export const SunIcon = make(Sun);
 export const MoonIcon = make(Moon);
 export const SystemIcon = make(Desktop);
+export const CopyIcon = make(Copy);
+export const PauseIcon = make(Pause);
+export const ServerIcon = make(HardDrives);
+export const AttackerIcon = make(Detective);
+export const PersonIcon = make(User);
+export const OneAnswerIcon = make(RadioButton);
+export const ManyAnswersIcon = make(CheckSquare);
+export const TrueFalseIcon = make(ArrowsDownUp);
+export const MatchIcon = make(Swap);
+export const OrderIcon = make(ListNumbers);
+export const TypeIcon = make(TextT);
 
 /* ── Content icons: stable string keys stored in curriculum data ─────────── */
 

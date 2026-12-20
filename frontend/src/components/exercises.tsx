@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Lang, makeT } from '@/lib/i18n';
 import type { AnswerValue, Exercise } from '@/lib/api';
-import { CheckIcon, CloseIcon, LightbulbIcon } from '@/components/icons';
+import { CheckIcon, ChevronRightIcon, CloseIcon, LightbulbIcon } from '@/components/icons';
 
 /* ── Readiness ─────────────────────────────────────────────────────────────── */
 export function isAnswerReady(ex: Exercise, value: AnswerValue | undefined): boolean {
@@ -37,8 +37,11 @@ function shuffle<T>(arr: T[]): T[] {
 
 /* Option state → class. Kept in one place so every exercise type reads the
    same colour language: cyan = selected, emerald = correct, rose = wrong. */
-function optionClass(state: 'idle' | 'paired' | 'selected' | 'correct' | 'wrong') {
+function optionClass(state: 'idle' | 'paired' | 'selected' | 'selectedFlat' | 'correct' | 'wrong') {
   switch (state) {
+    // Selected, with its tint drawn by a separate sweep layer.
+    case 'selectedFlat':
+      return 'border-cyan-500/70 bg-surface-900 text-white';
     case 'correct':
       return 'border-success/60 bg-success/15 text-success animate-[cq-pop_0.35s_ease]';
     case 'wrong':
@@ -173,35 +176,27 @@ function SelectOne({
             onClick={() => (locked ? undefined : onChange(multi ? toggleIn(selected, opt.id) : opt.id))}
             onKeyDown={e => onOptionKey(e, i)}
             disabled={locked}
-            className={`flex items-center gap-3 rounded-lg border px-4 py-3.5 text-left text-[0.9375rem] font-medium transition-colors lg:text-base ${
-              locked ? 'cursor-default' : 'active:scale-[0.995]'
-            } ${optionClass(state)}`}
+            className={`group relative flex items-center gap-3.5 overflow-hidden rounded-lg border px-3.5 py-3 text-left text-[0.9375rem] font-medium transition-[color,background-color,border-color,transform] duration-200 lg:text-base ${
+              locked ? 'cursor-default' : 'hover:-translate-y-px active:translate-y-0 active:scale-[0.995]'
+            } ${optionClass(state === 'selected' ? 'selectedFlat' : state)}`}
           >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 origin-left bg-cyan-500/[0.14] transition-transform duration-500 ease-spring ${state === 'selected' ? 'scale-x-100' : 'scale-x-0'}`}
+            />
             {/* The marker says how many answers to pick before the learner
-                reads the hint: a round radio dot for one, a square checkbox
-                for several. */}
-            {multi ? (
-              <span
-                aria-hidden="true"
-                className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors ${
-                  isSel ? 'border-cyan-500 bg-cyan-500 text-text-inverse' : 'border-border-light text-transparent'
-                }`}
-              >
-                {isSel ? <CheckIcon size={13} /> : null}
-              </span>
-            ) : (
-              <span
-                aria-hidden="true"
-                className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-colors ${
-                  isSel ? 'border-cyan-500' : 'border-border-light'
-                }`}
-              >
-                <span className={`h-2.5 w-2.5 rounded-full bg-cyan-500 transition-transform duration-150 ease-spring ${isSel ? 'scale-100' : 'scale-0'}`} />
-              </span>
-            )}
-            <span>{opt.text}</span>
-            {locked && isCorr && <CheckIcon size={16} className="ml-auto shrink-0" />}
-            {locked && isSel && !isCorr && <CloseIcon size={16} className="ml-auto shrink-0" />}
+                reads the hint: round for one answer, square for several. */}
+            <span
+              aria-hidden="true"
+              className={`relative grid h-8 w-8 shrink-0 place-items-center border-2 font-mono text-sm font-bold transition-[background-color,border-color,color,transform] duration-200 ease-spring ${multi ? 'rounded-md' : 'rounded-full'} ${
+                isSel ? 'scale-110 border-cyan-500 bg-cyan-500 text-text-inverse' : 'border-border-light text-text-muted group-hover:border-cyan-500/60 group-hover:text-text-primary'
+              }`}
+            >
+              {multi && isSel ? <CheckIcon size={15} /> : String.fromCharCode(65 + i)}
+            </span>
+            <span className="relative">{opt.text}</span>
+            {locked && isCorr && <CheckIcon size={18} className="pop-in relative ml-auto shrink-0" />}
+            {locked && isSel && !isCorr && <CloseIcon size={18} className="pop-in relative ml-auto shrink-0" />}
           </button>
         );
       })}
@@ -276,7 +271,7 @@ function TrueFalse({
             disabled={locked}
             className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-sm font-semibold transition-colors ${optionClass(state)}`}
           >
-            <Icon size={20} />
+            <span key={isSel ? 'on' : 'off'} className={isSel ? 'pop-in' : ''}><Icon size={24} /></span>
             <span>{o.label}</span>
           </button>
         );
@@ -306,6 +301,15 @@ function Match({
   const [rightOrder] = useState(() => shuffle(ex.pairs.map(p => p.id)));
 
   const assignments = (value as Record<string, string>) || {};
+  // Pairs are numbered in the order of the left column.
+  const pairNo: Record<string, number> = {};
+  ex.pairs.filter(p => assignments[p.id]).forEach((p, i) => (pairNo[p.id] = i + 1));
+  const badge = (n: number | undefined, tone: string) =>
+    n ? (
+      <span aria-hidden="true" className={`octa pop-in grid h-6 w-6 shrink-0 place-items-center font-mono text-xs font-bold ${tone}`}>{n}</span>
+    ) : null;
+  const badgeTone = (state: string) =>
+    state === 'correct' ? 'bg-success text-text-inverse' : state === 'wrong' ? 'bg-danger text-white' : 'bg-cyan-500/25 text-cyan-300';
 
   useEffect(() => {
     if (locked) setSel(null);
@@ -361,9 +365,10 @@ function Match({
                   onClick={() => takeLeft(p.id)}
                   disabled={locked}
                   aria-pressed={isSel}
-                  className={`h-full w-full rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors ${optionClass(state)}`}
+                  className={`flex h-full w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors sm:text-sm ${optionClass(state)}`}
                 >
-                  <span className="block break-words">{p.left}</span>
+                  <span className="block min-w-0 flex-1 break-words">{p.left}</span>
+                  {badge(pairNo[p.id], badgeTone(state))}
                 </button>
               </li>
             );
@@ -389,9 +394,10 @@ function Match({
                   onClick={() => takeRight(rightId)}
                   disabled={locked}
                   aria-pressed={Boolean(pairedBy)}
-                  className={`h-full w-full rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors ${optionClass(state)}`}
+                  className={`flex h-full w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors sm:text-sm ${optionClass(state)} ${sel && !locked && !pairedBy ? 'await-pick' : ''}`}
                 >
-                  <span className="block break-words">{pair.right}</span>
+                  {badge(pairedBy ? pairNo[pairedBy] : undefined, badgeTone(state))}
+                  <span className="block min-w-0 flex-1 break-words">{pair.right}</span>
                 </button>
               </li>
             );
@@ -484,9 +490,9 @@ function Order({
         <ol className="mb-3 flex flex-col gap-1.5">
           {placed.map((id, i) => {
             const isCorr = locked && correct.has(id);
-            const state = locked && !isCorr ? 'wrong' : 'selected';
+            const state = locked && !isCorr ? 'wrong' : locked ? 'correct' : 'selected';
             return (
-              <li key={id}>
+              <li key={id} className="pop-in">
                 <button
                   type="button"
                   ref={el => {
@@ -497,7 +503,7 @@ function Order({
                   disabled={locked}
                   className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors ${optionClass(state)}`}
                 >
-                  <span className="num w-5 text-xs text-text-muted">{i + 1}</span>
+                  <span aria-hidden="true" className={`octa grid h-6 w-6 shrink-0 place-items-center font-mono text-xs font-bold ${state === 'wrong' ? 'bg-danger text-white' : state === 'correct' ? 'bg-success text-text-inverse' : 'bg-cyan-500 text-text-inverse'}`}>{i + 1}</span>
                   <span className="flex-1">{itemById(id).text}</span>
                   {!locked && <CloseIcon size={14} className="shrink-0 opacity-60" />}
                 </button>
@@ -515,7 +521,7 @@ function Order({
               type="button"
               onClick={() => place(id)}
               disabled={locked}
-              className="rounded-lg border border-border bg-surface-900 px-3 py-2 text-[0.8125rem] font-medium text-text-secondary transition-colors hover:border-border-light hover:bg-surface-700"
+              className="rounded-lg border border-dashed border-border-light bg-surface-900 px-3 py-2 text-[0.8125rem] font-medium text-text-secondary transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-cyan-500/60 hover:bg-surface-800 hover:text-text-primary sm:text-sm"
             >
               {itemById(id).text}
             </button>
@@ -551,6 +557,8 @@ function TextInput({
   return (
     <div>
       <p className="mb-3 text-xs font-medium text-text-secondary">{tr('inputHint')}</p>
+      <div className="relative">
+      <ChevronRightIcon size={18} aria-hidden="true" className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${isRight ? 'text-success' : 'text-cyan-400'}`} />
       <input
         type="text"
         autoComplete="off"
@@ -561,10 +569,11 @@ function TextInput({
         disabled={locked}
         aria-label={tr('typeAnswer')}
         placeholder={tr('typeAnswer')}
-        className={`w-full rounded-lg border bg-surface-800 px-3.5 py-3 font-mono text-[0.9375rem] text-white outline-none transition-colors placeholder:text-text-muted focus:border-cyan-500/70 focus:ring-2 focus:ring-cyan-500/30 ${
-          isRight ? 'border-success/70 bg-success/10' : 'border-border'
+        className={`w-full rounded-lg border bg-surface-950 py-3 pl-10 pr-3.5 font-mono text-[0.9375rem] text-white caret-cyan-400 outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-text-muted focus:border-cyan-500/70 focus:ring-4 focus:ring-cyan-500/15 ${
+          isRight ? 'border-success/70 bg-success/10' : 'border-border-light'
         }`}
       />
+      </div>
       {locked && reveal?.answer && (
         <p className="mt-2 text-sm font-semibold text-success">
           {tr('answerIs')} <span className="font-mono">{reveal.answer}</span>

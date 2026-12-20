@@ -1,6 +1,6 @@
 'use client';
 import { stagger } from '@/lib/motion';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { ApiError, AnswerValue, CheckResult, Exercise, Reveal, checkAnswer, fetchSolution } from '@/lib/api';
@@ -8,7 +8,19 @@ import { ExerciseRenderer, isAnswerReady } from '@/components/exercises';
 import { AnswerFeedback } from '@/components/feedback';
 import HintLadder from '@/components/HintLadder';
 import { Badge, Button } from '@/components/ui';
-import { CheckIcon, CloseIcon } from '@/components/icons';
+import { CheckIcon, CloseIcon, ManyAnswersIcon, MatchIcon, OneAnswerIcon, OrderIcon, TrueFalseIcon, TypeIcon } from '@/components/icons';
+import Octagon from '@/components/lesson/Octagon';
+import SolvedBurst from '@/components/lesson/SolvedBurst';
+import { motionOk } from '@/components/lesson/CodeBlock';
+
+const TYPE = {
+  mc: { Icon: OneAnswerIcon, key: 'taskTypeMc' },
+  multi: { Icon: ManyAnswersIcon, key: 'taskTypeMulti' },
+  tf: { Icon: TrueFalseIcon, key: 'taskTypeTf' },
+  match: { Icon: MatchIcon, key: 'taskTypeMatch' },
+  order: { Icon: OrderIcon, key: 'taskTypeOrder' },
+  input: { Icon: TypeIcon, key: 'taskTypeInput' },
+} as const;
 
 type Status = 'open' | 'wrong' | 'solved';
 
@@ -59,6 +71,17 @@ export default function TaskCard({
   const [xp, setXp] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+  const card = useRef<HTMLElement>(null);
+
+  // A wrong answer shakes the card once. Web Animations restart cleanly on
+  // every attempt without remounting the answers (which would reshuffle them).
+  const shake = () => {
+    if (!motionOk(card.current)) return;
+    card.current?.animate(
+      [{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }],
+      { duration: 420, easing: 'ease-in-out' }
+    );
+  };
 
   const solved = status === 'solved';
   const ready = isAnswerReady(ex, value);
@@ -83,6 +106,7 @@ export default function TaskCard({
         if (res.explain && res.reveal) setShown({ explain: res.explain, reveal: res.reveal, viaSolution: false });
       } else {
         setStatus('wrong');
+        shake();
       }
       onResult(ex.id, { correct: res.correct, result: res });
     } catch (e) {
@@ -112,26 +136,54 @@ export default function TaskCard({
     }
   }
 
+  const type = TYPE[ex.type];
+  const TypeGlyph = type.Icon;
+
   return (
     <section
+      ref={card}
       aria-labelledby={`task-${ex.id}`}
       style={stagger(index)}
-      className={`stagger-item rounded-lg border bg-surface-900 transition-colors duration-300 ${solved ? 'border-success/40' : 'border-border'} ${flash ? 'solved-flash' : ''}`}
+      className={`stagger-item relative rounded-xl border bg-surface-900 shadow-card transition-colors duration-500 ${solved ? 'border-success/50' : status === 'wrong' ? 'border-danger/50' : 'border-border-light'} ${flash ? 'solved-flash' : ''}`}
     >
-      <header className="flex flex-wrap items-center gap-2 border-b border-border/60 px-4 py-2.5">
-        <h3 id={`task-${ex.id}`} className="text-sm font-bold text-text-primary">
-          {tr('taskLabel')} {index + 1}
-        </h3>
-        {solved ? <Badge tone="success">{tr('taskSolved')}</Badge> : <Badge tone="neutral">{tr('taskUnsolved')}</Badge>}
-        {attempts > 0 && !solved && (
-          <span className="num ml-auto text-xs text-text-muted">
-            {tr('taskAttempt')} {attempts}
-          </span>
-        )}
-        {xp > 0 && <span className="num ml-auto text-xs font-bold text-warning">+{xp} XP</span>}
+      {/* Wrong answer: a red scan passes down the card, once per attempt. */}
+      {status === 'wrong' && (
+        <span key={`scan${attempts}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[inherit]">
+          <span className="scan-line absolute inset-x-0 top-0 h-full bg-gradient-to-b from-transparent via-danger/[0.14] to-transparent" />
+        </span>
+      )}
+      {/* Solved: the card warms with a wash of green from the corner. */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(120%_80%_at_100%_0%,rgb(var(--success)/0.1),transparent_60%)] transition-opacity duration-700 ${solved ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <header className="relative flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 px-4 py-3">
+        <Octagon
+          size={36}
+          stroke={solved ? 'rgb(var(--success))' : 'rgb(var(--cyan-400))'}
+          fill={solved ? 'rgb(var(--success) / 0.14)' : 'rgb(var(--cyan-400) / 0.1)'}
+          className={solved ? 'text-success' : 'text-cyan-300'}
+        >
+          <TypeGlyph size={17} />
+        </Octagon>
+        <div className="min-w-0">
+          <h3 id={`task-${ex.id}`} className="text-base font-bold leading-tight text-text-primary">
+            {tr('taskLabel')} {index + 1}
+          </h3>
+          <p className="text-xs text-text-muted">{tr(type.key)}</p>
+        </div>
+        <div className="ml-auto flex items-center gap-2.5">
+          {attempts > 0 && !solved && (
+            <span className="num text-xs text-text-muted">
+              {tr('taskAttempt')} {attempts}
+            </span>
+          )}
+          {solved ? <Badge tone="success">{tr('taskSolved')}</Badge> : <Badge tone="neutral">{tr('taskUnsolved')}</Badge>}
+          {flash && <SolvedBurst xp={xp} />}
+        </div>
       </header>
 
-      <div className="p-4">
+      <div className="relative p-4 sm:p-5">
         {collapsed ? (
           <p className="text-[1.0625rem] font-bold leading-snug text-text-primary text-pretty lg:text-lg">{ex.q}</p>
         ) : (
