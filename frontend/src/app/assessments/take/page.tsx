@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
@@ -15,6 +15,7 @@ import {
 import { ExerciseRenderer, isAnswerReady } from '@/components/exercises';
 import { AnswerFeedback } from '@/components/feedback';
 import { Badge, Button, ButtonLink, Card, ErrorNote, Progress, Skeleton } from '@/components/ui';
+import { useQuery } from '@/lib/useQuery';
 
 type Phase = 'loading' | 'taking' | 'submitting' | 'result' | 'error';
 
@@ -46,14 +47,12 @@ export default function TakeAssessmentPage() {
   const [confirming, setConfirming] = useState(false);
   const autoSubmitted = useRef(false);
 
-  const params = useMemo(
-    () => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)),
-    []
-  );
+  const params = useQuery();
 
   const storeKey = (id: string) => `cq_assess:${id}`;
 
   const load = useCallback(async () => {
+    if (!params) return; // the query is read after the first render
     setPhase('loading');
     setError(null);
     try {

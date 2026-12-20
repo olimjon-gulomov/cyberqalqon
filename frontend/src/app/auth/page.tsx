@@ -1,5 +1,5 @@
 'use client';
-import { ReactNode, useEffect, useId, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import LogoMark from '@/components/LogoMark';
@@ -14,6 +14,7 @@ import { AGE_GROUPS } from '@/lib/ageGroups';
 import { ErrorNote } from '@/components/ui';
 import { AuthBrandPanel } from '@/components/AuthBrandPanel';
 import { ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon } from '@/components/icons';
+import { useQuery } from '@/lib/useQuery';
 
 type Mode = 'login' | 'register';
 
@@ -147,12 +148,10 @@ export default function AuthPage() {
   const { lang, setUser, ageGroup, setAgeGroup } = useApp();
   const tr = makeT(lang);
   const router = useRouter();
-  // Read `?next=` lazily on the client only (nothing rendered depends on it).
-  // `safeNextPath` only allows same-origin relative paths.
-  const next = useMemo(
-    () => (typeof window === 'undefined' ? '/' : safeNextPath(new URLSearchParams(window.location.search).get('next'))),
-    []
-  );
+  // `?next=`, read after render (see useQuery). `safeNextPath` only allows
+  // same-origin relative paths.
+  const query = useQuery();
+  const next = safeNextPath(query?.get('next') ?? null);
 
   const [mode, setMode] = useState<Mode>('login');
   const [form, setForm] = useState({ username: '', email: '', password: '' });

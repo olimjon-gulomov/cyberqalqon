@@ -1,10 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { ApiError, authForgot, authReset } from '@/lib/api';
 import { Button, Card, ErrorNote, Field, SuccessNote } from '@/components/ui';
+import { useQuery } from '@/lib/useQuery';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,10 +21,8 @@ function isStrongPassword(pw: string): boolean {
 export default function ResetPage() {
   const { lang } = useApp();
   const tr = makeT(lang);
-  const token = useMemo(
-    () => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('token') ?? ''),
-    []
-  );
+  const query = useQuery();
+  const token = query?.get('token') ?? '';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -60,6 +59,9 @@ export default function ResetPage() {
       setBusy(false);
     }
   }
+
+  // Which step to show depends on the query, known only after the first render.
+  if (!query) return <div className="mx-auto w-full max-w-md py-6" aria-busy="true" />;
 
   return (
     <div className="mx-auto w-full max-w-md py-6">

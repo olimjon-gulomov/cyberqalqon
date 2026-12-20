@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
@@ -21,8 +21,9 @@ import {
 import { PyRunner } from '@/lib/pyRunner';
 import { evaluate, formatCall, sampleIndexes, type Evaluation } from '@/lib/runner';
 import { LETTERS, ROUND_LABEL, clock, fill } from '@/lib/interview';
-import { Button, ButtonLink, ErrorNote, Skeleton } from '@/components/ui';
-import { CheckIcon, CloseIcon, TimerIcon } from '@/components/icons';
+import { Button, ButtonLink, Card, EmptyState, ErrorNote, Skeleton } from '@/components/ui';
+import { AlertIcon, CheckIcon, CloseIcon, LockIcon, RefreshIcon, SignalOffIcon, TimerIcon } from '@/components/icons';
+import { useQuery } from '@/lib/useQuery';
 
 const CodeEditor = dynamic(() => import('@/components/CodeEditor'), {
   ssr: false,
@@ -102,7 +103,7 @@ export default function InterviewRoomPage() {
   const { lang, user, ready } = useApp();
   const tr = makeT(lang);
   const router = useRouter();
-  const params = useMemo(() => (typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search)), []);
+  const params = useQuery();
 
   const [session, setSession] = useState<InterviewSession | null>(null);
   const [phase, setPhase] = useState<Phase>('loading');
@@ -148,7 +149,7 @@ export default function InterviewRoomPage() {
 
   /* ── Load or start the session ───────────────────────────────────────── */
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !params) return;
     if (!user) {
       setPhase('error');
       setLoadError('auth');
@@ -195,7 +196,9 @@ export default function InterviewRoomPage() {
       } catch (e) {
         if (!alive) return;
         setPhase('error');
-        setLoadError(e instanceof ApiError && e.code === 'AGE_RESTRICTED' ? 'age' : 'lost');
+        // Say what actually went wrong: a cold or unreachable server is not a lost interview.
+        const reachable = e instanceof ApiError && !e.isOffline && !e.isTimeout && e.status < 500 && e.status !== 429;
+        setLoadError(e instanceof ApiError && e.code === 'AGE_RESTRICTED' ? 'age' : reachable || !(e instanceof ApiError) ? 'lost' : 'network');
       }
     })();
     return () => {
@@ -203,7 +206,7 @@ export default function InterviewRoomPage() {
     };
     // Load once per mount; language switches mid-interview keep the paper.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, user?.id]);
+  }, [ready, user?.id, params]);
 
   // Python starts loading the moment the room opens.
   useEffect(() => {
@@ -379,14 +382,51 @@ export default function InterviewRoomPage() {
 
   /* ── Render ──────────────────────────────────────────────────────────── */
   if (phase === 'error') {
+    const role = params?.get('role');
+    const here = typeof window === 'undefined' ? '/interviews' : window.location.pathname + window.location.search;
+    const allLink = (
+      <Link href="/interviews" className="text-sm font-semibold text-cyan-300 hover:underline">{tr('ivAllInterviews')}</Link>
+    );
+    const view =
+      loadError === 'auth'
+        ? {
+            icon: <LockIcon size={28} className="text-cyan-300" />,
+            title: tr('ivSignInToStart'),
+            body: tr('ivErrAuthBody'),
+            action: <ButtonLink href={`/auth?next=${encodeURIComponent(here)}`}>{tr('login')}</ButtonLink>,
+          }
+        : loadError === 'age'
+          ? { icon: <LockIcon size={28} className="text-text-muted" />, title: tr('ageNoCode'), body: '', action: allLink }
+          : loadError === 'network'
+            ? {
+                icon: <SignalOffIcon size={28} className="text-amber-400" />,
+                title: tr('ivErrNetTitle'),
+                body: tr('ivErrNetBody'),
+                action: (
+                  <div className="flex flex-wrap items-center justify-center gap-4">
+                    <Button onClick={() => window.location.reload()}>
+                      <RefreshIcon size={16} aria-hidden="true" /> {tr('retry')}
+                    </Button>
+                    {allLink}
+                  </div>
+                ),
+              }
+            : {
+                icon: <AlertIcon size={28} className="text-danger" />,
+                title: tr('ivSessionLost'),
+                body: tr('ivErrLostBody'),
+                action: (
+                  <div className="flex flex-wrap items-center justify-center gap-4">
+                    {role && <ButtonLink href={`/interviews/role?slug=${encodeURIComponent(role)}`}>{tr('ivStartNew')}</ButtonLink>}
+                    {allLink}
+                  </div>
+                ),
+              };
     return (
-      <div className="mx-auto flex max-w-md flex-col items-start gap-4 py-10">
-        <ErrorNote>{loadError === 'auth' ? tr('ivSignInToStart') : loadError === 'age' ? tr('ageNoCode') : tr('ivSessionLost')}</ErrorNote>
-        {loadError === 'auth' ? (
-          <ButtonLink href={`/auth?next=${encodeURIComponent('/interviews')}`}>{tr('login')}</ButtonLink>
-        ) : (
-          <Link href="/interviews" className="text-sm font-semibold text-cyan-300 hover:underline">{tr('ivAllInterviews')}</Link>
-        )}
+      <div className="mx-auto max-w-lg py-10 sm:py-16">
+        <Card className="rise-in">
+          <EmptyState icon={view.icon} title={view.title} body={view.body || undefined} action={view.action} />
+        </Card>
       </div>
     );
   }

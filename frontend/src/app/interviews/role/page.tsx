@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Markdown from '@/components/Markdown';
 import RoundTimeline from '@/components/RoundTimeline';
@@ -10,14 +10,13 @@ import { PyRunner } from '@/lib/pyRunner';
 import { fill } from '@/lib/interview';
 import { Badge, BackLink, ButtonLink, ErrorNote, Skeleton } from '@/components/ui';
 import { BookIcon, CheckIcon, ChevronRightIcon, ContentIcon, TimerIcon } from '@/components/icons';
+import { useQuery } from '@/lib/useQuery';
 
 export default function InterviewRolePage() {
   const { lang, user } = useApp();
   const tr = makeT(lang);
-  const slug = useMemo(
-    () => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('slug') ?? ''),
-    []
-  );
+  const query = useQuery();
+  const slug = query?.get('slug') ?? '';
   const [role, setRole] = useState<InterviewRoleDetail | null>(null);
   const [error, setError] = useState(false);
   const [open, setOpen] = useState(0);
@@ -25,6 +24,7 @@ export default function InterviewRolePage() {
 
   useEffect(() => {
     let alive = true;
+    if (!query) return;
     if (!slug) return setError(true);
     fetchInterviewRole(slug, lang)
       .then(d => alive && setRole(d.role))
@@ -32,7 +32,7 @@ export default function InterviewRolePage() {
     return () => {
       alive = false;
     };
-  }, [slug, lang]);
+  }, [query, slug, lang]);
 
   // Pre-flight: load Python now so its files are cached before the room opens.
   useEffect(() => {

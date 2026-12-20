@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Markdown from '@/components/Markdown';
 import CountUp from '@/components/CountUp';
@@ -9,6 +9,7 @@ import { fetchInterviewSession, InterviewReport, InterviewReviewItem } from '@/l
 import { DIMS, LETTERS, ROUND_LABEL, VERDICT, clock, scoreText, scoreTone, when } from '@/lib/interview';
 import { BackLink, ButtonLink, ErrorNote, Skeleton } from '@/components/ui';
 import { AlertIcon, BookIcon, CheckIcon, ChevronRightIcon, CloseIcon, TimerIcon } from '@/components/icons';
+import { useQuery } from '@/lib/useQuery';
 
 function ReviewItem({ item, n, tr }: { item: InterviewReviewItem; n: number; tr: (k: string) => string }) {
   const answered = item.chosen !== null;
@@ -54,13 +55,15 @@ function ReviewItem({ item, n, tr }: { item: InterviewReviewItem; n: number; tr:
 export default function InterviewReportPage() {
   const { lang } = useApp();
   const tr = makeT(lang);
-  const id = useMemo(() => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('id') ?? ''), []);
+  const query = useQuery();
+  const id = query?.get('id') ?? '';
   const [report, setReport] = useState<InterviewReport | null>(null);
   const [error, setError] = useState(false);
   const [showCase, setShowCase] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    if (!query) return;
     if (!id) return setError(true);
     fetchInterviewSession(id, lang)
       .then(d => {
@@ -72,7 +75,7 @@ export default function InterviewReportPage() {
     return () => {
       alive = false;
     };
-  }, [id, lang]);
+  }, [query, id, lang]);
 
   if (error) {
     return (
