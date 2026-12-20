@@ -289,10 +289,17 @@ export function submitReview(
 }
 
 // ── Leaderboard ───────────────────────────────────────────────────────────────
-export function fetchLeaderboard(period: 'week' | 'all' = 'week', limit = 50) {
-  return req<{ leaderboard: LeaderboardEntry[]; my_rank: number | null; period: string }>(
-    `/leaderboard?period=${period}&limit=${limit}`
+export type LeaderboardBoard = 'week' | 'all' | 'streak';
+
+export function fetchLeaderboard(board: LeaderboardBoard = 'week', limit = 50) {
+  return req<{ leaderboard: LeaderboardEntry[]; my_rank: number | null; board: LeaderboardBoard }>(
+    `/leaderboard?board=${board}&limit=${limit}`
   );
+}
+
+/** What anyone may see about a learner on the board. 404 for anyone unlisted. */
+export function fetchLearner(id: string, lang: string) {
+  return req<LearnerProfile>(`/leaderboard/users/${encodeURIComponent(id)}?lang=${lang}`);
 }
 
 // ── Me ────────────────────────────────────────────────────────────────────────
@@ -556,8 +563,40 @@ export interface LeaderboardEntry {
   rank: number;
   display_name: string;
   avatar_emoji: string;
+  /** What this board ranks on: XP this week, lifetime XP, or streak days. */
+  score: number;
   total_xp: number;
+  lifetime_xp: number;
+  streak: number;
   modules_completed: number;
+  badges: number;
+}
+
+export interface LearnerProfile {
+  user: {
+    id: string;
+    display_name: string;
+    avatar_emoji: string;
+    joined_at: string;
+    total_xp: number;
+    week_xp: number;
+    streak: number;
+    longest_streak: number;
+  };
+  ranks: { all: number; week: number | null };
+  stats: {
+    modules_completed: number;
+    checkpoints_passed: number;
+    challenges_solved: number;
+    best_interview: number | null;
+    answers: number;
+    accuracy: number | null;
+  };
+  achievements: { key: string; unlocked_at: string }[];
+  domains: { slug: string; icon: string; title: string; modules_completed: number; modules_total: number }[];
+  /** XP per day, oldest first, the last 14 days. */
+  days: { day: string; xp: number }[];
+  recent: { kind: string; amount: number; created_at: string; module_title: string | null }[];
 }
 
 export interface ProgressRow {

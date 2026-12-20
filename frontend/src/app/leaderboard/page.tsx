@@ -1,96 +1,129 @@
 'use client';
-import { stagger } from '@/lib/motion';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
-import { ApiError, fetchLeaderboard, LeaderboardEntry } from '@/lib/api';
+import { ApiError, fetchLeaderboard, type LeaderboardBoard, type LeaderboardEntry } from '@/lib/api';
+import { levelFromXp } from '@/lib/gamification';
+import { useQuery } from '@/lib/useQuery';
+import { countUp, podiumIn, riseRows } from '@/lib/anime';
+import LearnerSheet from '@/components/LearnerSheet';
 import { Avatar, Button, Card, EmptyState, Skeleton } from '@/components/ui';
-import { CompassIcon, FlagIcon } from '@/components/icons';
+import { ChevronRightIcon, CompassIcon, FlagIcon, FlameIcon, TrophyBadgeIcon, TrophyIcon } from '@/components/icons';
 
-type Period = 'week' | 'all';
+const BOARDS: { id: LeaderboardBoard; label: string; Icon: typeof TrophyIcon }[] = [
+  { id: 'week', label: 'weeklyLeague', Icon: TrophyIcon },
+  { id: 'all', label: 'allTime', Icon: TrophyBadgeIcon },
+  { id: 'streak', label: 'lbBoardStreak', Icon: FlameIcon },
+];
 
-function SegmentedTabs({ period, setPeriod }: { period: Period; setPeriod: (p: Period) => void }) {
-  const { lang } = useApp();
-  const tr = makeT(lang);
-  const tabs: { id: Period; label: string }[] = [
-    { id: 'week', label: tr('weeklyLeague') },
-    { id: 'all', label: tr('allTime') },
-  ];
-  return (
-    <div role="tablist" aria-label={tr('lbPeriodLabel')} className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-900 p-1">
-      {tabs.map(t => (
-        <button
-          key={t.id}
-          role="tab"
-          id={`lb-tab-${t.id}`}
-          aria-selected={period === t.id}
-          aria-controls="lb-panel"
-          onClick={() => setPeriod(t.id)}
-          className={`rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
-            period === t.id
-              ? 'bg-cyan-500/15 text-cyan-300 shadow-[inset_0_0_0_1px_rgb(var(--cyan-500)/0.35)]'
-              : 'text-text-secondary hover:bg-surface-800 hover:text-text-primary'
-          }`}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
-}
+const PLACE = {
+  1: { text: 'text-warning', step: 'h-28 sm:h-32 border-warning/40 bg-gradient-to-b from-warning/25 to-warning/[0.04]', ring: 'ring-warning/60' },
+  2: { text: 'text-text-secondary', step: 'h-20 sm:h-24 border-border-light bg-gradient-to-b from-surface-500/40 to-surface-800/30', ring: 'ring-surface-300/50' },
+  3: { text: 'text-success', step: 'h-14 sm:h-16 border-success/35 bg-gradient-to-b from-success/20 to-success/[0.03]', ring: 'ring-success/50' },
+} as const;
 
 export default function LeaderboardPage() {
   const { lang, user } = useApp();
   const tr = makeT(lang);
+  const query = useQuery();
 
-  const [period, setPeriod] = useState<Period>('week');
+  const [board, setBoard] = useState<LeaderboardBoard>('week');
   const [rows, setRows] = useState<LeaderboardEntry[] | null>(null);
   const [myRank, setMyRank] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [open, setOpen] = useState<string | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const podium = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // A shared link (?u=<id>) opens that learner's card.
+  useEffect(() => {
+    const u = query?.get('u');
+    if (u) setOpen(u);
+  }, [query]);
+
+  const openLearner = useCallback((id: string, from: HTMLElement) => {
+    opener.current = from;
+    setOpen(id);
+    window.history.replaceState(null, '', `${window.location.pathname}?u=${encodeURIComponent(id)}`);
+  }, []);
+
+  const closeLearner = useCallback(() => {
+    setOpen(null);
+    window.history.replaceState(null, '', window.location.pathname);
+    opener.current?.focus();
+  }, []);
 
   useEffect(() => {
     setRows(null);
     setError(null);
-    fetchLeaderboard(period, 50)
+    fetchLeaderboard(board, 50)
       .then(d => {
         setRows(d.leaderboard);
         setMyRank(d.my_rank);
       })
       .catch((err: ApiError) => setError(err.isOffline ? tr('networkError') : tr('loadError')));
-    // `tr` is derived from `lang` (and now a stable reference), so depend on the
-    // primitive directly to keep the effect from re-running needlessly.
+    // `tr` follows `lang`; depend on the primitive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [period, attempt, lang, user?.id]);
+  }, [board, attempt, lang, user?.id]);
+
+  // New standings arrive with motion: the podium builds, rows rise, scores count.
+  useLayoutEffect(() => {
+    if (!rows?.length) return;
+    podiumIn(podium.current);
+    riseRows(Array.from(listRef.current?.children ?? []));
+    countUp(podium.current);
+  }, [rows]);
+
+  const unit = board === 'streak' ? tr('lbDays') : 'XP';
+  const top = rows && rows.length >= 3 ? rows.slice(0, 3) : [];
+  const rest = rows ? rows.slice(top.length) : [];
 
   return (
     <div className="flex flex-col">
       <header>
         <h1 className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{tr('leaderboard')}</h1>
         <p className="mt-1.5 text-sm text-text-secondary">
-          {period === 'week' ? tr('weeklySubtitle') : tr('lbSubtitle')}
+          {board === 'week' ? tr('weeklySubtitle') : board === 'all' ? tr('lbSubtitle') : tr('lbStreakSubtitle')}
         </p>
       </header>
 
-      <div className="mt-5">
-        <SegmentedTabs period={period} setPeriod={setPeriod} />
+      <div role="tablist" aria-label={tr('lbPeriodLabel')} className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-border bg-surface-900 p-1">
+        {BOARDS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            role="tab"
+            id={`lb-tab-${id}`}
+            aria-selected={board === id}
+            aria-controls="lb-panel"
+            onClick={() => setBoard(id)}
+            className={`inline-flex items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
+              board === id
+                ? 'bg-cyan-500/15 text-cyan-300 shadow-[inset_0_0_0_1px_rgb(var(--cyan-500)/0.35)]'
+                : 'text-text-secondary hover:bg-surface-800 hover:text-text-primary'
+            }`}
+          >
+            <Icon size={16} aria-hidden="true" className="hidden sm:block" />
+            <span className="truncate">{tr(label)}</span>
+          </button>
+        ))}
       </div>
 
-      {myRank !== null && user && (
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.07] px-4 py-3">
-          <span className="text-sm font-medium text-cyan-300">
-            {period === 'week' ? tr('yourRank') : tr('allTime')}
-          </span>
-          <span className="num text-lg font-bold text-white">#{myRank}</span>
-        </div>
-      )}
-      {myRank === null && user && (
-        <div className="mt-4 rounded-lg border border-border bg-surface-900 px-4 py-3 text-sm text-text-muted">
-          {period === 'week' ? tr('notRanked') : tr('notRankedBody')}
-        </div>
+      {user && (
+        myRank !== null ? (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.07] px-4 py-3">
+            <span className="text-sm font-medium text-cyan-300">{tr('yourRank')}</span>
+            <span className="num text-lg font-bold text-white">#{myRank}</span>
+          </div>
+        ) : (
+          <div className="mt-4 rounded-lg border border-border bg-surface-900 px-4 py-3 text-sm text-text-muted">
+            {board === 'week' ? tr('notRanked') : tr('notRankedBody')}
+          </div>
+        )
       )}
 
-      <div id="lb-panel" role="tabpanel" aria-labelledby={`lb-tab-${period}`} className="mt-6">
+      <div id="lb-panel" role="tabpanel" aria-labelledby={`lb-tab-${board}`} className="mt-6">
         {error ? (
           <Card>
             <EmptyState
@@ -101,70 +134,109 @@ export default function LeaderboardPage() {
             />
           </Card>
         ) : !rows ? (
-          <ul className="space-y-2">
-            {[0, 1, 2, 3, 4].map(i => (
-              <li key={i}>
-                <Skeleton className="h-16" />
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-2">
+            <Skeleton className="h-56" />
+            {[0, 1, 2].map(i => <Skeleton key={i} className="h-16" />)}
+          </div>
         ) : rows.length === 0 ? (
           <Card>
-            <EmptyState
-              icon={<FlagIcon size={26} className="text-text-muted" />}
-              title={tr('emptyLeaderboardTitle')}
-              body={tr('emptyLeaderboardBody')}
-            />
+            <EmptyState icon={<FlagIcon size={26} className="text-text-muted" />} title={tr('emptyLeaderboardTitle')} body={tr('emptyLeaderboardBody')} />
           </Card>
         ) : (
-          <ol className="space-y-2">
-            {rows.map((entry, i) => {
-              const isMe = user?.id === entry.user_id;
-              return (
-                <li key={entry.user_id} className="stagger-item" style={stagger(i)}>
-                  <div
-                    className={`flex items-center gap-3 rounded-lg border px-4 py-3 transition-colors ${
-                      isMe
-                        ? 'border-cyan-500/40 bg-cyan-500/[0.06]'
-                        : entry.rank <= 3
-                          ? 'border-warning/20 bg-warning/[0.03]'
-                          : 'border-border bg-surface-900 shadow-card edge-light'
-                    }`}
-                  >
-                    <span
-                      className={`num grid h-7 w-7 shrink-0 place-items-center rounded-md text-sm font-bold ${
-                        entry.rank === 1
-                          ? 'bg-warning/15 text-warning'
-                          : entry.rank === 2
-                            ? 'bg-surface-300/15 text-text-secondary'
-                            : entry.rank === 3
-                              ? 'bg-success/15 text-success'
-                              : 'text-text-muted'
+          <>
+            {top.length === 3 && (
+              <section aria-label={tr('lbPodium')} className="mb-6">
+                <div ref={podium} className="grid grid-cols-3 items-end gap-2 sm:gap-4">
+                  {[top[1], top[0], top[2]].map(e => {
+                    const place = Math.min(e.rank, 3) as 1 | 2 | 3;
+                    const p = PLACE[place];
+                    const isMe = user?.id === e.user_id;
+                    return (
+                      <button
+                        key={e.user_id}
+                        type="button"
+                        onClick={ev => openLearner(e.user_id, ev.currentTarget)}
+                        aria-label={`${e.rank}. ${e.display_name}, ${e.score} ${unit} — ${tr('lbOpenProfile')}`}
+                        className="group flex flex-col items-center text-center focus-visible:outline-none"
+                      >
+                        <div data-anim="champ" data-place={place} className="flex flex-col items-center">
+                          {place === 1 && <TrophyIcon size={22} aria-hidden="true" className="mb-1 text-warning" />}
+                          <Avatar
+                            name={e.display_name}
+                            size={place === 1 ? 'xl' : 'lg'}
+                            className={`ring-2 ring-offset-2 ring-offset-bg transition-transform duration-200 group-hover:-translate-y-1 group-focus-visible:-translate-y-1 ${p.ring} ${isMe ? '!ring-cyan-500/70' : ''}`}
+                          />
+                          <p className={`mt-2 max-w-full truncate px-1 text-sm font-bold ${isMe ? 'text-cyan-300' : 'text-text-primary'}`}>{e.display_name}</p>
+                          <p className={`num text-sm font-extrabold ${p.text}`}>
+                            <span data-count={e.score}>{e.score}</span> <span className="text-xs font-semibold text-text-muted">{unit}</span>
+                          </p>
+                        </div>
+                        <div
+                          data-anim="step"
+                          data-place={place}
+                          className={`mt-2 grid w-full origin-bottom place-items-center rounded-t-lg border border-b-0 transition-[filter] group-hover:brightness-125 group-focus-visible:brightness-125 ${p.step}`}
+                        >
+                          <span className={`num text-3xl font-black sm:text-4xl ${p.text}`}>{e.rank}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div aria-hidden="true" className="h-px bg-gradient-to-r from-transparent via-border-light to-transparent" />
+              </section>
+            )}
+
+            <ol ref={listRef} className="space-y-2" start={top.length + 1}>
+              {rest.map(entry => {
+                const isMe = user?.id === entry.user_id;
+                const level = levelFromXp(entry.lifetime_xp ?? entry.total_xp).level;
+                return (
+                  <li key={entry.user_id}>
+                    <button
+                      type="button"
+                      onClick={ev => openLearner(entry.user_id, ev.currentTarget)}
+                      aria-label={`${entry.rank}. ${entry.display_name}, ${entry.score} ${unit} — ${tr('lbOpenProfile')}`}
+                      className={`group flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color] duration-200 ${
+                        isMe ? 'border-cyan-500/40 bg-cyan-500/[0.06] hover:bg-cyan-500/[0.1]' : 'border-border bg-surface-900 shadow-card edge-light hover:border-border-light hover:bg-surface-800'
                       }`}
                     >
-                      {entry.rank}
-                    </span>
-                    <Avatar emoji={entry.avatar_emoji} name={entry.display_name} size="sm" ring={isMe} />
-                    <div className="min-w-0 flex-1">
-                      <p className={`truncate text-sm font-semibold ${isMe ? 'text-cyan-300' : 'text-text-primary'}`}>
-                        {entry.display_name}
-                        {isMe && <span className="ml-1.5 text-xs text-text-secondary">({tr('you')})</span>}
-                      </p>
-                      <p className="num text-xs text-text-muted">
-                        {entry.modules_completed} {tr('modulesDone')}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="num text-sm font-bold text-warning">{entry.total_xp}</p>
-                      <p className="text-[0.6875rem] font-semibold text-text-muted">XP</p>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                      <span className="num grid h-7 w-7 shrink-0 place-items-center rounded-md text-sm font-bold text-text-muted">{entry.rank}</span>
+                      <Avatar name={entry.display_name} size="sm" ring={isMe} />
+                      <div className="min-w-0 flex-1">
+                        <p className={`truncate text-sm font-semibold ${isMe ? 'text-cyan-300' : 'text-text-primary'}`}>
+                          {entry.display_name}
+                          {isMe && <span className="ml-1.5 text-xs text-text-secondary">({tr('you')})</span>}
+                        </p>
+                        <p className="num flex flex-wrap items-center gap-x-2.5 text-xs text-text-muted">
+                          <span>{tr('level')} {level}</span>
+                          {entry.streak > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-danger/90">
+                              <FlameIcon size={12} aria-hidden="true" /> {entry.streak}
+                            </span>
+                          )}
+                          {entry.badges > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-warning/90">
+                              <TrophyBadgeIcon size={12} aria-hidden="true" /> {entry.badges}
+                            </span>
+                          )}
+                          <span>{entry.modules_completed} {tr('modulesDone')}</span>
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className={`num text-sm font-bold ${board === 'streak' ? 'text-danger' : 'text-warning'}`}>{entry.score}</p>
+                        <p className="text-[0.6875rem] font-semibold text-text-muted">{unit}</p>
+                      </div>
+                      <ChevronRightIcon size={16} aria-hidden="true" className="shrink-0 text-text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-text-primary" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
         )}
       </div>
+
+      {open && <LearnerSheet id={open} lang={lang} isMe={user?.id === open} onClose={closeLearner} />}
     </div>
   );
 }

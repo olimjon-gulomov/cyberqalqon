@@ -2,8 +2,8 @@
 import { animate, createDrawable, createTimeline, spring, stagger, utils } from 'animejs';
 
 /**
- * Anime.js choreography for tests: answers arriving, a pick, a wrong answer,
- * a right one, and the solve burst.
+ * Anime.js choreography: tests (answers arriving, a pick, a wrong answer, a
+ * right one, the solve burst) and the leaderboard (podium, rows, profile).
  *
  * Rules every animation here follows:
  *  - It checks `motionOk` first: OS reduce-motion and low-bandwidth mode get
@@ -27,7 +27,7 @@ export function motionOk(el: Element | null | undefined): boolean {
   return !el.closest('.low-bandwidth');
 }
 
-type Targets = Element | Element[] | NodeListOf<Element>;
+type Targets = Element | Element[] | NodeListOf<Element> | HTMLCollection;
 type Params = Parameters<typeof animate>[1];
 
 const list = (t: Targets | null | undefined): Element[] => (!t ? [] : t instanceof Element ? [t] : Array.from(t));
@@ -170,4 +170,64 @@ export function solveBurst(root: Element | null, xp: number) {
   window.setTimeout(() => {
     if (!tl.completed) tl.complete();
   }, 3000);
+}
+
+/* ── Leaderboard ────────────────────────────────────────────────────────── */
+
+/** Rows arrive one after another. */
+export function riseRows(targets: Targets) {
+  const els = list(targets);
+  if (!els.length || !motionOk(els[0])) return;
+  run(els, { opacity: [0, 1], translate: [px(0, 14), px(0, 0)], duration: 520, delay: stagger(35, { start: 120 }), ease: 'outExpo' }, 120 + 35 * els.length + 1000);
+}
+
+/** The podium: steps grow up from the floor, then the three avatars drop in. */
+export function podiumIn(root: Element | null) {
+  if (!root || !motionOk(root)) return;
+  // Third, second, first: the winner lands last.
+  const order = (sel: string) =>
+    Array.from(root.querySelectorAll<HTMLElement>(sel)).sort((a, b) => Number(b.dataset.place) - Number(a.dataset.place));
+  run(order('[data-anim="step"]'), { scaleY: [0, 1], duration: 650, delay: stagger(110), ease: 'outExpo' }, 2000);
+  run(order('[data-anim="champ"]'), { opacity: [0, 1], translate: [px(0, -26), px(0, 0)], ease: pop(0.55, 700), delay: stagger(130, { start: 280 }) }, 2400);
+}
+
+/** Numbers with data-count count up to it from zero, and always end on it. */
+export function countUp(root: Element | null) {
+  if (!root || !motionOk(root)) return;
+  root.querySelectorAll<HTMLElement>('[data-count]').forEach((el, i) => {
+    const to = Number(el.dataset.count);
+    if (!Number.isFinite(to) || to <= 0) return;
+    const suffix = el.dataset.suffix ?? '';
+    const show = () => { el.textContent = `${to}${suffix}`; };
+    const n = { v: 0 };
+    const anim = animate(n, {
+      v: to,
+      duration: 900,
+      delay: 120 + i * 40,
+      ease: 'outCubic',
+      modifier: utils.round(0),
+      onUpdate: () => { el.textContent = `${n.v}${suffix}`; },
+      onComplete: show,
+    });
+    window.setTimeout(() => {
+      if (anim.completed) return;
+      anim.cancel();
+      show();
+    }, 2000 + i * 40);
+  });
+}
+
+/** Bars grow from the baseline, meters fill from the left, badges pop in. */
+export function growBars(root: Element | null) {
+  if (!root || !motionOk(root)) return;
+  run(root.querySelectorAll('[data-anim="bar"]'), { scaleY: [0, 1], duration: 600, delay: stagger(30, { start: 200 }), ease: 'outExpo' }, 1800);
+  run(root.querySelectorAll('[data-anim="meter"]'), { scaleX: [0, 1], duration: 800, delay: stagger(80, { start: 260 }), ease: 'outExpo' }, 2000);
+  run(root.querySelectorAll('[data-anim="badge-tile"]'), { opacity: [0, 1], scale: [0.6, 1], ease: pop(0.5, 520), delay: stagger(45, { start: 320 }) }, 2400);
+}
+
+/** The profile sheet slides in: from the right on wide screens, from below on phones. */
+export function sheetIn(panel: Element | null, backdrop: Element | null, fromBottom: boolean) {
+  if (!panel || !motionOk(panel)) return;
+  run(backdrop, { opacity: [0, 1], duration: 260, ease: 'outQuad' }, 800);
+  run(panel, { translate: fromBottom ? ['0px 100%', '0px 0px'] : ['100% 0px', '0px 0px'], duration: 520, ease: 'outExpo' }, 1200);
 }
