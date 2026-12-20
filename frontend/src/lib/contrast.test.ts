@@ -76,7 +76,9 @@ test('danger button label (white) is legible on the danger fill in both themes',
 test('no fixed palette shades that would be unreadable in the light theme', async () => {
   const { readdirSync, readFileSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
-  const root = new URL('..', import.meta.url).pathname;
+  const { fileURLToPath } = await import('node:url');
+  // fileURLToPath, not .pathname: a folder with a space would stay %20-encoded.
+  const root = fileURLToPath(new URL('..', import.meta.url));
   const files: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {

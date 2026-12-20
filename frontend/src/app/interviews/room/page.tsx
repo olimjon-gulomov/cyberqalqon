@@ -399,7 +399,7 @@ export default function InterviewRoomPage() {
           ? { icon: <LockIcon size={28} className="text-text-muted" />, title: tr('ageNoCode'), body: '', action: allLink }
           : loadError === 'network'
             ? {
-                icon: <SignalOffIcon size={28} className="text-amber-400" />,
+                icon: <SignalOffIcon size={28} className="text-warning" />,
                 title: tr('ivErrNetTitle'),
                 body: tr('ivErrNetBody'),
                 action: (
