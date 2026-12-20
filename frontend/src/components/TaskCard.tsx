@@ -1,6 +1,6 @@
 'use client';
 import { stagger } from '@/lib/motion';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { ApiError, AnswerValue, CheckResult, Exercise, Reveal, checkAnswer, fetchSolution } from '@/lib/api';
@@ -11,7 +11,7 @@ import { Badge, Button } from '@/components/ui';
 import { CheckIcon, CloseIcon, ManyAnswersIcon, MatchIcon, OneAnswerIcon, OrderIcon, TrueFalseIcon, TypeIcon } from '@/components/icons';
 import Octagon from '@/components/lesson/Octagon';
 import SolvedBurst from '@/components/lesson/SolvedBurst';
-import { motionOk } from '@/components/lesson/CodeBlock';
+import { solveCard, wrongCard } from '@/lib/anime';
 
 const TYPE = {
   mc: { Icon: OneAnswerIcon, key: 'taskTypeMc' },
@@ -73,15 +73,12 @@ export default function TaskCard({
   const [flash, setFlash] = useState(false);
   const card = useRef<HTMLElement>(null);
 
-  // A wrong answer shakes the card once. Web Animations restart cleanly on
-  // every attempt without remounting the answers (which would reshuffle them).
-  const shake = () => {
-    if (!motionOk(card.current)) return;
-    card.current?.animate(
-      [{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }],
-      { duration: 420, easing: 'ease-in-out' }
-    );
-  };
+  // Answer feedback is choreographed with anime.js (lib/anime). A wrong answer
+  // shakes the card on every attempt without remounting the answers (which
+  // would reshuffle them); solving runs once, after the solved state renders.
+  useEffect(() => {
+    if (flash) solveCard(card.current);
+  }, [flash]);
 
   const solved = status === 'solved';
   const ready = isAnswerReady(ex, value);
@@ -106,7 +103,7 @@ export default function TaskCard({
         if (res.explain && res.reveal) setShown({ explain: res.explain, reveal: res.reveal, viaSolution: false });
       } else {
         setStatus('wrong');
-        shake();
+        wrongCard(card.current);
       }
       onResult(ex.id, { correct: res.correct, result: res });
     } catch (e) {
@@ -144,7 +141,7 @@ export default function TaskCard({
       ref={card}
       aria-labelledby={`task-${ex.id}`}
       style={stagger(index)}
-      className={`stagger-item relative rounded-xl border bg-surface-900 shadow-card transition-colors duration-500 ${solved ? 'border-success/50' : status === 'wrong' ? 'border-danger/50' : 'border-border-light'} ${flash ? 'solved-flash' : ''}`}
+      className={`stagger-item relative rounded-xl border bg-surface-900 shadow-card transition-colors duration-500 ${solved ? 'border-success/50' : status === 'wrong' ? 'border-danger/50' : 'border-border-light'}`}
     >
       {/* Wrong answer: a red scan passes down the card, once per attempt. */}
       {status === 'wrong' && (
@@ -158,6 +155,7 @@ export default function TaskCard({
         className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(120%_80%_at_100%_0%,rgb(var(--success)/0.1),transparent_60%)] transition-opacity duration-700 ${solved ? 'opacity-100' : 'opacity-0'}`}
       />
       <header className="relative flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 px-4 py-3">
+        <span data-anim="badge" className="inline-grid">
         <Octagon
           size={36}
           stroke={solved ? 'rgb(var(--success))' : 'rgb(var(--cyan-400))'}
@@ -166,6 +164,7 @@ export default function TaskCard({
         >
           <TypeGlyph size={17} />
         </Octagon>
+        </span>
         <div className="min-w-0">
           <h3 id={`task-${ex.id}`} className="text-base font-bold leading-tight text-text-primary">
             {tr('taskLabel')} {index + 1}

@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Lang, makeT } from '@/lib/i18n';
 import type { AnswerValue, Exercise } from '@/lib/api';
 import { CheckIcon, ChevronRightIcon, CloseIcon, LightbulbIcon } from '@/components/icons';
+import { correctItem, enterItems, pickItem, wrongItem } from '@/lib/anime';
 
 /* ── Readiness ─────────────────────────────────────────────────────────────── */
 export function isAnswerReady(ex: Exercise, value: AnswerValue | undefined): boolean {
@@ -43,9 +44,9 @@ function optionClass(state: 'idle' | 'paired' | 'selected' | 'selectedFlat' | 'c
     case 'selectedFlat':
       return 'border-cyan-500/70 bg-surface-900 text-white';
     case 'correct':
-      return 'border-success/60 bg-success/15 text-success animate-[cq-pop_0.35s_ease]';
+      return 'border-success/60 bg-success/15 text-success';
     case 'wrong':
-      return 'border-danger/60 bg-danger/10 text-danger animate-[cq-shake_0.35s_ease]';
+      return 'border-danger/60 bg-danger/10 text-danger';
     case 'selected':
       return 'border-cyan-500/70 bg-cyan-500/15 text-white';
     // Paired (assigned but not the active selection): a raised neutral surface
@@ -176,7 +177,7 @@ function SelectOne({
             onClick={() => (locked ? undefined : onChange(multi ? toggleIn(selected, opt.id) : opt.id))}
             onKeyDown={e => onOptionKey(e, i)}
             disabled={locked}
-            className={`group relative flex items-center gap-3.5 overflow-hidden rounded-lg border px-3.5 py-3 text-left text-[0.9375rem] font-medium transition-[color,background-color,border-color,transform] duration-200 lg:text-base ${
+            data-anim="item" data-state={state} className={`group relative flex items-center gap-3.5 overflow-hidden rounded-lg border px-3.5 py-3 text-left text-[0.9375rem] font-medium transition-[color,background-color,border-color,transform] duration-200 lg:text-base ${
               locked ? 'cursor-default' : 'hover:-translate-y-px active:translate-y-0 active:scale-[0.995]'
             } ${optionClass(state === 'selected' ? 'selectedFlat' : state)}`}
           >
@@ -192,7 +193,7 @@ function SelectOne({
                 isSel ? 'scale-110 border-cyan-500 bg-cyan-500 text-text-inverse' : 'border-border-light text-text-muted group-hover:border-cyan-500/60 group-hover:text-text-primary'
               }`}
             >
-              {multi && isSel ? <CheckIcon size={15} /> : String.fromCharCode(65 + i)}
+              <span data-anim="marker" className="grid place-items-center">{multi && isSel ? <CheckIcon size={15} /> : String.fromCharCode(65 + i)}</span>
             </span>
             <span className="relative">{opt.text}</span>
             {locked && isCorr && <CheckIcon size={18} className="pop-in relative ml-auto shrink-0" />}
@@ -269,7 +270,7 @@ function TrueFalse({
             onClick={() => !locked && onChange(o.id)}
             onKeyDown={e => onOptionKey(e, i)}
             disabled={locked}
-            className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-sm font-semibold transition-colors ${optionClass(state)}`}
+            data-anim="item" data-state={state} className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-4 text-sm font-semibold transition-colors ${optionClass(state)}`}
           >
             <span key={isSel ? 'on' : 'off'} className={isSel ? 'pop-in' : ''}><Icon size={24} /></span>
             <span>{o.label}</span>
@@ -365,7 +366,7 @@ function Match({
                   onClick={() => takeLeft(p.id)}
                   disabled={locked}
                   aria-pressed={isSel}
-                  className={`flex h-full w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors sm:text-sm ${optionClass(state)}`}
+                  data-anim="item" data-state={state} className={`flex h-full w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors sm:text-sm ${optionClass(state)}`}
                 >
                   <span className="block min-w-0 flex-1 break-words">{p.left}</span>
                   {badge(pairNo[p.id], badgeTone(state))}
@@ -394,7 +395,7 @@ function Match({
                   onClick={() => takeRight(rightId)}
                   disabled={locked}
                   aria-pressed={Boolean(pairedBy)}
-                  className={`flex h-full w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors sm:text-sm ${optionClass(state)} ${sel && !locked && !pairedBy ? 'await-pick' : ''}`}
+                  data-anim="item" data-state={state} className={`flex h-full w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors sm:text-sm ${optionClass(state)} ${sel && !locked && !pairedBy ? 'await-pick' : ''}`}
                 >
                   {badge(pairedBy ? pairNo[pairedBy] : undefined, badgeTone(state))}
                   <span className="block min-w-0 flex-1 break-words">{pair.right}</span>
@@ -501,7 +502,7 @@ function Order({
                   onClick={() => place(id)}
                   onKeyDown={e => onPlacedKey(e, id)}
                   disabled={locked}
-                  className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors ${optionClass(state)}`}
+                  data-anim="item" data-state={state} className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-[0.8125rem] font-medium transition-colors ${optionClass(state)}`}
                 >
                   <span aria-hidden="true" className={`octa grid h-6 w-6 shrink-0 place-items-center font-mono text-xs font-bold ${state === 'wrong' ? 'bg-danger text-white' : state === 'correct' ? 'bg-success text-text-inverse' : 'bg-cyan-500 text-text-inverse'}`}>{i + 1}</span>
                   <span className="flex-1">{itemById(id).text}</span>
@@ -602,6 +603,30 @@ export function ExerciseRenderer({
 }) {
   const { lang } = useApp();
   const v: AnswerValue = value ?? null;
+  const root = useRef<HTMLDivElement>(null);
+  const seen = useRef(new WeakMap<Element, string>());
+
+  // Answers cascade in the first time the exercise is actually on screen: a
+  // lesson mounts every task up front but shows one step at a time. Checked
+  // before paint on each render (a step switch re-renders), so nothing flashes.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (el && el.getClientRects().length > 0) enterItems(el);
+  });
+
+  // After each render, animate the answers whose state just changed: a pick
+  // springs its marker, a revealed right answer lifts, a wrong one shudders.
+  useEffect(() => {
+    root.current?.querySelectorAll('[data-state]').forEach(el => {
+      const now = el.getAttribute('data-state') ?? '';
+      const before = seen.current.get(el);
+      seen.current.set(el, now);
+      if (before === undefined || before === now) return;
+      if (now === 'selected') pickItem(el);
+      else if (now === 'correct') correctItem(el);
+      else if (now === 'wrong') wrongItem(el);
+    });
+  });
 
   const answers = (
     <>
@@ -625,5 +650,9 @@ export function ExerciseRenderer({
       )}
     </>
   );
-  return answersOnly ? <div className="flex flex-col gap-4">{answers}</div> : <Question ex={ex}>{answers}</Question>;
+  return (
+    <div ref={root}>
+      {answersOnly ? <div className="flex flex-col gap-4">{answers}</div> : <Question ex={ex}>{answers}</Question>}
+    </div>
+  );
 }
