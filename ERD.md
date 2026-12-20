@@ -36,6 +36,7 @@ erDiagram
 
     users ||--o{ user_achievements : "user_id (CASCADE)"
     users ||--o{ idempotency_keys : "user_id (CASCADE)"
+    users ||--o{ user_identities : "user_id (CASCADE)"
 
     users ||--|| leaderboard : "derived (materialized view)"
 
@@ -82,13 +83,21 @@ erDiagram
         uuid domain_id FK "v2: → domains.id, SET NULL"
     }
 
+    user_identities {
+        text provider PK "google | github"
+        text provider_user_id PK "the provider's account id"
+        uuid user_id FK "→ users.id, NOT NULL, CASCADE"
+        text email "nullable, verified email at link time"
+        timestamptz created_at
+    }
+
     users {
         uuid id PK "gen_random_uuid()"
         bigint telegram_id UK "nullable"
         text telegram_username "nullable"
         text username UK "nullable (lowercased)"
         text email UK "nullable"
-        text password_hash "nullable (Telegram-only users)"
+        text password_hash "nullable (Telegram / Google / GitHub-only users)"
         text display_name "NOT NULL"
         text avatar_emoji "default shield"
         text lang "default 'uz'"
@@ -215,9 +224,9 @@ A lesson (or checkpoint) — one unit of content plus its exercises.
 | `domain_id` | `UUID` | **FK → `domains.id`**, `ON DELETE SET NULL` | **v2** |
 
 ### `users`
-Learner account. Supports both email/password and Telegram Web App auth, so
-`telegram_id`, `username`, `email` and `password_hash` are all nullable —
-identity can be established by either route.
+Learner account. Supports email/password, Telegram Web App, and Google /
+GitHub sign-in (see `user_identities`), so `telegram_id`, `username`, `email`
+and `password_hash` are all nullable — identity can be established by any route.
 
 | Column | Type | Constraints / default | Notes |
 |---|---|---|---|
@@ -238,6 +247,18 @@ identity can be established by either route.
 | `longest_streak` | `INTEGER` | `NOT NULL`, default `0` | **v2** |
 | `last_streak_date` | `DATE` | nullable | **v2** — app timezone is `Asia/Tashkent` |
 | `daily_goal_xp` | `INTEGER` | `NOT NULL`, default `20` | **v2** |
+
+### `user_identities`
+A Google or GitHub account linked to a learner. One user can have several,
+alongside a password or none. Created on first sign-in with the provider.
+
+| Column | Type | Constraints / default | Notes |
+|---|---|---|---|
+| `provider` | `TEXT` | **PK** (with `provider_user_id`) | `google` \| `github` |
+| `provider_user_id` | `TEXT` | **PK** (with `provider`) | Google `sub`, GitHub user id |
+| `user_id` | `UUID` | **FK → `users.id`**, `NOT NULL`, `CASCADE` | indexed |
+| `email` | `TEXT` | nullable | the provider-verified email when linked |
+| `created_at` | `TIMESTAMPTZ` | `NOT NULL`, default `now()` | |
 
 ### `user_progress`
 Per-user, per-module progress. One row per (user, module).

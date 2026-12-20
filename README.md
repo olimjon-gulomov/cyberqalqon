@@ -35,6 +35,29 @@ The frontend calls the API at `http://localhost:3001` in development
 (`backend/index.js`). In production the frontend falls back to the Render API
 (`https://cyberqalqon-api.onrender.com`); override with `NEXT_PUBLIC_API_URL` if needed.
 
+## Sign in with Google and GitHub
+
+Optional, and off until configured: each button appears only when the API has
+that provider's client id and secret (`GET /v1/auth/oauth/providers`).
+
+1. Create an OAuth client:
+   - **Google:** Google Cloud Console → APIs & Services → Credentials → *Create
+     credentials* → *OAuth client ID* → *Web application*.
+   - **GitHub:** Settings → Developer settings → OAuth Apps → *New OAuth App*.
+2. Register the callback URL (local and production):
+   `http://localhost:3001/v1/auth/oauth/<google|github>/callback` and
+   `https://cyberqalqon-api.onrender.com/v1/auth/oauth/<google|github>/callback`.
+3. Set `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and `GITHUB_CLIENT_ID` /
+   `GITHUB_CLIENT_SECRET` in `backend/.env` (and in the Render dashboard).
+
+How it works: the API runs the authorization-code flow (state in a signed
+HttpOnly cookie, PKCE for Google), reads the profile, and finds or creates the
+account. A provider account links to an existing account by email only when the
+provider verified the email and that account has no password (password sign-up
+does not verify email); otherwise the learner is asked to sign in with the
+password. Links live in `user_identities`. The session token is handed to
+`/auth/callback/` in the URL fragment and removed from history at once.
+
 ## Deployment
 
 - **Frontend → GitHub Pages** on the custom domain `cyber-qalqon.uz` (served at the root, no base path):

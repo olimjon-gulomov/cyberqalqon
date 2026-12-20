@@ -126,6 +126,19 @@ export function authLogin(body: { identifier: string; password: string }) {
   });
 }
 
+// ── Google / GitHub sign-in ───────────────────────────────────────────────────
+export type OAuthProvider = 'google' | 'github';
+
+/** Providers the server has keys for; the sign-in screen shows only these. */
+export function fetchOAuthProviders() {
+  return req<{ providers: OAuthProvider[] }>('/auth/oauth/providers');
+}
+
+/** A full-page navigation to this URL starts the provider's sign-in. */
+export function oauthStartUrl(provider: OAuthProvider, next: string, lang: string) {
+  return `${BASE}/auth/oauth/${provider}/start?${new URLSearchParams({ next, lang })}`;
+}
+
 /** Ask for a password-reset email. Always succeeds for well-formed input. */
 export function authForgot(email: string) {
   return req<{ ok: true }>('/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) });

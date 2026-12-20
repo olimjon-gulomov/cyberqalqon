@@ -1,6 +1,5 @@
 const { Router } = require('express');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 const { verifyTelegramInitData } = require('../middleware/auth');
@@ -8,11 +7,10 @@ const { forget: forgetSession } = require('../lib/sessions');
 const { isAgeGroup, isMinor } = require('../curriculum/ageGroups');
 const { sendMail, canSendMail } = require('../lib/mailer');
 const { RESET_TTL_MINUTES, generateToken, hashToken, passwordProblem } = require('../lib/passwordReset');
+const { signToken } = require('../lib/authToken');
 
 const router = Router();
 const BCRYPT_ROUNDS = 12;
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_TTL = '30d';
 
 const rateLimited = (_req, res) =>
   res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please try again later.' } });
@@ -49,9 +47,6 @@ const bad = (res, message) =>
 // reveal whether an identifier is registered.
 const DUMMY_HASH = bcrypt.hashSync('cyberqalqon-timing-pad', BCRYPT_ROUNDS);
 
-function signToken(user) {
-  return jwt.sign({ id: user.id, display_name: user.display_name, v: user.token_version ?? 0 }, JWT_SECRET, { expiresIn: JWT_TTL });
-}
 
 // POST /auth/telegram
 router.post('/telegram', async (req, res, next) => {

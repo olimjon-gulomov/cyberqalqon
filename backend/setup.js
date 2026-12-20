@@ -257,6 +257,19 @@ async function setup() {
     )`);
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_interview_sessions_user ON interview_sessions (user_id, finished_at DESC)`);
 
+  // Google / GitHub sign-in: one row per linked provider account. A user can
+  // have several (and a password too); deleting the user removes them.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_identities (
+      provider         TEXT NOT NULL,
+      provider_user_id TEXT NOT NULL,
+      user_id          UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      email            TEXT,
+      created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (provider, provider_user_id)
+    )`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS idx_user_identities_user ON user_identities (user_id)`);
+
   /* ── 3. v2 columns ───────────────────────────────────────────────────── */
   for (const sql of [
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS email              TEXT UNIQUE`,

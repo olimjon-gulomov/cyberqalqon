@@ -13,6 +13,7 @@ import { passwordChecks } from '@/components/PasswordPolicy';
 import { AGE_GROUPS } from '@/lib/ageGroups';
 import { ErrorNote } from '@/components/ui';
 import { AuthBrandPanel } from '@/components/AuthBrandPanel';
+import OAuthButtons from '@/components/OAuthButtons';
 import { ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon } from '@/components/icons';
 import { useQuery } from '@/lib/useQuery';
 
@@ -152,6 +153,21 @@ export default function AuthPage() {
   // same-origin relative paths.
   const query = useQuery();
   const next = safeNextPath(query?.get('next') ?? null);
+
+  // A failed Google / GitHub sign-in comes back here as ?oauth_error=<code>.
+  // Read after hydration: the server-rendered page has no query string.
+  const [oauthError, setOauthError] = useState('');
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('oauth_error');
+    if (!code) return;
+    const key: Record<string, string> = {
+      cancelled: 'oauthErrCancelled',
+      expired: 'oauthErrExpired',
+      email_in_use: 'oauthErrEmailInUse',
+      unavailable: 'oauthErrUnavailable',
+    };
+    setOauthError(key[code] ?? 'oauthErrFailed');
+  }, []);
 
   const [mode, setMode] = useState<Mode>('login');
   const [form, setForm] = useState({ username: '', email: '', password: '' });
@@ -301,6 +317,13 @@ export default function AuthPage() {
             <p className="mt-2 text-sm text-text-secondary">{isRegister ? tr('registerSubtitle') : tr('loginSubtitle')}</p>
           </div>
         </div>
+
+        {oauthError && !error && (
+          <div className="mb-4">
+            <ErrorNote>{tr(oauthError)}</ErrorNote>
+          </div>
+        )}
+        <OAuthButtons lang={lang} next={next} />
 
         {/* Mode switch with a sliding indicator */}
         <div role="tablist" aria-label={tr('login')} className="relative mb-5 grid grid-cols-2 rounded-md border border-border bg-surface-900 p-1">

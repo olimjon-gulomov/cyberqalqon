@@ -7,6 +7,7 @@ const setup = require('./setup');
 const pool = require('./db');
 
 const authRouter        = require('./routes/auth');
+const oauthRouter       = require('./routes/oauth');
 const pathsRouter       = require('./routes/paths');
 const modulesRouter     = require('./routes/modules');
 const problemsRouter    = require('./routes/problems');
@@ -66,6 +67,7 @@ app.use('/v1', rateLimit({
     res.status(429).json({ error: { code: 'RATE_LIMITED', message: 'Too many requests. Please slow down.' } }),
 }));
 
+app.use('/v1/auth/oauth',  oauthRouter);   // Google / GitHub sign-in
 app.use('/v1/auth',        authRouter);
 app.use('/v1/paths',       pathsRouter);
 app.use('/v1/tracks',      tracksRouter);
