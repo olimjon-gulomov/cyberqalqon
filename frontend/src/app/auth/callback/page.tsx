@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import LogoMark from '@/components/LogoMark';
+import AuthBackdrop from '@/components/auth/AuthBackdrop';
+import AuthGate from '@/components/auth/AuthGate';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { fetchMe, updateMe } from '@/lib/api';
@@ -19,6 +20,7 @@ export default function OAuthCallbackPage() {
   const tr = makeT(lang);
   const router = useRouter();
   const [failed, setFailed] = useState(false);
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
@@ -35,8 +37,12 @@ export default function OAuthCallbackPage() {
       .then(async me => {
         // An age group picked before signing in carries over to a new account.
         if (!isAgeGroup(me.age_group) && isAgeGroup(ageGroup)) me = await updateMe({ age_group: ageGroup }).catch(() => me);
-        setUser(me);
-        router.replace(next);
+        // Open the vault, then go on.
+        setDone(true);
+        window.setTimeout(() => {
+          setUser(me);
+          router.replace(next);
+        }, 1100);
       })
       .catch(() => {
         safeStorage.remove('cq_token');
@@ -48,11 +54,12 @@ export default function OAuthCallbackPage() {
   }, []);
 
   return (
-    <div className="grid min-h-[50vh] place-items-center" aria-busy={!failed}>
-      <div className="flex flex-col items-center gap-4 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-lg border border-border bg-surface-900 shadow-card">
-          <LogoMark size={36} />
-        </span>
+    <div className="relative grid min-h-[50vh] w-full place-items-center" aria-busy={!failed && !done}>
+      <AuthBackdrop keys={0} alarm={failed ? 1 : 0} success={done ? 1 : 0} />
+      <div className="gate-in relative z-10 flex flex-col items-center gap-4 text-center">
+        <div className="w-44">
+          <AuthGate compact lang={lang} mode="login" field={null} keys={0} score={4} status={done ? 'done' : 'loading'} alarm={failed ? 1 : 0} />
+        </div>
         <p role="status" className="text-base font-semibold text-text-secondary">{tr('oauthSigningIn')}</p>
       </div>
     </div>

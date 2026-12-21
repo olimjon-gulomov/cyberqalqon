@@ -2,7 +2,6 @@
 import { ReactNode, useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import LogoMark from '@/components/LogoMark';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { ApiError, authLogin, authRegister } from '@/lib/api';
@@ -12,7 +11,9 @@ import { PwnedResult, checkPwned } from '@/lib/pwned';
 import { passwordChecks } from '@/components/PasswordPolicy';
 import { AGE_GROUPS } from '@/lib/ageGroups';
 import { ErrorNote } from '@/components/ui';
-import { AuthBrandPanel } from '@/components/AuthBrandPanel';
+import AuthBackdrop from '@/components/auth/AuthBackdrop';
+import AuthGate, { GateField } from '@/components/auth/AuthGate';
+import ScrambleText from '@/components/auth/ScrambleText';
 import OAuthButtons from '@/components/OAuthButtons';
 import { ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon } from '@/components/icons';
 import { useQuery } from '@/lib/useQuery';
@@ -79,6 +80,7 @@ function FloatField({
   trailing,
   footer,
   onKeyUp,
+  onFocus,
 }: {
   label: string;
   value: string;
@@ -94,18 +96,20 @@ function FloatField({
   trailing?: ReactNode;
   footer?: ReactNode;
   onKeyUp?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onFocus?: () => void;
 }) {
   const id = useId();
   const msgId = `${id}-msg`;
   return (
     <div className="pb-3">
-      <div className="relative">
+      <div className="field-glow relative rounded-md transition-shadow duration-300">
         <input
           id={id}
           type={type}
           value={value}
           onChange={e => onChange(e.target.value)}
           onBlur={onBlur}
+          onFocus={onFocus}
           onKeyUp={onKeyUp}
           autoComplete={autoComplete}
           autoCapitalize="none"
@@ -179,6 +183,13 @@ export default function AuthPage() {
   const [showPw, setShowPw] = useState(false);
   const [caps, setCaps] = useState(false);
   const [breach, setBreach] = useState<PwnedResult | 'checking' | null>(null);
+  // Signals for the gate and the backdrop: focused field, keystrokes, rejections, success.
+  const [field, setField] = useState<GateField>(null);
+  const [keys, setKeys] = useState(0);
+  const [alarm, setAlarm] = useState(0);
+  const [success, setSuccess] = useState(0);
+  const bump = () => setKeys(k => k + 1);
+  const leave = () => setField(null);
 
   const isRegister = mode === 'register';
 
@@ -269,14 +280,16 @@ export default function AuthPage() {
 
       safeStorage.set('cq_token', res.token);
       setStatus('done');
-      // Let the tick land before the page changes.
+      setSuccess(n => n + 1);
+      // Let the vault open and the tick land before the page changes.
       window.setTimeout(() => {
         setUser(res.user);
         router.replace(next);
-      }, 550);
+      }, 1300);
     } catch (err) {
       setStatus('idle');
       setError(err instanceof ApiError ? err.message : tr('networkError'));
+      setAlarm(n => n + 1);
       fail();
     }
   }
@@ -284,35 +297,21 @@ export default function AuthPage() {
   const selectedAge = AGE_GROUPS.find(g => g.slug === ageGroup);
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
-      <AuthBrandPanel
-        headline={isRegister ? tr('authHeadlineRegister') : tr('authHeadlineLogin')}
-        body={isRegister ? tr('authBodyRegister') : tr('authBodyLogin')}
-      >
-        <div className="mt-8 rounded-md border border-border bg-surface-950/50">
-          <p className="border-b border-border px-4 py-2 text-xs font-semibold text-text-muted">
-            {tr('secPanelTitle')}
-          </p>
-          <ul className="divide-y divide-border/60">
-            {['secFact1', 'secFact2', 'secFact3', 'secFact4'].map(k => (
-              <li key={k} className="flex items-center gap-3 px-4 py-2.5 text-sm text-text-secondary">
-                <CheckIcon size={15} className="shrink-0 text-success" />
-                {tr(k)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </AuthBrandPanel>
+    <div className="relative z-10 mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+      <AuthBackdrop keys={keys} alarm={alarm} success={success} />
+      <div className="gate-in relative">
+        <AuthGate lang={lang} mode={mode} field={field} keys={keys} score={score} status={status} alarm={alarm} />
+      </div>
 
-      <div className="mx-auto flex w-full max-w-sm flex-col justify-center py-2 sm:py-6 lg:max-w-none">
+      <div className="gate-in mx-auto flex w-full max-w-sm flex-col justify-center rounded-2xl py-2 [animation-delay:120ms] sm:py-6 lg:max-w-none lg:border lg:border-border lg:bg-surface-900/70 lg:px-7 lg:shadow-card lg:backdrop-blur-md">
         <div className="mb-6 flex flex-col items-center text-center lg:items-start lg:text-left">
           {/* Keyed on mode: the mark redraws itself on every switch. */}
-          <span key={mode} className="mb-4 grid h-14 w-14 place-items-center rounded-lg border border-border bg-surface-900 shadow-card edge-light lg:hidden">
-            <LogoMark size={32} />
-          </span>
+          <div className="mx-auto mb-2 w-28 lg:hidden">
+            <AuthGate compact lang={lang} mode={mode} field={field} keys={keys} score={score} status={status} alarm={alarm} />
+          </div>
           <div key={`h-${mode}`} className="rise-in">
             <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">
-              {isRegister ? tr('createAccount') : tr('welcomeBack')}
+              <ScrambleText text={isRegister ? tr('createAccount') : tr('welcomeBack')} />
             </h1>
             <p className="mt-2 text-sm text-text-secondary">{isRegister ? tr('registerSubtitle') : tr('loginSubtitle')}</p>
           </div>
@@ -355,8 +354,15 @@ export default function AuthPage() {
               label={tr('email')}
               type="email"
               value={form.email}
-              onChange={setEmail}
-              onBlur={() => setTouched(t => ({ ...t, email: true }))}
+              onChange={v => {
+                setEmail(v);
+                bump();
+              }}
+              onFocus={() => setField('email')}
+              onBlur={() => {
+                leave();
+                setTouched(t => ({ ...t, email: true }));
+              }}
               autoComplete="email"
               mono
               ok={valid.email}
@@ -371,8 +377,13 @@ export default function AuthPage() {
               onChange={v => {
                 setUsernameEdited(true);
                 setForm(f => ({ ...f, username: v }));
+                bump();
               }}
-              onBlur={() => setTouched(t => ({ ...t, username: true }))}
+              onFocus={() => setField('username')}
+              onBlur={() => {
+                leave();
+                setTouched(t => ({ ...t, username: true }));
+              }}
               autoComplete="username"
               mono
               ok={isRegister && valid.username}
@@ -384,8 +395,15 @@ export default function AuthPage() {
               label={tr('password')}
               type={showPw ? 'text' : 'password'}
               value={form.password}
-              onChange={v => setForm(f => ({ ...f, password: v }))}
-              onBlur={() => setTouched(t => ({ ...t, password: true }))}
+              onChange={v => {
+                setForm(f => ({ ...f, password: v }));
+                bump();
+              }}
+              onFocus={() => setField('password')}
+              onBlur={() => {
+                leave();
+                setTouched(t => ({ ...t, password: true }));
+              }}
               onKeyUp={e => setCaps(e.getModifierState('CapsLock'))}
               autoComplete={isRegister ? 'new-password' : 'current-password'}
               mono
@@ -505,7 +523,7 @@ export default function AuthPage() {
             disabled={status !== 'idle'}
             className={`relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-md text-sm font-bold transition-[background-color,transform,box-shadow] duration-300 active:scale-[0.98] disabled:cursor-default ${
               status === 'done' ? 'bg-success text-text-inverse' : 'bg-cyan-400 text-text-inverse hover:bg-cyan-300'
-            } ${formValid && status === 'idle' ? 'shadow-[0_6px_20px_-8px_rgb(var(--cyan-400)/0.7)]' : ''}`}
+            } ${formValid && status === 'idle' ? 'btn-sheen shadow-[0_6px_20px_-8px_rgb(var(--cyan-400)/0.7)]' : ''}`}
           >
             {status === 'loading' ? (
               <span className="h-5 w-5 animate-spin rounded-full border-2 border-text-inverse/30 border-t-text-inverse" aria-label={tr('loading')} />

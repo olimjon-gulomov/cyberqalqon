@@ -276,6 +276,84 @@
   .typing-dot { animation: cq-typing 1s ease-in-out infinite; }
   .check-draw { stroke-dasharray: 1; animation: cq-draw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
 
+  /* Sign-in gate (components/auth). */
+  @keyframes cq-aurora {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(8vmax, 5vmax, 0) scale(1.15); }
+  }
+  @keyframes cq-gate-scan {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(900%); }
+  }
+  @keyframes cq-flow { to { stroke-dashoffset: -20; } }
+  @keyframes cq-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+  @keyframes cq-gate-glitch {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { transform: translate(-3px, 1px); opacity: 1; }
+    20% { transform: translate(3px, -1px); }
+    30% { transform: translate(-2px, 0); clip-path: inset(0 0 55% 0); }
+    40% { transform: translate(2px, 0); clip-path: inset(45% 0 0 0); }
+    50%, 100% { transform: translate(0, 0); clip-path: none; opacity: 1; }
+  }
+  @keyframes cq-term {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes cq-gate-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes cq-sheen {
+    from { transform: translateX(-120%) skewX(-20deg); }
+    to { transform: translateX(320%) skewX(-20deg); }
+  }
+  .gate-flow { animation: cq-flow 0.9s linear infinite; }
+  .gate-blink { animation: cq-blink 0.9s ease-in-out infinite; }
+  .gate-shake { animation: cq-shake 0.4s ease-in-out 1; }
+  .gate-glitch { animation: cq-gate-glitch 0.5s steps(8) both; }
+  .gate-packet rect { fill: rgb(var(--surface-800)); stroke: rgb(var(--cyan-400)); stroke-width: 1.2; }
+  .gate-packet text { fill: rgb(var(--cyan-300)); }
+  .gate-packet[data-cipher='1'] rect { stroke: rgb(var(--success)); }
+  .gate-packet[data-cipher='1'] text { fill: rgb(var(--success)); }
+  .term-line { animation: cq-term 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .gate-in { animation: cq-gate-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  /* A light sweep across the primary button while it is ready to press. */
+  .btn-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    animation: cq-sheen 2.8s cubic-bezier(0.4, 0, 0.2, 1) 0.6s infinite;
+    pointer-events: none;
+  }
+  /* Sign-in backdrop: grid floor, scan lines, alarm glitch. */
+  @keyframes cq-floor { to { background-position: 0 56px, 0 0; } }
+  .bd-floor {
+    background-image:
+      linear-gradient(rgb(var(--cyan-400) / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--cyan-400) / 0.35) 1px, transparent 1px);
+    background-size: 56px 56px, 56px 56px;
+    mask-image: linear-gradient(to top, black 10%, transparent 75%);
+    -webkit-mask-image: linear-gradient(to top, black 10%, transparent 75%);
+    animation: cq-floor 1.6s linear infinite;
+  }
+  .bd-scanlines {
+    background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+  @keyframes cq-bd-glitch {
+    0% { transform: none; filter: none; }
+    15% { transform: translate(-8px, 2px) skewX(-2deg); filter: hue-rotate(-40deg) saturate(2); }
+    30% { transform: translate(6px, -3px); clip-path: inset(10% 0 40% 0); }
+    45% { transform: translate(-4px, 0) skewX(1deg); clip-path: inset(50% 0 5% 0); }
+    60% { transform: translate(3px, 1px); clip-path: none; }
+    100% { transform: none; filter: none; }
+  }
+  .bd-glitch { animation: cq-bd-glitch 0.45s steps(6) 1; }
+  /* Focused field: a cyan glow ring that breathes in. */
+  .field-glow:focus-within { box-shadow: 0 0 0 1px rgb(var(--cyan-400) / 0.6), 0 0 24px -6px rgb(var(--cyan-400) / 0.55); }
+
   /* Feedback banner / next question: slides up 8px while fading in. */
   @keyframes cq-rise {
     from { transform: translateY(8px); opacity: 0; }

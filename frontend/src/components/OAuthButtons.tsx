@@ -21,15 +21,16 @@ const LABEL: Record<OAuthProvider, string> = { google: 'oauthGoogle', github: 'o
 const ALL: OAuthProvider[] = ['google', 'github'];
 
 /**
- * "Continue with Google / GitHub". Both buttons are always on the screen.
- * One works once the server has that provider's keys; until then it is shown
- * switched off with a note, rather than missing (which read as broken). A
- * working one is a plain link: the page goes to the API, then on to the
- * provider.
+ * "Continue with Google / GitHub". Both buttons are always on the screen and
+ * work from the first paint: each is a plain link (the page goes to the API,
+ * then on to the provider). A button is switched off, with a note, only when
+ * the server has answered and that provider is not set up. A slow or failed
+ * answer (the API host sleeps when idle and can take 10-30 s to wake) never
+ * switches them off, since that read as "broken" on a cold start.
  */
 export default function OAuthButtons({ lang, next }: { lang: Lang; next: string }) {
   const tr = makeT(lang);
-  // null while the server has not answered yet.
+  // null until the server answers (or if it never does): every button stays on.
   const [providers, setProviders] = useState<OAuthProvider[] | null>(null);
   const [going, setGoing] = useState<OAuthProvider | null>(null);
 
@@ -37,7 +38,9 @@ export default function OAuthButtons({ lang, next }: { lang: Lang; next: string 
     let alive = true;
     fetchOAuthProviders()
       .then(r => alive && setProviders(r.providers.filter(p => p === 'google' || p === 'github')))
-      .catch(() => alive && setProviders([]));
+      .catch(() => {
+        /* Unknown: leave the buttons on. */
+      });
     return () => {
       alive = false;
     };
@@ -50,14 +53,15 @@ export default function OAuthButtons({ lang, next }: { lang: Lang; next: string 
     return () => window.removeEventListener('pageshow', reset);
   }, []);
 
-  const off = providers !== null && providers.length < ALL.length;
-  const btn = 'inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-border-light bg-surface-900 px-4 text-sm font-semibold text-text-primary shadow-card';
+  const available = (p: OAuthProvider) => providers === null || providers.includes(p);
+  const off = ALL.some(p => !available(p));
+  const btn = 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border-light bg-surface-900 px-3 text-sm font-semibold text-text-primary shadow-card';
   const glyph = (p: OAuthProvider) => (p === 'google' ? <GoogleG /> : <GithubLogo size={19} weight="fill" aria-hidden="true" />);
 
   return (
     <div className="mb-5">
       <div className="grid gap-2.5 sm:grid-cols-2">
-        {ALL.map(p => !providers?.includes(p) ? (
+        {ALL.map(p => !available(p) ? (
           // Not available (yet): a button that says so, never a dead link.
           <button key={p} type="button" disabled aria-describedby={off ? 'oauth-off' : undefined} className={`${btn} cursor-not-allowed opacity-55`}>
             {glyph(p)}
