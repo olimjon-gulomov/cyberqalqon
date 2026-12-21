@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthBackdrop from '@/components/auth/AuthBackdrop';
+import { markArrival } from '@/components/home/Arrival';
 import AuthGate from '@/components/auth/AuthGate';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
@@ -39,6 +40,7 @@ export default function OAuthCallbackPage() {
         if (!isAgeGroup(me.age_group) && isAgeGroup(ageGroup)) me = await updateMe({ age_group: ageGroup }).catch(() => me);
         // Open the vault, then go on.
         setDone(true);
+        markArrival();
         window.setTimeout(() => {
           setUser(me);
           router.replace(next);

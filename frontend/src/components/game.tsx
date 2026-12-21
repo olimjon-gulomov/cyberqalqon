@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
 import { levelFromXp } from '@/lib/gamification';
@@ -86,6 +87,13 @@ export function RingProgress({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const pct = max > 0 ? Math.min(value / max, 1) : 0;
+  // Starts empty and fills to its value once on screen (the CSS transition
+  // does the motion; reduced motion makes it instant).
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setShown(pct));
+    return () => cancelAnimationFrame(id);
+  }, [pct]);
 
   return (
     <div
@@ -107,8 +115,8 @@ export function RingProgress({
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct)}
-          className="stroke-cyan-400 transition-[stroke-dashoffset] duration-500 ease-spring"
+          strokeDashoffset={c * (1 - shown)}
+          className="stroke-cyan-400 transition-[stroke-dashoffset] duration-1000 ease-spring"
         />
       </svg>
       <span className="absolute inset-0 grid place-items-center text-center leading-none">{label}</span>

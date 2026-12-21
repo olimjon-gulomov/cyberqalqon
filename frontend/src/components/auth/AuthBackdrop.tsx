@@ -27,7 +27,18 @@ const pick = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
  * loop that pauses while the tab is hidden; reduced motion or low-bandwidth
  * mode paint one still frame and drop the CSS motion.
  */
-export default function AuthBackdrop({ keys, alarm, success }: { keys: number; alarm: number; success: number }) {
+export default function AuthBackdrop({
+  keys,
+  alarm,
+  success,
+  calm = false,
+}: {
+  keys: number;
+  alarm: number;
+  success: number;
+  /** A quiet variant that fills its positioned parent: fewer, dimmer nodes, no rain, floor or scan lines. */
+  calm?: boolean;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const signal = useRef({ keys, alarm, success, alarmAt: -1e9, successAt: -1e9, ping: 0 });
@@ -77,11 +88,13 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
     let lastSpark = 0;
     let lastRing = 0;
     let seenPing = signal.current.ping;
-    const LINK = 140;
+    const LINK = calm ? 120 : 140;
+    // Calm mode keeps everything faint so text on top stays easy to read.
+    const DIM = calm ? 0.5 : 1;
     const COL = 22;
 
     const seed = () => {
-      const count = Math.round(Math.min(110, Math.max(32, (w * h) / 14000)));
+      const count = calm ? Math.round(Math.min(46, Math.max(16, (w * h) / 7000))) : Math.round(Math.min(110, Math.max(32, (w * h) / 14000)));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -91,7 +104,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
         glow: 0,
       }));
       drops = [];
-      for (let x = COL / 2; x < w; x += COL) {
+      for (let x = COL / 2; !calm && x < w; x += COL) {
         if (Math.random() < 0.4) continue; // sparse columns
         drops.push({ x, y: Math.random() * h, speed: 0.6 + Math.random() * 1.8, len: 6 + ((Math.random() * 12) | 0), chars: Array.from({ length: 18 }, pick) });
       }
@@ -221,11 +234,11 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
         }
 
         // Ambient sparks and pings.
-        if (t - lastSpark > 140) {
+        if (t - lastSpark > (calm ? 420 : 140)) {
           lastSpark = t;
           spawnSpark();
         }
-        if (t - lastRing > 1800) {
+        if (t - lastRing > (calm ? 3200 : 1800)) {
           lastRing = t;
           const n = nodes[(Math.random() * nodes.length) | 0];
           rings.push({ x: n.x, y: n.y, t: 0 });
@@ -236,7 +249,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
       /* 3. Pointer spotlight. */
       if (mouse.sx > -1000) {
         const g = ctx.createRadialGradient(mouse.sx, mouse.sy, 0, mouse.sx, mouse.sy, 260);
-        g.addColorStop(0, rgba(col, 0.13));
+        g.addColorStop(0, rgba(col, 0.13 * DIM));
         g.addColorStop(1, rgba(col, 0));
         ctx.fillStyle = g;
         ctx.fillRect(mouse.sx - 260, mouse.sy - 260, 520, 520);
@@ -253,7 +266,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
           if (d2 > LINK * LINK) continue;
           const k = 1 - Math.sqrt(d2) / LINK;
           const lit = Math.max(a.glow, b.glow);
-          ctx.strokeStyle = rgba(col, (0.08 + lit * 0.5 + alarmK * 0.2) * k);
+          ctx.strokeStyle = rgba(col, (0.08 + lit * 0.5 + alarmK * 0.2) * k * DIM);
           ctx.lineWidth = 1 + lit * 1.2;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -263,7 +276,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
         if (mouse.sx > -1000) {
           const d = Math.hypot(a.x - mouse.sx, a.y - mouse.sy);
           if (d < 190) {
-            ctx.strokeStyle = rgba(hot, (1 - d / 190) * 0.45);
+            ctx.strokeStyle = rgba(hot, (1 - d / 190) * 0.45 * DIM);
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -289,14 +302,14 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
         const ty = a.y + (b.y - a.y) * Math.max(0, sp.t - 0.18);
         const grad = ctx.createLinearGradient(tx, ty, x, y);
         grad.addColorStop(0, rgba(hot, 0));
-        grad.addColorStop(1, rgba(hot, 0.9));
+        grad.addColorStop(1, rgba(hot, 0.9 * DIM));
         ctx.strokeStyle = grad;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(x, y);
         ctx.stroke();
-        ctx.fillStyle = rgba(hot, 1);
+        ctx.fillStyle = rgba(hot, DIM);
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, Math.PI * 2);
         ctx.fill();
@@ -306,7 +319,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
 
       /* 6. Nodes. */
       for (const n of nodes) {
-        ctx.fillStyle = rgba(col, 0.4 + n.glow * 0.6);
+        ctx.fillStyle = rgba(col, (0.4 + n.glow * 0.6) * DIM);
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r + n.glow * 2.5, 0, Math.PI * 2);
         ctx.fill();
@@ -322,7 +335,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
       rings = rings.filter(r => {
         if (!still) r.t += 0.012;
         if (r.t >= 1) return false;
-        ctx.strokeStyle = rgba(col, (1 - r.t) * 0.45);
+        ctx.strokeStyle = rgba(col, (1 - r.t) * 0.45 * DIM);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.arc(r.x, r.y, 8 + r.t * 120, 0, Math.PI * 2);
@@ -385,7 +398,7 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
     else {
       frame = requestAnimationFrame(tick);
       window.addEventListener('pointermove', onMove, { passive: true });
-      window.addEventListener('pointerdown', onDown, { passive: true });
+      if (!calm) window.addEventListener('pointerdown', onDown, { passive: true });
       document.addEventListener('pointerleave', onLeave);
       document.addEventListener('visibilitychange', onVis);
     }
@@ -408,7 +421,17 @@ export default function AuthBackdrop({ keys, alarm, success }: { keys: number; a
       document.removeEventListener('pointerleave', onLeave);
       document.removeEventListener('visibilitychange', onVis);
     };
+    // Calm or not is fixed for the life of the component.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  if (calm) {
+    return (
+      <div ref={root} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+      </div>
+    );
+  }
 
   return (
     <div ref={root} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">

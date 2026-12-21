@@ -351,6 +351,34 @@
     100% { transform: none; filter: none; }
   }
   .bd-glitch { animation: cq-bd-glitch 0.45s steps(6) 1; }
+  /* Age picker: cards and their line art arrive once, quietly. The entrance
+     uses `backwards` so the hover lift can take over the transform after. */
+  @keyframes cq-soft-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .age-in { animation: cq-soft-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+  .age-art [pathLength] { stroke-dasharray: 1; animation: cq-draw 1s cubic-bezier(0.65, 0, 0.35, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms + 180ms); }
+  .age-float { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .group:hover .age-float, .group:focus-visible .age-float { transform: translateY(-3px); }
+  .age-card[aria-pressed='true'] .age-accent { fill: rgb(var(--cyan-400) / 0.16); }
+  .age-glow { background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--cyan-400) / 0.08), transparent 70%); }
+  /* The chosen-age panel folds away after a pick. */
+  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, margin 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .fold > * { min-height: 0; overflow: hidden; }
+  .fold.folded { grid-template-rows: 0fr; opacity: 0; margin-top: 0; }
+
+  /* Dashboard: sections rise in one after another; after sign-in they wait
+     for the arrival reveal (--base). */
+  .dash-stagger > * { animation: cq-soft-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .dash-stagger > :nth-child(1) { animation-delay: calc(var(--base, 0ms) + 0ms); }
+  .dash-stagger > :nth-child(2) { animation-delay: calc(var(--base, 0ms) + 90ms); }
+  .dash-stagger > :nth-child(3) { animation-delay: calc(var(--base, 0ms) + 180ms); }
+  .dash-stagger > :nth-child(4) { animation-delay: calc(var(--base, 0ms) + 270ms); }
+  .dash-stagger > :nth-child(n + 5) { animation-delay: calc(var(--base, 0ms) + 360ms); }
+  /* Arrival reveal: the carried-over vault turns once while it opens. */
+  @keyframes cq-arrive-spin { from { transform: rotate(-40deg); } to { transform: rotate(80deg); } }
+  .arrive-spin { animation: cq-arrive-spin 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
   /* Focused field: a cyan glow ring that breathes in. */
   .field-glow:focus-within { box-shadow: 0 0 0 1px rgb(var(--cyan-400) / 0.6), 0 0 24px -6px rgb(var(--cyan-400) / 0.55); }
 

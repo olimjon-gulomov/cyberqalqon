@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
-import { isMinor, isUnder13 } from '@/lib/ageGroups';
+import { isMinor, isUnder13, type AgeGroup } from '@/lib/ageGroups';
 import { levelFromXp } from '@/lib/gamification';
 import { fill, scoreText } from '@/lib/interview';
 import { questionCount } from '@/lib/plural';
@@ -12,6 +12,9 @@ import type { LabId } from '@/lib/blocks';
 import { solvedLabs } from '@/lib/labs/progress';
 import { fetchKits, fetchPaths, fetchStats, type ContinueTarget, type Domain, type Kit, type StatsPayload } from '@/lib/api';
 import AgePicker from '@/components/AgePicker';
+import AuthBackdrop from '@/components/auth/AuthBackdrop';
+import ScrambleText from '@/components/auth/ScrambleText';
+import Arrival, { ARRIVAL_MS, useArrival } from '@/components/home/Arrival';
 import RoundTimeline from '@/components/RoundTimeline';
 import LabTile from '@/components/labs/LabTile';
 import { LAB_ORDER } from '@/components/labs/meta';
@@ -56,6 +59,21 @@ export default function Dashboard() {
   const [kits, setKits] = useState<Kit[] | null>(null);
   const [labs, setLabs] = useState<LabId[]>([]);
   const [failed, setFailed] = useState(false);
+  // After a fresh sign-in the vault from the sign-in page opens into this page.
+  const arriving = useArrival();
+  const [burst, setBurst] = useState(0);
+  // The age panel: shows the pick, then folds away instead of vanishing.
+  const [agePhase, setAgePhase] = useState<'chosen' | 'folded' | null>(null);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
+  const pickAge = (g: AgeGroup) => {
+    setAgeGroup(g);
+    setAgePhase('chosen');
+    timers.current.push(
+      window.setTimeout(() => setAgePhase('folded'), 700),
+      window.setTimeout(() => setAgePhase(null), 1400),
+    );
+  };
   const adult = !isMinor(ageGroup);
   const career = !isUnder13(ageGroup);
 
@@ -88,16 +106,28 @@ export default function Dashboard() {
   const labRow = LAB_ORDER.filter(l => !labs.includes(l)).concat(labs).slice(0, 4);
 
   return (
-    <div className="flex flex-col gap-14 lg:gap-16">
+    <>
+    {arriving && <Arrival onDone={() => setBurst(1)} />}
+    <div className="dash-stagger flex flex-col gap-14 lg:gap-16" style={arriving ? ({ '--base': `${ARRIVAL_MS - 820}ms` } as React.CSSProperties) : undefined}>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary [overflow-wrap:anywhere] sm:text-3xl">{tr('welcome')}, {user.display_name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary [overflow-wrap:anywhere] sm:text-3xl">
+          {arriving ? <ScrambleText text={`${tr('welcome')}, ${user.display_name}`} delay={ARRIVAL_MS - 700} duration={800} /> : `${tr('welcome')}, ${user.display_name}`}
+        </h1>
 
-        {ageGroup === null && (
-          <section aria-labelledby="age-h" className="mt-5 rounded-lg border border-border bg-surface-900 p-5">
-            <h2 id="age-h" className="text-base font-bold text-text-primary">{tr('agePickTitle')}</h2>
-            <p className="mb-4 mt-1 text-sm text-text-secondary">{tr('agePickSubtitle')}</p>
-            <AgePicker value={ageGroup} onChange={setAgeGroup} />
-          </section>
+        {(ageGroup === null || agePhase !== null) && (
+          <div className={`fold mt-5 ${agePhase === 'folded' ? 'folded' : ''}`}>
+            <div>
+              <section aria-labelledby="age-h" className="relative overflow-hidden rounded-xl border border-border bg-surface-900 p-5 sm:p-6">
+                {/* A faint wash of light in one corner: depth without noise. */}
+                <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-cyan-500/[0.07] blur-3xl" />
+                <div className="relative">
+                  <h2 id="age-h" className="text-base font-bold text-text-primary sm:text-lg">{tr('agePickTitle')}</h2>
+                  <p className="mb-5 mt-1 text-sm text-text-secondary">{tr('agePickSubtitle')}</p>
+                  <AgePicker value={ageGroup} onChange={pickAge} />
+                </div>
+              </section>
+            </div>
+          </div>
         )}
 
         {failed ? (
@@ -105,9 +135,12 @@ export default function Dashboard() {
         ) : !domains ? (
           <Skeleton className="mt-6 h-52 w-full" />
         ) : (
-          <div className="mt-6 grid overflow-hidden rounded-xl border border-border bg-surface-900 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="relative mt-6 grid overflow-hidden rounded-xl border border-border bg-surface-900 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            {/* The sign-in network, gone quiet: it keeps living behind the next step,
+                and sends one shock wave through when the arrival reveal ends. */}
+            <AuthBackdrop calm keys={0} alarm={0} success={burst} />
             {/* One clear next step, with the day's numbers beside it. */}
-            <div className="flex flex-col items-start p-6 sm:p-8">
+            <div className="relative flex flex-col items-start p-6 sm:p-8">
               {next ? (
                 <>
                   <p className="flex items-center gap-2 text-sm font-medium text-text-secondary">
@@ -129,7 +162,7 @@ export default function Dashboard() {
                 </>
               )}
             </div>
-            <div className="grid grid-cols-3 border-t border-border bg-surface-800/50 lg:grid-cols-1 lg:border-l lg:border-t-0">
+            <div className="relative grid grid-cols-3 border-t border-border bg-surface-800/60 backdrop-blur-[2px] lg:grid-cols-1 lg:border-l lg:border-t-0">
               <div className="flex flex-col items-center gap-2 p-4 text-center lg:flex-row lg:gap-4 lg:px-6 lg:text-left">
                 <RingProgress value={today} max={goal} size={48} stroke={5} ariaLabel={tr('dailyGoal')} label={<span className="num text-xs font-bold">{Math.min(100, Math.round((today / goal) * 100))}%</span>} />
                 <p className="text-sm text-text-secondary"><span className="num block text-base font-bold text-text-primary">{today}/{goal} XP</span>{tr(today >= goal ? 'goalDone' : 'todayGoal')}</p>
@@ -233,5 +266,6 @@ export default function Dashboard() {
         </Section>
       )}
     </div>
+    </>
   );
 }

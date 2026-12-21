@@ -12,6 +12,7 @@ import { passwordChecks } from '@/components/PasswordPolicy';
 import { AGE_GROUPS } from '@/lib/ageGroups';
 import { ErrorNote } from '@/components/ui';
 import AuthBackdrop from '@/components/auth/AuthBackdrop';
+import { markArrival } from '@/components/home/Arrival';
 import AuthGate, { GateField } from '@/components/auth/AuthGate';
 import ScrambleText from '@/components/auth/ScrambleText';
 import OAuthButtons from '@/components/OAuthButtons';
@@ -281,6 +282,7 @@ export default function AuthPage() {
       safeStorage.set('cq_token', res.token);
       setStatus('done');
       setSuccess(n => n + 1);
+      markArrival();
       // Let the vault open and the tick land before the page changes.
       window.setTimeout(() => {
         setUser(res.user);
