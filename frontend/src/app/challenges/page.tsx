@@ -55,6 +55,7 @@ function CodeSkill({ language }: { language: ChallengeLanguage }) {
 
   return (
     <TaskBrowser
+      art={language}
       title={data?.skill?.title ?? (language === 'sql' ? 'SQL' : 'Python')}
       description={data?.skill?.description}
       totals={data?.totals ?? null}

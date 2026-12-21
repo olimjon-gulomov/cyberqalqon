@@ -12,7 +12,7 @@ const PAGE = 60;
 const KEYS = ['status', 'difficulty', 'lesson', 'type'] as const;
 
 export default function TopicPage() {
-  return <Suspense fallback={<Skeleton className="h-96 w-full" />}><Keyed /></Suspense>;
+  return <Suspense fallback={<Skeleton className="h-80 w-full rounded-2xl" />}><Keyed /></Suspense>;
 }
 
 function Keyed() {
@@ -97,6 +97,7 @@ function Topic({ domain, track, initial }: { domain: string; track: string; init
         levelLabel: tr(DIFF_KEY[p.difficulty]),
         points: p.points,
         kind: tr(TYPE_KEY[p.type]),
+        type: p.type,
         rate: p.success_rate,
         status: p.status,
       });
@@ -110,6 +111,7 @@ function Topic({ domain, track, initial }: { domain: string; track: string; init
     <TaskBrowser
       title={data?.topic?.title ?? tr('prAllTasks')}
       description={data?.topic?.description}
+      art={domain || undefined}
       totals={data?.totals ?? null}
       groups={groups}
       filters={[
