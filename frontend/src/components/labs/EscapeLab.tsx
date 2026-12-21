@@ -104,33 +104,33 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
   };
 
   const titles = [
-    t('Monitordagi stiker', 'Стикер на мониторе'),
-    t('Qaysi havola haqiqiy?', 'Какая ссылка настоящая?'),
-    t('Jurnaldagi hujumchi', 'Атакующий в журнале'),
-    t('Avtoturargohdagi fleshka', 'Флешка на парковке'),
+    t('Monitordagi stiker', 'Стикер на мониторе', 'Sticker on the monitor'),
+    t('Qaysi havola haqiqiy?', 'Какая ссылка настоящая?', 'Which link is real?'),
+    t('Jurnaldagi hujumchi', 'Атакующий в журнале', 'Attacker in the log'),
+    t('Avtoturargohdagi fleshka', 'Флешка на парковке', 'USB stick in the car park'),
   ];
   const hintText = [
-    t('Bu Sezar shifri: har bir harf alifboda bir necha qadam surilgan. Siljishni oʻzgartirib, maʼnoli soʻzlar chiqquncha aylantiring.', 'Это шифр Цезаря: каждая буква сдвинута по алфавиту на несколько шагов. Меняйте сдвиг, пока не появятся осмысленные слова.'),
-    t('Domenni oʻngdan oʻqing: oxirgi ikki qism (nom.example) egasini bildiradi. Oldidagi hamma narsani istalgan kishi yozishi mumkin.', 'Читайте домен справа: владельца определяют две последние части (имя.example). Всё, что слева, может написать кто угодно.'),
-    t('IP manzil ustiga bosing: uning hamma qatorlari yonadi. Bitta manzil qisqa vaqtda koʻp marta xato qilgan.', 'Нажмите на IP: подсветятся все его строки. Один адрес ошибся много раз за короткое время.'),
-    t('Yorliq «Maosh 2026» ataylab qiziqtirish uchun yozilgan. Notanish qurilmani hech qayerga ulamaslik kerak.', 'Надпись «Зарплаты 2026» сделана, чтобы разжечь любопытство. Незнакомое устройство нельзя подключать никуда.'),
+    t('Bu Sezar shifri: har bir harf alifboda bir necha qadam surilgan. Siljishni oʻzgartirib, maʼnoli soʻzlar chiqquncha aylantiring.', 'Это шифр Цезаря: каждая буква сдвинута по алфавиту на несколько шагов. Меняйте сдвиг, пока не появятся осмысленные слова.', 'This is a Caesar cipher: every letter is shifted along the alphabet by a few steps. Change the shift until real words appear.'),
+    t('Domenni oʻngdan oʻqing: oxirgi ikki qism (nom.example) egasini bildiradi. Oldidagi hamma narsani istalgan kishi yozishi mumkin.', 'Читайте домен справа: владельца определяют две последние части (имя.example). Всё, что слева, может написать кто угодно.', 'Read the domain from the right: the last two parts (name.example) show the owner. Anyone can write what comes before them.'),
+    t('IP manzil ustiga bosing: uning hamma qatorlari yonadi. Bitta manzil qisqa vaqtda koʻp marta xato qilgan.', 'Нажмите на IP: подсветятся все его строки. Один адрес ошибся много раз за короткое время.', 'Click an IP: all its lines light up. One address failed many times in a short time.'),
+    t('Yorliq «Maosh 2026» ataylab qiziqtirish uchun yozilgan. Notanish qurilmani hech qayerga ulamaslik kerak.', 'Надпись «Зарплаты 2026» сделана, чтобы разжечь любопытство. Незнакомое устройство нельзя подключать никуда.', 'The label "Salaries 2026" is there to spark curiosity. Never plug an unknown device into anything.'),
   ];
   const urlWhy = [
-    t('Egasi secure-login.example: «mybank.example.» bu yerda shunchaki qism nomi, uni har kim yozib qoʻyadi.', 'Владелец - secure-login.example: «mybank.example.» здесь просто поддомен, его может вписать кто угодно.'),
-    t('rnybank: «m» oʻrniga «r» va «n». Kichik shriftda deyarli farq qilmaydi.', 'rnybank: вместо «m» стоят «r» и «n». Мелким шрифтом почти не отличить.'),
-    t('Toʻgʻri: oxiri mybank.example, «login.» esa bankning oʻz qism domeni.', 'Верно: в конце mybank.example, а «login.» - собственный поддомен банка.'),
-    t('my-bank.example butunlay boshqa domen: bitta defis boshqa egani anglatadi.', 'my-bank.example - совсем другой домен: один дефис означает другого владельца.'),
+    t('Egasi secure-login.example: «mybank.example.» bu yerda shunchaki qism nomi, uni har kim yozib qoʻyadi.', 'Владелец - secure-login.example: «mybank.example.» здесь просто поддомен, его может вписать кто угодно.', 'The owner is secure-login.example: "mybank.example." is just a subdomain here, and anyone can write it.'),
+    t('rnybank: «m» oʻrniga «r» va «n». Kichik shriftda deyarli farq qilmaydi.', 'rnybank: вместо «m» стоят «r» и «n». Мелким шрифтом почти не отличить.', 'rnybank: "r" and "n" stand in place of "m". In small print it is almost impossible to tell apart.'),
+    t('Toʻgʻri: oxiri mybank.example, «login.» esa bankning oʻz qism domeni.', 'Верно: в конце mybank.example, а «login.» - собственный поддомен банка.', 'Correct: it ends in mybank.example, and "login." is the bank\'s own subdomain.'),
+    t('my-bank.example butunlay boshqa domen: bitta defis boshqa egani anglatadi.', 'my-bank.example - совсем другой домен: один дефис означает другого владельца.', 'my-bank.example is a completely different domain: one hyphen means a different owner.'),
   ];
   const usbText: Record<UsbAction, [string, string, boolean]> = {
-    'work-pc': [t('Ish kompyuteriga ulab, egasini topaman', 'Вставлю в рабочий компьютер и найду владельца'), t('Aynan shu tuzoq. Fleshka oʻzini klaviatura qilib koʻrsatib, bir soniyada buyruq yozishi mumkin: endi butun ish tarmogʻi xavf ostida.', 'Именно на это и рассчитана ловушка. Флешка может притвориться клавиатурой и за секунду набрать команды: под угрозой вся рабочая сеть.'), false],
-    'home-pc': [t('Uyda ulayman, ish kompyuteri xavfsiz qoladi', 'Вставлю дома, рабочий компьютер не пострадает'), t('Uy kompyuterida ham parollar, bank va ish pochtasi bor. Zararli dastur u yerdan ham ishga yetib keladi.', 'На домашнем компьютере тоже пароли, банк и рабочая почта. Вредонос доберётся до работы и оттуда.'), false],
-    'it-desk': [t('Ulamay, IT-xavfsizlik boʻlimiga topshiraman', 'Не подключаю, отдаю в отдел ИБ'), t('Toʻgʻri. IT uni ajratilgan muhitda tekshiradi va hodisani qayd etadi: fleshka ataylab tashlangan boʻlishi mumkin, demak boshqalar ham topgan.', 'Верно. ИБ проверит её в изолированной среде и зарегистрирует инцидент: флешку могли подбросить нарочно, значит, другие тоже могли найти такие.'), true],
-    'old-laptop': [t('Internetsiz eski noutbukda ochaman', 'Открою на старом ноутбуке без интернета'), t('Yaxshiroq, lekin baribir xavf: qurilma noutbukning oʻzini buzishi mumkin, hujumni esa hech kim qayd etmaydi. Qarorni IT chiqarsin.', 'Лучше, но всё равно риск: устройство может повредить сам ноутбук, а об атаке никто не узнает. Пусть решает ИБ.'), false],
+    'work-pc': [t('Ish kompyuteriga ulab, egasini topaman', 'Вставлю в рабочий компьютер и найду владельца', 'I will plug it into my work computer and find the owner'), t('Aynan shu tuzoq. Fleshka oʻzini klaviatura qilib koʻrsatib, bir soniyada buyruq yozishi mumkin: endi butun ish tarmogʻi xavf ostida.', 'Именно на это и рассчитана ловушка. Флешка может притвориться клавиатурой и за секунду набрать команды: под угрозой вся рабочая сеть.', 'This is exactly what the trap is built for. The stick can pretend to be a keyboard and type commands in a second: the whole work network is at risk.'), false],
+    'home-pc': [t('Uyda ulayman, ish kompyuteri xavfsiz qoladi', 'Вставлю дома, рабочий компьютер не пострадает', 'I will plug it in at home, so my work computer stays safe'), t('Uy kompyuterida ham parollar, bank va ish pochtasi bor. Zararli dastur u yerdan ham ishga yetib keladi.', 'На домашнем компьютере тоже пароли, банк и рабочая почта. Вредонос доберётся до работы и оттуда.', 'Your home computer has passwords, banking and work email too. The malware can reach your work from there.'), false],
+    'it-desk': [t('Ulamay, IT-xavfsizlik boʻlimiga topshiraman', 'Не подключаю, отдаю в отдел ИБ', 'I do not plug it in and hand it to the IT security team'), t('Toʻgʻri. IT uni ajratilgan muhitda tekshiradi va hodisani qayd etadi: fleshka ataylab tashlangan boʻlishi mumkin, demak boshqalar ham topgan.', 'Верно. ИБ проверит её в изолированной среде и зарегистрирует инцидент: флешку могли подбросить нарочно, значит, другие тоже могли найти такие.', 'Correct. IT security will check it in an isolated environment and log the incident: the stick may have been dropped on purpose, so others may have found similar ones.'), true],
+    'old-laptop': [t('Internetsiz eski noutbukda ochaman', 'Открою на старом ноутбуке без интернета', 'I will open it on an old laptop with no internet'), t('Yaxshiroq, lekin baribir xavf: qurilma noutbukning oʻzini buzishi mumkin, hujumni esa hech kim qayd etmaydi. Qarorni IT chiqarsin.', 'Лучше, но всё равно риск: устройство может повредить сам ноутбук, а об атаке никто не узнает. Пусть решает ИБ.', 'Better, but still risky: the device can damage the laptop itself, and nobody will learn about the attack. Let IT security decide.'), false],
   };
   const solvedWhy = [
-    t('Eshik ochildi. Sezar shifri hech narsani himoya qilmaydi: 25 ta variantni bir daqiqada sinab chiqish mumkin. Asl xato esa parolni monitorga yopishtirish.', 'Дверь открыта. Шифр Цезаря ничего не защищает: 25 вариантов перебираются за минуту. А настоящая ошибка - клеить пароль на монитор.'),
+    t('Eshik ochildi. Sezar shifri hech narsani himoya qilmaydi: 25 ta variantni bir daqiqada sinab chiqish mumkin. Asl xato esa parolni monitorga yopishtirish.', 'Дверь открыта. Шифр Цезаря ничего не защищает: 25 вариантов перебираются за минуту. А настоящая ошибка - клеить пароль на монитор.', 'The door is open. A Caesar cipher protects nothing: 25 options can be tried in a minute. The real mistake is sticking a password on the monitor.'),
     urlWhy[2],
-    t('203.0.113.77 ikki daqiqada 6 marta, turli loginlar bilan urindi: bu parol tanlash (brute force). Bunday manzil avtomatik bloklanadi.', '203.0.113.77 за две минуты 6 раз пробовал разные логины: это подбор пароля (brute force). Такой адрес блокируют автоматически.'),
+    t('203.0.113.77 ikki daqiqada 6 marta, turli loginlar bilan urindi: bu parol tanlash (brute force). Bunday manzil avtomatik bloklanadi.', '203.0.113.77 за две минуты 6 раз пробовал разные логины: это подбор пароля (brute force). Такой адрес блокируют автоматически.', 'In two minutes 203.0.113.77 tried different logins 6 times: this is password guessing (brute force). Such an address is blocked automatically.'),
     usbText['it-desk'][1],
   ];
 
@@ -144,9 +144,9 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
           </div>
           <div className="mt-3 rounded-md bg-surface-800 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-text-secondary">{t('Siljish', 'Сдвиг')}: <span className="num font-bold text-text-primary">{shift}</span></span>
+              <span className="text-sm text-text-secondary">{t('Siljish', 'Сдвиг', 'Shift')}: <span className="num font-bold text-text-primary">{shift}</span></span>
               <span className="flex gap-1.5">
-                {[-1, 1].map(d => <button key={d} type="button" onClick={() => setShift((shift + d + 26) % 26)} aria-label={d < 0 ? t('Siljishni kamaytirish', 'Уменьшить сдвиг') : t('Siljishni oshirish', 'Увеличить сдвиг')} className="grid h-10 w-10 place-items-center rounded-sm bg-surface-700 font-mono text-lg font-bold text-text-primary hover:bg-surface-600">{d < 0 ? '−' : '+'}</button>)}
+                {[-1, 1].map(d => <button key={d} type="button" onClick={() => setShift((shift + d + 26) % 26)} aria-label={d < 0 ? t('Siljishni kamaytirish', 'Уменьшить сдвиг', 'Decrease shift') : t('Siljishni oshirish', 'Увеличить сдвиг', 'Increase shift')} className="grid h-10 w-10 place-items-center rounded-sm bg-surface-700 font-mono text-lg font-bold text-text-primary hover:bg-surface-600">{d < 0 ? '−' : '+'}</button>)}
               </span>
             </div>
             <div aria-hidden="true" className="mt-2 grid grid-cols-[repeat(26,minmax(0,1fr))] text-center font-mono text-[9px] leading-4 sm:text-[11px]">
@@ -157,7 +157,7 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
           </div>
         </div>
         <div ref={shaky} className="mx-auto w-48 rounded-lg border border-border-light bg-surface-800 p-3">
-          <div className={`num mb-3 flex h-11 items-center justify-center gap-2 rounded-sm bg-surface-950 font-mono text-xl tracking-widest ${codeBad ? 'text-danger' : 'text-cyan-300'}`} aria-label={t('Kiritilgan kod', 'Введённый код')}>
+          <div className={`num mb-3 flex h-11 items-center justify-center gap-2 rounded-sm bg-surface-950 font-mono text-xl tracking-widest ${codeBad ? 'text-danger' : 'text-cyan-300'}`} aria-label={t('Kiritilgan kod', 'Введённый код', 'Entered code')}>
             {solvedHere ? DOOR_CODE : [0, 1, 2, 3].map(k => <span key={k}>{code[k] ?? '·'}</span>)}
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -166,12 +166,12 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
             ))}
           </div>
         </div>
-        {codeBad && <div className="sm:col-span-2"><Note tone="bad">{t('Kod notoʻgʻri. Siljishni aylantiring: soʻzlar maʼnoli boʻlganda raqamlarni oʻqing.', 'Код неверный. Крутите сдвиг: когда слова станут осмысленными, прочитайте цифры.')}</Note></div>}
+        {codeBad && <div className="sm:col-span-2"><Note tone="bad">{t('Kod notoʻgʻri. Siljishni aylantiring: soʻzlar maʼnoli boʻlganda raqamlarni oʻqing.', 'Код неверный. Крутите сдвиг: когда слова станут осмысленными, прочитайте цифры.', 'Wrong code. Turn the shift: when the words make sense, read the digits.')}</Note></div>}
       </div>
     );
     if (at === 1) return (
       <div ref={shaky} className="flex flex-col gap-2.5">
-        <p className="text-sm text-text-secondary">{t('Bankingiz: ', 'Ваш банк: ')}<code className="font-mono text-text-primary">mybank.example</code>. {t('Qaysi havola haqiqiy kirish sahifasini ochadi?', 'Какая ссылка откроет настоящую страницу входа?')}</p>
+        <p className="text-sm text-text-secondary">{t('Bankingiz: ', 'Ваш банк: ', 'Your bank: ')}<code className="font-mono text-text-primary">mybank.example</code>. {t('Qaysi havola haqiqiy kirish sahifasini ochadi?', 'Какая ссылка откроет настоящую страницу входа?', 'Which link opens the real sign-in page?')}</p>
         {URLS.map((u, k) => {
           const s = splitUrl(u);
           const real = isRealBank(u);
@@ -211,7 +211,7 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
               );
             })}
           </div>
-          {ip && <p className="rise-in text-sm text-text-secondary" aria-live="polite"><code className="font-mono text-text-primary">{ip}</code>: <span className="num font-semibold text-danger">{counts.find(c => c[0] === ip)?.[1] ?? 0}</span> {t('ta muvaffaqiyatsiz urinish', 'неудачных попыток')}</p>}
+          {ip && <p className="rise-in text-sm text-text-secondary" aria-live="polite"><code className="font-mono text-text-primary">{ip}</code>: <span className="num font-semibold text-danger">{counts.find(c => c[0] === ip)?.[1] ?? 0}</span> {t('ta muvaffaqiyatsiz urinish', 'неудачных попыток', 'failed attempts')}</p>}
           {solvedHere ? (
             <div className="flex flex-col gap-1.5" aria-hidden="true">
               {counts.map(([a, n]) => (
@@ -224,11 +224,11 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
             </div>
           ) : (
             <div ref={shaky} className="flex gap-2">
-              <input value={ipText} onChange={e => { setIpText(e.target.value); setIpBad(false); }} onKeyDown={e => e.key === 'Enter' && checkIp()} placeholder="0.0.0.0" aria-label={t('Hujumchining IP manzili', 'IP-адрес атакующего')} className={inputClass} />
-              <Button onClick={checkIp}>{t('Tekshirish', 'Проверить')}</Button>
+              <input value={ipText} onChange={e => { setIpText(e.target.value); setIpBad(false); }} onKeyDown={e => e.key === 'Enter' && checkIp()} placeholder="0.0.0.0" aria-label={t('Hujumchining IP manzili', 'IP-адрес атакующего', 'Attacker\'s IP address')} className={inputClass} />
+              <Button onClick={checkIp}>{t('Tekshirish', 'Проверить', 'Check')}</Button>
             </div>
           )}
-          {ipBad && <Note tone="bad">{t('Bu manzil emas. Kim eng koʻp va ketma-ket xato qilganini qidiring: bitta xato oddiy adashish boʻlishi mumkin.', 'Не тот адрес. Ищите того, кто ошибался чаще всех и подряд: одна ошибка - это может быть просто опечатка.')}</Note>}
+          {ipBad && <Note tone="bad">{t('Bu manzil emas. Kim eng koʻp va ketma-ket xato qilganini qidiring: bitta xato oddiy adashish boʻlishi mumkin.', 'Не тот адрес. Ищите того, кто ошибался чаще всех и подряд: одна ошибка - это может быть просто опечатка.', 'Not that address. Look for the one that failed most often and in a row: a single failure can just be a typo.')}</Note>}
         </div>
       );
     }
@@ -245,10 +245,10 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
             <rect x="104" y="106" width="26" height="12" rx="2" className="fill-surface-300" />
             <rect x="130" y="108" width="8" height="8" className="fill-surface-500" />
           </g>
-          <text x="120" y="142" textAnchor="middle" className="fill-warning font-mono text-[10px] font-bold">{t('MAOSH 2026', 'ЗАРПЛАТЫ 2026')}</text>
+          <text x="120" y="142" textAnchor="middle" className="fill-warning font-mono text-[10px] font-bold">{t('MAOSH 2026', 'ЗАРПЛАТЫ 2026', 'SALARIES 2026')}</text>
         </svg>
         <div ref={shaky} className="flex flex-col gap-2">
-          <p className="text-sm text-text-secondary">{t('Ertalab ofis avtoturargohida fleshka topdingiz. Yorligʻida «Maosh 2026». Nima qilasiz?', 'Утром на парковке у офиса вы нашли флешку с надписью «Зарплаты 2026». Что сделаете?')}</p>
+          <p className="text-sm text-text-secondary">{t('Ertalab ofis avtoturargohida fleshka topdingiz. Yorligʻida «Maosh 2026». Nima qilasiz?', 'Утром на парковке у офиса вы нашли флешку с надписью «Зарплаты 2026». Что сделаете?', 'In the morning, in the office car park, you find a USB stick labelled "Salaries 2026". What do you do?')}</p>
           {USB_ACTIONS.map(a => (
             <button key={a} type="button" disabled={solvedHere} aria-pressed={usb === a} onClick={() => { setUsb(a); if (safeUsb(a)) unlock(); else shake(shaky.current); }} className={`min-h-10 rounded-md px-3 py-2 text-left text-sm transition-colors disabled:cursor-default ${usb === a ? (usbText[a][2] ? 'bg-success/20 text-text-primary' : 'bg-danger/15 text-text-primary') : 'bg-surface-800 text-text-secondary hover:bg-surface-700'}`}>{usbText[a][0]}</button>
           ))}
@@ -264,9 +264,9 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
         {[0, 1, 2, 3].map(i => <Door key={i} i={i} state={i < opened ? 'open' : i === at ? 'current' : 'locked'} />)}
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-text-secondary">
-        <span className="font-semibold text-text-primary">{at < 4 ? <>{t('Xona', 'Комната')} <span className="num">{at + 1}/4</span>: {titles[at]}</> : t('Siz tashqaridasiz!', 'Вы снаружи!')}</span>
-        <span className="ml-auto inline-flex items-center gap-1.5"><Timer size={16} weight="duotone" className="text-cyan-300" /><span className="num" aria-label={t('Oʻtgan vaqt', 'Прошло времени')}>{clock(secs)}</span></span>
-        <span className="inline-flex items-center gap-1.5"><Lightbulb size={16} weight="duotone" className="text-warning" /><span className="num">{hints.size}</span> {t('maslahat', 'подсказок')}</span>
+        <span className="font-semibold text-text-primary">{at < 4 ? <>{t('Xona', 'Комната', 'Room')} <span className="num">{at + 1}/4</span>: {titles[at]}</> : t('Siz tashqaridasiz!', 'Вы снаружи!', 'You are outside!')}</span>
+        <span className="ml-auto inline-flex items-center gap-1.5"><Timer size={16} weight="duotone" className="text-cyan-300" /><span className="num" aria-label={t('Oʻtgan vaqt', 'Прошло времени', 'Time elapsed')}>{clock(secs)}</span></span>
+        <span className="inline-flex items-center gap-1.5"><Lightbulb size={16} weight="duotone" className="text-warning" /><span className="num">{hints.size}</span> {t('maslahat', 'подсказок', 'hints')}</span>
       </div>
       <div ref={card} key={at} className="flex flex-col gap-4">
         {at < 4 ? (
@@ -274,11 +274,11 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
             {stage()}
             {!solvedHere && (hints.has(at)
               ? <Note tone="info">{hintText[at]}</Note>
-              : <div><Button variant="secondary" size="sm" onClick={() => setHints(new Set(hints).add(at))}><Lightbulb size={16} weight="duotone" /> {t('Maslahat (+1 hisobga)', 'Подсказка (+1 в счёт)')}</Button></div>)}
+              : <div><Button variant="secondary" size="sm" onClick={() => setHints(new Set(hints).add(at))}><Lightbulb size={16} weight="duotone" /> {t('Maslahat (+1 hisobga)', 'Подсказка (+1 в счёт)', 'Hint (+1 to the count)')}</Button></div>)}
             {solvedHere && (
               <>
                 <Note tone="good">{solvedWhy[at]}</Note>
-                <div><Button variant={at === 3 ? 'success' : 'primary'} onClick={() => setAt(at + 1)}>{at === 3 ? t('Tashqariga chiqish', 'Выйти наружу') : t('Keyingi xonaga', 'В следующую комнату')} <DoorOpen size={18} weight="duotone" /></Button></div>
+                <div><Button variant={at === 3 ? 'success' : 'primary'} onClick={() => setAt(at + 1)}>{at === 3 ? t('Tashqariga chiqish', 'Выйти наружу', 'Get out') : t('Keyingi xonaga', 'В следующую комнату', 'To the next room')} <DoorOpen size={18} weight="duotone" /></Button></div>
               </>
             )}
           </>
@@ -286,16 +286,16 @@ export default function EscapeLab({ lang, onSolved }: LabProps) {
           <div ref={burst} className="relative flex flex-col items-center gap-3 rounded-lg bg-surface-950 px-4 py-8 text-center">
             {Array.from({ length: 14 }, (_, k) => <span key={k} data-shard aria-hidden="true" className={`absolute left-1/2 top-14 h-2 w-2 rounded-xs opacity-0 ${['bg-cyan-300', 'bg-success', 'bg-warning'][k % 3]}`} />)}
             <DoorOpen size={56} weight="duotone" className="text-success" />
-            <p className="text-xl font-bold text-text-primary" role="status">{t('Qochdingiz! Toʻrt eshik ham ochiq.', 'Вы выбрались! Все четыре двери открыты.')}</p>
+            <p className="text-xl font-bold text-text-primary" role="status">{t('Qochdingiz! Toʻrt eshik ham ochiq.', 'Вы выбрались! Все четыре двери открыты.', 'You escaped! All four doors are open.')}</p>
             <div className="flex gap-6 text-sm text-text-secondary">
-              <span>{t('Vaqt', 'Время')}: <span className="num font-bold text-text-primary">{clock(secs)}</span></span>
-              <span>{t('Maslahatlar', 'Подсказки')}: <span className="num font-bold text-text-primary">{hints.size}/4</span></span>
+              <span>{t('Vaqt', 'Время', 'Time')}: <span className="num font-bold text-text-primary">{clock(secs)}</span></span>
+              <span>{t('Maslahatlar', 'Подсказки', 'Hints')}: <span className="num font-bold text-text-primary">{hints.size}/4</span></span>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-text-secondary">{t('Parolni koʻrinadigan joyda saqlamang, domenni oʻngdan oʻqing, jurnaldagi takrorlarga eʼtibor bering va notanish qurilmani ulamang.', 'Не храните пароль на виду, читайте домен справа, замечайте повторы в журнале и не подключайте чужие устройства.')}</p>
+            <p className="max-w-md text-sm leading-relaxed text-text-secondary">{t('Parolni koʻrinadigan joyda saqlamang, domenni oʻngdan oʻqing, jurnaldagi takrorlarga eʼtibor bering va notanish qurilmani ulamang.', 'Не храните пароль на виду, читайте домен справа, замечайте повторы в журнале и не подключайте чужие устройства.', 'Do not keep a password in plain sight, read the domain from the right, notice repeats in the log, and do not plug in strangers\' devices.')}</p>
           </div>
         )}
       </div>
-      <Tasks label={t('Topshiriqlar', 'Задания')} items={titles.map((x, i) => ({ done: opened > i, text: <>{t(`${i + 1}-eshik`, `Дверь ${i + 1}`)}: {x}</> }))} />
+      <Tasks label={t('Topshiriqlar', 'Задания', 'Tasks')} items={titles.map((x, i) => ({ done: opened > i, text: <>{t(`${i + 1}-eshik`, `Дверь ${i + 1}`, `Door ${i + 1}`)}: {x}</> }))} />
     </div>
   );
 }

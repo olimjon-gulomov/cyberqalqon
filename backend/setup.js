@@ -1,3 +1,5 @@
+// English sits beside the curriculum (curriculum/en): attach it before anything reads it.
+require('./curriculum/english').install();
 const pool = require('./db');
 const { seedData, DOMAINS, PATHS } = require('./curriculum');
 const { validateExercise } = require('./lib/grade');
@@ -281,6 +283,10 @@ async function setup() {
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_streak_date DATE`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_goal_xp   INTEGER NOT NULL DEFAULT 20`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS show_on_leaderboard BOOLEAN NOT NULL DEFAULT true`,
+    // Invites: a learner's own code, and who brought them in (set once, after sign-up).
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_code TEXT UNIQUE`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS invited_by UUID REFERENCES users(id) ON DELETE SET NULL`,
+    `CREATE INDEX IF NOT EXISTS idx_users_invited_by ON users (invited_by)`,
     `ALTER TABLE modules ADD COLUMN IF NOT EXISTS exercises JSONB`,
     `ALTER TABLE modules ALTER COLUMN challenge SET DEFAULT '{}'::jsonb`,
     `ALTER TABLE modules ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'lesson'`,
@@ -307,28 +313,32 @@ async function setup() {
   }
 
   /* ── 5. Curriculum seed (always upsert — content lives in code) ──────── */
+  // English columns (third language). Filled by the seed below.
+  for (const [table, cols] of [['paths', ['title', 'description']], ['domains', ['title', 'description']], ['modules', ['title', 'content']]]) {
+    for (const c of cols) await pool.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${c}_en TEXT NOT NULL DEFAULT ''`);
+  }
   const { paths, domains, modules } = seedData();
 
   for (const p of paths) {
     await pool.query(
-      `INSERT INTO paths (slug, icon, order_index, title_uz, title_ru, description_uz, description_ru, age_group)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+      `INSERT INTO paths (slug, icon, order_index, title_uz, title_ru, description_uz, description_ru, age_group, title_en, description_en)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        ON CONFLICT (slug) DO UPDATE SET
          icon = EXCLUDED.icon, order_index = EXCLUDED.order_index, age_group = EXCLUDED.age_group,
-         title_uz = EXCLUDED.title_uz, title_ru = EXCLUDED.title_ru,
-         description_uz = EXCLUDED.description_uz, description_ru = EXCLUDED.description_ru`,
-      [p.slug, p.icon, p.order_index, p.title.uz, p.title.ru, p.description.uz, p.description.ru, p.age_group ?? '18+']
+         title_uz = EXCLUDED.title_uz, title_ru = EXCLUDED.title_ru, title_en = EXCLUDED.title_en,
+         description_uz = EXCLUDED.description_uz, description_ru = EXCLUDED.description_ru, description_en = EXCLUDED.description_en`,
+      [p.slug, p.icon, p.order_index, p.title.uz, p.title.ru, p.description.uz, p.description.ru, p.age_group ?? '18+', p.title.en, p.description.en]
     );
   }
   for (const d of domains) {
     await pool.query(
-      `INSERT INTO domains (slug, path_slug, icon, order_index, title_uz, title_ru, description_uz, description_ru)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+      `INSERT INTO domains (slug, path_slug, icon, order_index, title_uz, title_ru, description_uz, description_ru, title_en, description_en)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
        ON CONFLICT (slug) DO UPDATE SET
          path_slug = EXCLUDED.path_slug, icon = EXCLUDED.icon, order_index = EXCLUDED.order_index,
-         title_uz = EXCLUDED.title_uz, title_ru = EXCLUDED.title_ru,
-         description_uz = EXCLUDED.description_uz, description_ru = EXCLUDED.description_ru`,
-      [d.slug, d.path, d.icon, d.order_index, d.title.uz, d.title.ru, d.description.uz, d.description.ru]
+         title_uz = EXCLUDED.title_uz, title_ru = EXCLUDED.title_ru, title_en = EXCLUDED.title_en,
+         description_uz = EXCLUDED.description_uz, description_ru = EXCLUDED.description_ru, description_en = EXCLUDED.description_en`,
+      [d.slug, d.path, d.icon, d.order_index, d.title.uz, d.title.ru, d.description.uz, d.description.ru, d.title.en, d.description.en]
     );
   }
 
@@ -344,18 +354,18 @@ async function setup() {
     await pool.query(
       `INSERT INTO modules
          (slug, title_uz, title_ru, content_uz, content_ru, category, order_index,
-          xp_reward, exercises, kind, domain_id, is_published)
+          xp_reward, exercises, kind, domain_id, is_published, title_en, content_en)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
-               (SELECT id FROM domains WHERE slug = $6), true)
+               (SELECT id FROM domains WHERE slug = $6), true, $11, $12)
        ON CONFLICT (slug) DO UPDATE SET
-         title_uz = EXCLUDED.title_uz,   title_ru = EXCLUDED.title_ru,
-         content_uz = EXCLUDED.content_uz, content_ru = EXCLUDED.content_ru,
+         title_uz = EXCLUDED.title_uz,   title_ru = EXCLUDED.title_ru,   title_en = EXCLUDED.title_en,
+         content_uz = EXCLUDED.content_uz, content_ru = EXCLUDED.content_ru, content_en = EXCLUDED.content_en,
          category = EXCLUDED.category,   order_index = EXCLUDED.order_index,
          xp_reward = EXCLUDED.xp_reward, exercises = EXCLUDED.exercises,
          kind = EXCLUDED.kind,           domain_id = EXCLUDED.domain_id,
          is_published = true`,
       [m.slug, m.title.uz, m.title.ru, m.content.uz, m.content.ru,
-       m.domain, m.order_index, m.xp_reward, JSON.stringify(m.exercises), m.kind]
+       m.domain, m.order_index, m.xp_reward, JSON.stringify(m.exercises), m.kind, m.title.en, m.content.en]
     );
     seeded++;
   }
@@ -364,9 +374,9 @@ async function setup() {
   // Modules never covered by the curriculum: give them a domain from their
   // old free-text category so nothing orphans.
   await pool.query(`
-    INSERT INTO domains (slug, path_slug, icon, order_index, title_uz, title_ru)
+    INSERT INTO domains (slug, path_slug, icon, order_index, title_uz, title_ru, title_en)
     SELECT DISTINCT lower(replace(m.category, '_', '-')), 'cybersecurity', '📘', 99,
-           m.category, m.category
+           m.category, m.category, m.category
       FROM modules m
      WHERE m.domain_id IS NULL
        AND NOT EXISTS (SELECT 1 FROM domains d WHERE d.slug = lower(replace(m.category, '_', '-')))

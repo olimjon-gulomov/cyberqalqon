@@ -199,7 +199,7 @@ function loadModules() {
       const more = deep.get(m.slug);
       deep.delete(m.slug);
       const content = more
-        ? { uz: `${m.content.uz}\n\n${DEEP_MARK}\n\n${more.uz.trim()}`, ru: `${m.content.ru}\n\n${DEEP_MARK}\n\n${more.ru.trim()}` }
+        ? Object.fromEntries(Object.keys(m.content).map(l => [l, `${m.content[l]}\n\n${DEEP_MARK}\n\n${(more[l] ?? more.ru).trim()}`]))
         : m.content;
       out.push({ ...rest, content, domain: d });
     }

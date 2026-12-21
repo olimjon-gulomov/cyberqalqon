@@ -106,7 +106,7 @@ export function ConfidencePicker({ value, onChange, lang, disabled }: { value: I
   const move = (d: number) => onChange(Math.min(3, Math.max(1, value + d)) as InterviewConfidence);
   return (
     <div>
-      <p id="iv-conf" className="mb-2 text-xs font-semibold text-text-muted">{t('Qanchalik ishonchingiz bor?', 'Насколько вы уверены?')}</p>
+      <p id="iv-conf" className="mb-2 text-xs font-semibold text-text-muted">{t('Qanchalik ishonchingiz bor?', 'Насколько вы уверены?', 'How sure are you?')}</p>
       <div
         role="radiogroup"
         aria-labelledby="iv-conf"
@@ -180,7 +180,7 @@ export function LevelGauge({ level, lang, compact = false }: { level: 1 | 2 | 3;
   }, [move.n]);
 
   const angle = (level - 2) * 60;
-  const label = `${t('Daraja', 'Уровень')} ${level}/3 · ${t(...LEVEL_NAME[level])}`;
+  const label = `${t('Daraja', 'Уровень', 'Level')} ${level}/3 · ${t(...LEVEL_NAME[level])}`;
   return (
     <div className={`flex items-center ${compact ? 'gap-2' : 'flex-col gap-1'}`} role="img" aria-label={label}>
       <svg viewBox="0 0 160 92" aria-hidden="true" className={compact ? 'h-7 w-12' : 'h-auto w-full max-w-[11rem]'}>
@@ -201,7 +201,7 @@ export function LevelGauge({ level, lang, compact = false }: { level: 1 | 2 | 3;
           {dir !== 0 && (
             <span ref={chip} key={move.n} className={`ml-1.5 inline-flex items-center rounded-full px-1.5 text-[0.6875rem] font-bold ${dir > 0 ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'}`}>
               {dir > 0 ? '▲' : '▼'}
-              {!compact && <span className="ml-0.5">{dir > 0 ? t('qiyinroq', 'сложнее') : t('soddaroq', 'проще')}</span>}
+              {!compact && <span className="ml-0.5">{dir > 0 ? t('qiyinroq', 'сложнее', 'harder') : t('soddaroq', 'проще', 'easier')}</span>}
             </span>
           )}
         </p>
@@ -243,7 +243,7 @@ export function RoundTrack({ session, lang, labels }: { session: AdaptiveSession
   const tk = trackOf(session);
   const stageIdx = ['concepts', 'scenario', 'coding'].indexOf(session.stage);
   const say = (d: Dot['state'] | NonNullable<Dot['probe']>) =>
-    d === 'right' ? t('toʻgʻri', 'верно') : d === 'wrong' ? t('xato', 'ошибка') : d === 'skip' ? t('oʻtkazildi', 'пропущен') : d === 'live' ? t('hozir', 'сейчас') : t('kutilmoqda', 'впереди');
+    d === 'right' ? t('toʻgʻri', 'верно', 'right') : d === 'wrong' ? t('xato', 'ошибка', 'wrong') : d === 'skip' ? t('oʻtkazildi', 'пропущен', 'skipped') : d === 'live' ? t('hozir', 'сейчас', 'now') : t('kutilmoqda', 'впереди', 'ahead');
   const group = (dots: Dot[], i: number, word: string) => (
     <li key={i} className="min-w-0" style={{ flexGrow: dots.length, flexBasis: 0 }} aria-current={i === stageIdx ? 'step' : undefined}>
       <p className={`mb-1.5 truncate text-[0.6875rem] font-bold uppercase tracking-[0.1em] ${i === stageIdx ? 'text-cyan-300' : i < stageIdx ? 'text-text-secondary' : 'text-text-muted'}`}>
@@ -260,7 +260,7 @@ export function RoundTrack({ session, lang, labels }: { session: AdaptiveSession
             </span>
             <span className="sr-only">
               {word} {j + 1}: {say(d.state)}
-              {d.probe ? `; ${t('«nega?» savoli', 'вопрос «почему?»')}: ${say(d.probe)}` : ''}
+              {d.probe ? `; ${t('«nega?» savoli', 'вопрос «почему?»', '“why?” question')}: ${say(d.probe)}` : ''}
             </span>
           </li>
         ))}
@@ -268,9 +268,9 @@ export function RoundTrack({ session, lang, labels }: { session: AdaptiveSession
     </li>
   );
   return (
-    <ol className="flex min-w-0 flex-1 gap-3 sm:gap-5" aria-label={t('Intervyu bosqichlari', 'Этапы интервью')}>
-      {group(tk.concepts, 0, t('Savol', 'Вопрос'))}
-      {group(tk.scenario, 1, t('Qadam', 'Шаг'))}
+    <ol className="flex min-w-0 flex-1 gap-3 sm:gap-5" aria-label={t('Intervyu bosqichlari', 'Этапы интервью', 'Interview stages')}>
+      {group(tk.concepts, 0, t('Savol', 'Вопрос', 'Question'))}
+      {group(tk.scenario, 1, t('Qadam', 'Шаг', 'Step'))}
       <li className="min-w-0 shrink-0" aria-current={stageIdx === 2 ? 'step' : undefined}>
         <p className={`mb-1.5 truncate text-[0.6875rem] font-bold uppercase tracking-[0.1em] ${stageIdx === 2 ? 'text-cyan-300' : 'text-text-muted'}`}>{labels[2]}</p>
         <span className={`flex h-[1.125rem] items-end`}>

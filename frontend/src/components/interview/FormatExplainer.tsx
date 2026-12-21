@@ -135,23 +135,23 @@ export function AdaptiveExplainer({ lang }: { lang: string }) {
   const tiles = [
     {
       art: <StairArt />,
-      title: t('Daraja sizga moslashadi', 'Сложность подстраивается'),
-      body: t('2-darajadan boshlanadi. Toʻgʻri javob - qiyinroq savol, xato - soddaroq.', 'Старт с уровня 2. Верный ответ - вопрос сложнее, ошибка - проще.'),
+      title: t('Daraja sizga moslashadi', 'Сложность подстраивается', 'Difficulty adapts'),
+      body: t('2-darajadan boshlanadi. Toʻgʻri javob - qiyinroq savol, xato - soddaroq.', 'Старт с уровня 2. Верный ответ - вопрос сложнее, ошибка - проще.', 'Starts at level 2. A right answer brings a harder question, a mistake an easier one.'),
     },
     {
       art: <WhyArt />,
-      title: t('«Nega?» degan savol', 'Вопрос «почему?»'),
-      body: t('Toʻgʻri javobdan keyin aniqlovchi savol keladi: tushunish taxmindan ajraladi.', 'После верного ответа - уточняющий вопрос: понимание отличается от догадки.'),
+      title: t('«Nega?» degan savol', 'Вопрос «почему?»', '“Why?” question'),
+      body: t('Toʻgʻri javobdan keyin aniqlovchi savol keladi: tushunish taxmindan ajraladi.', 'После верного ответа - уточняющий вопрос: понимание отличается от догадки.', 'After a right answer comes a follow-up question: understanding differs from guessing.'),
     },
     {
       art: <SureArt />,
-      title: t('Ishonchingizni belgilang', 'Отметьте уверенность'),
-      body: t('Har javobdan oldin: ikkilanaman, ancha ishonaman yoki aniq bilaman. Hisobot buni toʻgʻriligi bilan solishtiradi.', 'Перед каждым ответом: сомневаюсь, почти уверенно или точно знаю. Отчёт сравнит это с результатом.'),
+      title: t('Ishonchingizni belgilang', 'Отметьте уверенность', 'Mark your confidence'),
+      body: t('Har javobdan oldin: ikkilanaman, ancha ishonaman yoki aniq bilaman. Hisobot buni toʻgʻriligi bilan solishtiradi.', 'Перед каждым ответом: сомневаюсь, почти уверенно или точно знаю. Отчёт сравнит это с результатом.', 'Before each answer: unsure, fairly sure or sure. The report compares this with your result.'),
     },
     {
       art: <BoardArt />,
-      title: t('Jonli hodisa', 'Живой инцидент'),
-      body: t('Har qadamda yangi dalil keladi. Notoʻgʻri qarorning oqibati keyingi qadamda koʻrinadi.', 'На каждом шаге приходит новая улика. Последствия неверного решения видны на следующем шаге.'),
+      title: t('Jonli hodisa', 'Живой инцидент', 'Live incident'),
+      body: t('Har qadamda yangi dalil keladi. Notoʻgʻri qarorning oqibati keyingi qadamda koʻrinadi.', 'На каждом шаге приходит новая улика. Последствия неверного решения видны на следующем шаге.', 'New evidence arrives at every step. The consequences of a wrong decision show at the next step.'),
     },
   ];
   return (
@@ -216,10 +216,10 @@ export function FormatStrip({
     n === undefined
       ? ''
       : k === 'concepts'
-        ? t(`${n} ta savol + «nega?»`, `${n} вопросов + «почему?»`)
+        ? t(`${n} ta savol + «nega?»`, `${n} вопросов + «почему?»`, `${n} questions + “why?”`)
         : k === 'scenario'
-          ? t(`${n} ta qaror`, `${n} решения`)
-          : t('1 ta vazifa', '1 задача');
+          ? t(`${n} ta qaror`, `${n} решения`, `${n} decisions`)
+          : t('1 ta vazifa', '1 задача', '1 task');
   return (
     <ol className={`grid grid-cols-1 gap-2.5 sm:grid-cols-3 ${className}`}>
       {rounds.map((r, i) => (
@@ -229,7 +229,7 @@ export function FormatStrip({
           <span className="min-w-0">
             <span className="block text-sm font-bold text-text-primary">{labels[r.kind]}</span>
             <span className="block text-xs text-text-muted">
-              <span className="num">{r.minutes}</span> {t('daqiqa', 'мин')}
+              <span className="num">{r.minutes}</span> {t('daqiqa', 'мин', 'min')}
               {r.count !== undefined && <> · {unit(r.kind, r.count)}</>}
             </span>
           </span>

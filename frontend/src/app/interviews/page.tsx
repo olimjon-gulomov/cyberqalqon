@@ -48,11 +48,11 @@ export default function InterviewsPage() {
   }, [data]);
 
   const steps = [
-    { icon: BookIcon, title: t('Tayyorlaning', 'Подготовьтесь'), body: t('Rolni tanlang va qisqa materiallarni oʻqing.', 'Выберите роль и прочитайте короткие материалы.') },
-    { icon: ChatIcon, title: t('Moslashuvchan nazariya', 'Адаптивная теория'), body: t('Savollar javobingizga qarab qiyinlashadi, baʼzan «nega?» deb soʻraladi.', 'Вопросы усложняются по вашим ответам, иногда звучит «почему?».') },
-    { icon: (p: { size: number }) => <Siren size={p.size} weight="duotone" />, title: t('Jonli hodisa', 'Живой инцидент'), body: t('Dalillar kelib turadi, har qarorning oqibati bor.', 'Улики поступают по ходу, у каждого решения есть последствия.') },
-    { icon: CodeIcon, title: t('Python vazifa', 'Задача на Python'), body: t('Kod brauzeringizda, yashirin testlar bilan.', 'Код в вашем браузере, со скрытыми тестами.') },
-    { icon: ChartIcon, title: t('Baholash varaqasi', 'Оценочный лист'), body: t('Koʻnikmalar radari, daraja yoʻli va ishonch tahlili.', 'Радар навыков, путь сложности и анализ уверенности.') },
+    { icon: BookIcon, title: t('Tayyorlaning', 'Подготовьтесь', 'Get ready'), body: t('Rolni tanlang va qisqa materiallarni oʻqing.', 'Выберите роль и прочитайте короткие материалы.', 'Choose a role and read the short materials.') },
+    { icon: ChatIcon, title: t('Moslashuvchan nazariya', 'Адаптивная теория', 'Adaptive theory'), body: t('Savollar javobingizga qarab qiyinlashadi, baʼzan «nega?» deb soʻraladi.', 'Вопросы усложняются по вашим ответам, иногда звучит «почему?».', 'Questions get harder or easier with your answers. Sometimes you will hear “why?”.') },
+    { icon: (p: { size: number }) => <Siren size={p.size} weight="duotone" />, title: t('Jonli hodisa', 'Живой инцидент', 'Live incident'), body: t('Dalillar kelib turadi, har qarorning oqibati bor.', 'Улики поступают по ходу, у каждого решения есть последствия.', 'Evidence arrives as you go, and every decision has consequences.') },
+    { icon: CodeIcon, title: t('Python vazifa', 'Задача на Python', 'Python task'), body: t('Kod brauzeringizda, yashirin testlar bilan.', 'Код в вашем браузере, со скрытыми тестами.', 'Code in your browser, with hidden tests.') },
+    { icon: ChartIcon, title: t('Baholash varaqasi', 'Оценочный лист', 'Scorecard'), body: t('Koʻnikmalar radari, daraja yoʻli va ishonch tahlili.', 'Радар навыков, путь сложности и анализ уверенности.', 'Skills radar, difficulty path and confidence analysis.') },
   ];
 
   return (
@@ -62,20 +62,20 @@ export default function InterviewsPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-30 [background-image:linear-gradient(rgb(var(--border))_1px,transparent_1px),linear-gradient(90deg,rgb(var(--border))_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
         <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0 max-w-[42rem]">
-            <p data-anim="rise" className="text-sm font-semibold uppercase tracking-[0.14em] text-cyan-300">{t('Texnik suhbat mashqi', 'Тренировка техсобеседования')}</p>
+            <p data-anim="rise" className="text-sm font-semibold uppercase tracking-[0.14em] text-cyan-300">{t('Texnik suhbat mashqi', 'Тренировка техсобеседования', 'Technical interview practice')}</p>
             <h1 data-anim="rise" className="mt-2 text-3xl font-extrabold tracking-tight text-text-primary sm:text-4xl">{tr('ivTitle')}</h1>
             <p data-anim="rise" className="mt-3 text-[0.9375rem] leading-relaxed text-text-secondary">
               {t(
                 'Jonli intervyuer bilan uch bosqich: savollari sizga moslashadigan nazariya, dalillari kelib turadigan real hodisa va Python vazifa. Oxirida - koʻnikmalar radari va har bir javob izohi.',
                 'Три этапа с живым интервьюером: теория, которая подстраивается под вас, реальный инцидент с поступающими уликами и задача на Python. В конце - радар навыков и разбор каждого ответа.'
-              )}
+              , 'Three stages with a live interviewer: theory that adapts to you, a real incident with evidence arriving as you go, and a Python task. At the end you get a skills radar and a review of every answer.')}
             </p>
           </div>
           <div data-anim="rise" className="flex items-end gap-3 md:flex-col md:items-center">
             <Persona mood="idle" className="h-28 w-28 sm:h-36 sm:w-36" />
             <p className="max-w-[15rem] rounded-2xl rounded-tl-md border border-border-light bg-surface-800 px-3.5 py-2.5 text-sm text-text-primary md:rounded-tl-2xl md:rounded-t-md">
-              <span className="block text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-cyan-300">{t('Dilnoza · SOC rahbari', 'Дилноза · руководитель SOC')}</span>
-              {t('Qaysi rolga tayyorlanamiz?', 'На какую роль готовимся?')}
+              <span className="block text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-cyan-300">{t('Dilnoza · SOC rahbari', 'Дилноза · руководитель SOC', 'Dilnoza · SOC lead')}</span>
+              {t('Qaysi rolga tayyorlanamiz?', 'На какую роль готовимся?', 'Which role are we preparing for?')}
             </p>
           </div>
         </div>

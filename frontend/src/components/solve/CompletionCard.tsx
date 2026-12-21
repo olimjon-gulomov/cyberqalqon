@@ -37,7 +37,7 @@ export default function CompletionCard({
   nextTopic: { title: string; href: string } | null;
 }) {
   const { lang } = useApp();
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const root = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -46,10 +46,10 @@ export default function CompletionCard({
   }, []);
 
   const stats = [
-    { Icon: CheckIcon, tone: 'text-success bg-success/15', label: t('Yechildi', 'Решено'), value: solved, suffix: ` / ${total}` },
-    { Icon: TargetIcon, tone: 'text-cyan-300 bg-cyan-400/15', label: t('Birinchi urinishda', 'С первой попытки'), value: firstPct, suffix: '%' },
-    { Icon: null, tone: 'bg-warning/15', label: t('Ball (sessiya)', 'Очки (сессия)'), value: points, suffix: '' },
-    { Icon: FlameIcon, tone: 'text-warning bg-warning/15', label: t('Eng uzun seriya', 'Лучшая серия'), value: best, suffix: '' },
+    { Icon: CheckIcon, tone: 'text-success bg-success/15', label: t('Yechildi', 'Решено', 'Solved'), value: solved, suffix: ` / ${total}` },
+    { Icon: TargetIcon, tone: 'text-cyan-300 bg-cyan-400/15', label: t('Birinchi urinishda', 'С первой попытки', 'First try'), value: firstPct, suffix: '%' },
+    { Icon: null, tone: 'bg-warning/15', label: t('Ball (sessiya)', 'Очки (сессия)', 'Points (session)'), value: points, suffix: '' },
+    { Icon: FlameIcon, tone: 'text-warning bg-warning/15', label: t('Eng uzun seriya', 'Лучшая серия', 'Best streak'), value: best, suffix: '' },
   ];
 
   return (
@@ -62,13 +62,13 @@ export default function CompletionCard({
       <div className="relative flex flex-col items-center text-center">
         <TrophyArt />
         <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-warning">
-          {scope === 'topic' ? t('Mavzu yakunlandi', 'Тема пройдена') : t('Dars yakunlandi', 'Урок пройден')}
+          {scope === 'topic' ? t('Mavzu yakunlandi', 'Тема пройдена', 'Topic complete') : t('Dars yakunlandi', 'Урок пройден', 'Lesson complete')}
         </p>
         <h2 className="mt-1 text-xl font-extrabold tracking-tight text-text-primary sm:text-2xl">{title}</h2>
         <p className="mt-1.5 max-w-[42ch] text-sm text-text-secondary">
           {scope === 'topic'
-            ? t('Barcha masalalar yechildi. Bilimingizni keyingi mavzuda sinab koʻring.', 'Все задачи решены. Проверьте себя в следующей теме.')
-            : t('Bu darsning barcha masalalari yechildi. Davom etamizmi?', 'Все задачи этого урока решены. Продолжим?')}
+            ? t('Barcha masalalar yechildi. Bilimingizni keyingi mavzuda sinab koʻring.', 'Все задачи решены. Проверьте себя в следующей теме.', 'All tasks solved. Test yourself in the next topic.')
+            : t('Bu darsning barcha masalalari yechildi. Davom etamizmi?', 'Все задачи этого урока решены. Продолжим?', 'All tasks in this lesson are solved. Continue?')}
         </p>
       </div>
       <dl className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -87,10 +87,10 @@ export default function CompletionCard({
       <div className="relative mt-5 flex flex-wrap justify-center gap-2.5">
         {nextTopic && (
           <ButtonLink href={nextTopic.href}>
-            {t('Keyingi mavzu', 'Следующая тема')}: {nextTopic.title} <ArrowRightIcon size={17} />
+            {t('Keyingi mavzu', 'Следующая тема', 'Next topic')}: {nextTopic.title} <ArrowRightIcon size={17} />
           </ButtonLink>
         )}
-        <ButtonLink href={topicHref} variant="secondary">{t('Mavzuga qaytish', 'Вернуться к теме')}</ButtonLink>
+        <ButtonLink href={topicHref} variant="secondary">{t('Mavzuga qaytish', 'Вернуться к теме', 'Back to topic')}</ButtonLink>
       </div>
     </section>
   );

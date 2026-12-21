@@ -7,13 +7,15 @@ import { levelFromXp } from '@/lib/gamification';
 import { useQuery } from '@/lib/useQuery';
 import { countUp, podiumIn, riseRows } from '@/lib/anime';
 import LearnerSheet from '@/components/LearnerSheet';
+import ShareDialog from '@/components/leaderboard/ShareDialog';
 import { Avatar, Button, Card, EmptyState, Skeleton } from '@/components/ui';
-import { ChevronRightIcon, CompassIcon, FlagIcon, FlameIcon, TrophyBadgeIcon, TrophyIcon } from '@/components/icons';
+import { ChevronRightIcon, CompassIcon, FlagIcon, FlameIcon, FriendsIcon, InviteIcon, ShareIcon, TrophyBadgeIcon, TrophyIcon } from '@/components/icons';
 
-const BOARDS: { id: LeaderboardBoard; label: string; Icon: typeof TrophyIcon }[] = [
-  { id: 'week', label: 'weeklyLeague', Icon: TrophyIcon },
-  { id: 'all', label: 'allTime', Icon: TrophyBadgeIcon },
+const BOARDS: { id: LeaderboardBoard; label: string; short?: string; Icon: typeof TrophyIcon }[] = [
+  { id: 'week', label: 'weeklyLeague', short: 'lbShortWeek', Icon: TrophyIcon },
+  { id: 'all', label: 'allTime', short: 'lbShortAll', Icon: TrophyBadgeIcon },
   { id: 'streak', label: 'lbBoardStreak', Icon: FlameIcon },
+  { id: 'friends', label: 'lbBoardFriends', Icon: FriendsIcon },
 ];
 
 const PLACE = {
@@ -33,6 +35,7 @@ export default function LeaderboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<'rank' | 'invite' | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const podium = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -55,7 +58,13 @@ export default function LeaderboardPage() {
     opener.current?.focus();
   }, []);
 
+  // The friends board needs an account; signing out falls back to the league.
   useEffect(() => {
+    if (!user && board === 'friends') setBoard('week');
+  }, [user, board]);
+
+  useEffect(() => {
+    if (board === 'friends' && !user) return;
     setRows(null);
     setError(null);
     fetchLeaderboard(board, 50)
@@ -77,6 +86,9 @@ export default function LeaderboardPage() {
   }, [rows]);
 
   const unit = board === 'streak' ? tr('lbDays') : 'XP';
+  const boards = user ? BOARDS : BOARDS.filter(b => b.id !== 'friends');
+  const boardName = tr(BOARDS.find(b => b.id === board)!.label);
+  const mine = rows?.find(r => r.user_id === user?.id);
   const top = rows && rows.length >= 3 ? rows.slice(0, 3) : [];
   const rest = rows ? rows.slice(top.length) : [];
 
@@ -85,12 +97,12 @@ export default function LeaderboardPage() {
       <header>
         <h1 className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{tr('leaderboard')}</h1>
         <p className="mt-1.5 text-sm text-text-secondary">
-          {board === 'week' ? tr('weeklySubtitle') : board === 'all' ? tr('lbSubtitle') : tr('lbStreakSubtitle')}
+          {board === 'week' ? tr('weeklySubtitle') : board === 'all' ? tr('lbSubtitle') : board === 'friends' ? tr('lbFriendsSubtitle') : tr('lbStreakSubtitle')}
         </p>
       </header>
 
-      <div role="tablist" aria-label={tr('lbPeriodLabel')} className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-border bg-surface-900 p-1">
-        {BOARDS.map(({ id, label, Icon }) => (
+      <div role="tablist" aria-label={tr('lbPeriodLabel')} className={`mt-5 grid ${boards.length === 4 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 rounded-lg border border-border bg-surface-900 p-1`}>
+        {boards.map(({ id, label, short, Icon }) => (
           <button
             key={id}
             role="tab"
@@ -105,22 +117,38 @@ export default function LeaderboardPage() {
             }`}
           >
             <Icon size={16} aria-hidden="true" className="hidden sm:block" />
-            <span className="truncate">{tr(label)}</span>
+            <span className="truncate sm:hidden">{tr(short ?? label)}</span>
+            <span className="hidden truncate sm:inline">{tr(label)}</span>
           </button>
         ))}
       </div>
 
       {user && (
         myRank !== null ? (
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.07] px-4 py-3">
-            <span className="text-sm font-medium text-cyan-300">{tr('yourRank')}</span>
-            <span className="num text-lg font-bold text-white">#{myRank}</span>
+          <div className="mt-4 flex items-center gap-3 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.07] py-2 pl-4 pr-2">
+            <span className="flex-1 text-sm font-medium text-cyan-300">{tr('yourRank')}</span>
+            <span className="num text-lg font-bold text-text-primary">#{myRank}</span>
+            <button
+              type="button"
+              onClick={() => setSharing('rank')}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-cyan-500/40 bg-cyan-500/15 px-3 text-sm font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/25"
+            >
+              <ShareIcon size={16} aria-hidden="true" /> <span className="hidden sm:inline">{tr('shareRank')}</span><span className="sm:hidden">{tr('shareShort')}</span>
+            </button>
           </div>
         ) : (
           <div className="mt-4 rounded-lg border border-border bg-surface-900 px-4 py-3 text-sm text-text-muted">
             {board === 'week' ? tr('notRanked') : tr('notRankedBody')}
           </div>
         )
+      )}
+
+      {board === 'friends' && (
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-surface-900 p-4 sm:flex-row sm:items-center">
+          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-cyan-500/15 text-cyan-300"><InviteIcon size={20} /></span>
+          <p className="flex-1 text-sm text-text-secondary">{tr('inviteBody')}</p>
+          <Button size="sm" onClick={() => setSharing('invite')}>{tr('inviteTitle')}</Button>
+        </div>
       )}
 
       <div id="lb-panel" role="tabpanel" aria-labelledby={`lb-tab-${board}`} className="mt-6">
@@ -138,6 +166,15 @@ export default function LeaderboardPage() {
             <Skeleton className="h-56" />
             {[0, 1, 2].map(i => <Skeleton key={i} className="h-16" />)}
           </div>
+        ) : board === 'friends' && rows.length < 2 ? (
+          <Card>
+            <EmptyState
+              icon={<FriendsIcon size={26} className="text-text-muted" />}
+              title={tr('lbFriendsEmptyTitle')}
+              body={tr('lbFriendsEmptyBody')}
+              action={<Button onClick={() => setSharing('invite')} size="sm">{tr('inviteTitle')}</Button>}
+            />
+          </Card>
         ) : rows.length === 0 ? (
           <Card>
             <EmptyState icon={<FlagIcon size={26} className="text-text-muted" />} title={tr('emptyLeaderboardTitle')} body={tr('emptyLeaderboardBody')} />
@@ -206,6 +243,7 @@ export default function LeaderboardPage() {
                         <p className={`truncate text-sm font-semibold ${isMe ? 'text-cyan-300' : 'text-text-primary'}`}>
                           {entry.display_name}
                           {isMe && <span className="ml-1.5 text-xs text-text-secondary">({tr('you')})</span>}
+                          {entry.invited_me && <span className="ml-1.5 rounded-xs bg-cyan-500/15 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-cyan-300">{tr('invitedBy')}</span>}
                         </p>
                         <p className="num flex flex-wrap items-center gap-x-2.5 text-xs text-text-muted">
                           <span>{tr('level')} {level}</span>
@@ -236,6 +274,13 @@ export default function LeaderboardPage() {
         )}
       </div>
 
+      {sharing && (
+        <ShareDialog
+          lang={lang}
+          rank={sharing === 'rank' && myRank !== null ? { rank: myRank, score: mine?.score ?? null, unit, board: boardName } : undefined}
+          onClose={() => setSharing(null)}
+        />
+      )}
       {open && <LearnerSheet id={open} lang={lang} isMe={user?.id === open} onClose={closeLearner} />}
     </div>
   );

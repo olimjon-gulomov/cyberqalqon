@@ -561,12 +561,12 @@ export default function InterviewRoomPage() {
         <Card className="rise-in overflow-hidden">
           <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
             <Persona mood="talking" className="h-28 w-28" />
-            <h1 className="text-xl font-bold text-text-primary">{t('Bu intervyu eski formatda boshlangan', 'Это интервью начато в старом формате')}</h1>
+            <h1 className="text-xl font-bold text-text-primary">{t('Bu intervyu eski formatda boshlangan', 'Это интервью начато в старом формате', 'This interview was started in the old format')}</h1>
             <p className="max-w-[44ch] text-sm leading-relaxed text-text-secondary">
               {t(
                 `Endi intervyu jonli va moslashuvchan: savollar javoblaringizga qarab qiyinlashadi yoki soddalashadi. «${legacyRole.title}» uchun yangisini boshlang.`,
                 `Теперь интервью живое и адаптивное: вопросы усложняются или упрощаются по вашим ответам. Начните новое на роль «${legacyRole.title}».`
-              )}
+              , `The interview is now live and adaptive: questions get harder or easier with your answers. Start a new one for the role “${legacyRole.title}”.`)}
             </p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
               <ButtonLink href={`/interviews/room?role=${encodeURIComponent(legacyRole.slug)}`}>{tr('ivStartNew')}</ButtonLink>
@@ -588,7 +588,7 @@ export default function InterviewRoomPage() {
   }
 
   const shownMood: Mood = phase === 'complete' ? 'celebrate' : thinking ? 'thinking' : typing ? 'talking' : mood;
-  const name = t('Dilnoza · SOC rahbari', 'Дилноза · руководитель SOC');
+  const name = t('Dilnoza · SOC rahbari', 'Дилноза · руководитель SOC', 'Dilnoza · SOC lead');
   const item = session.current;
   const warn = phase === 'live' && remaining <= 60;
   const danger = phase === 'live' && remaining <= 15;
@@ -621,19 +621,19 @@ export default function InterviewRoomPage() {
             {item.kind === 'concept' && (
               <>
                 <span className="rounded-full bg-surface-800 px-2 py-0.5 text-text-secondary">
-                  {t('Savol', 'Вопрос')} <span className="num text-text-primary">{session.progress.concepts_done + 1}</span>/{session.progress.concepts_total}
+                  {t('Savol', 'Вопрос', 'Question')} <span className="num text-text-primary">{session.progress.concepts_done + 1}</span>/{session.progress.concepts_total}
                 </span>
                 <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 text-cyan-300">
-                  {t('Daraja', 'Уровень')} {item.level} · {t(...LEVEL_NAME[item.level])}
+                  {t('Daraja', 'Уровень', 'Level')} {item.level} · {t(...LEVEL_NAME[item.level])}
                 </span>
               </>
             )}
             {item.kind === 'probe' && (
-              <span className="rounded-full bg-warning/15 px-2 py-0.5 text-warning">{t('«Nega?» · aniqlovchi savol', '«Почему?» · уточняющий вопрос')}</span>
+              <span className="rounded-full bg-warning/15 px-2 py-0.5 text-warning">{t('«Nega?» · aniqlovchi savol', '«Почему?» · уточняющий вопрос', '“Why?” · follow-up question')}</span>
             )}
             {item.kind === 'step' && (
               <span className="rounded-full bg-danger/15 px-2 py-0.5 text-danger">
-                {t('Qaror', 'Решение')} <span className="num">{item.index + 1}</span>/{session.rounds[1].total}
+                {t('Qaror', 'Решение', 'Decision')} <span className="num">{item.index + 1}</span>/{session.rounds[1].total}
               </span>
             )}
             <span className="truncate rounded-full border border-border px-2 py-0.5 text-text-muted">{item.skill_label}</span>
@@ -668,7 +668,7 @@ export default function InterviewRoomPage() {
             {tr('ivSkip')}
           </Button>
           <Button size="lg" onClick={() => choice !== null && void send(choice)} disabled={choice === null || busy} className="min-w-[9rem]">
-            {busy ? <span className="caret">{t('Yuborilmoqda', 'Отправка')}</span> : tr('ivSubmitAnswer')}
+            {busy ? <span className="caret">{t('Yuborilmoqda', 'Отправка', 'Sending')}</span> : tr('ivSubmitAnswer')}
             {!busy && <kbd className="hidden rounded border border-text-inverse/30 px-1 font-mono text-[0.6875rem] opacity-70 sm:inline">Enter</kbd>}
           </Button>
         </div>
@@ -682,8 +682,8 @@ export default function InterviewRoomPage() {
       <SignalOffIcon size={18} className="shrink-0 text-warning" />
       <p className="min-w-0 flex-1 text-sm text-text-primary">
         {failNet
-          ? t('Javob yetib bormadi. U saqlanib turibdi - qayta yuboring.', 'Ответ не дошёл. Он сохранён - отправьте ещё раз.')
-          : t('Server javobni qabul qilmadi. Qayta urinib koʻring.', 'Сервер не принял ответ. Попробуйте ещё раз.')}
+          ? t('Javob yetib bormadi. U saqlanib turibdi - qayta yuboring.', 'Ответ не дошёл. Он сохранён - отправьте ещё раз.', 'The answer did not go through. It is saved, so send it again.')
+          : t('Server javobni qabul qilmadi. Qayta urinib koʻring.', 'Сервер не принял ответ. Попробуйте ещё раз.', 'The server did not accept the answer. Try again.')}
       </p>
       <Button size="sm" variant="secondary" onClick={retry} disabled={busy}>
         <RefreshIcon size={15} aria-hidden="true" /> {tr('retry')}
@@ -743,7 +743,7 @@ export default function InterviewRoomPage() {
             <Button size="xl" onClick={startConcepts}>
               {tr('ivReady')}
             </Button>
-            <p className="text-sm text-text-muted">{t('Soat «Tayyorman» bosilganda boshlanadi.', 'Часы запустятся, когда вы нажмёте «Готов».')}</p>
+            <p className="text-sm text-text-muted">{t('Soat «Tayyorman» bosilganda boshlanadi.', 'Часы запустятся, когда вы нажмёте «Готов».', 'The clock starts when you press “Ready”.')}</p>
           </div>
         </section>
       )}
@@ -757,25 +757,25 @@ export default function InterviewRoomPage() {
           </section>
           <aside className="flex flex-col gap-4 lg:sticky lg:top-36 lg:self-start">
             <div className="rounded-xl border border-border bg-surface-900 p-5 shadow-card">
-              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-text-muted">{t('Savollar darajasi', 'Сложность вопросов')}</h2>
+              <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-text-muted">{t('Savollar darajasi', 'Сложность вопросов', 'Question difficulty')}</h2>
               <div className="mt-3 flex justify-center">
                 <LevelGauge level={session.progress.level} lang={lang} />
               </div>
               <p className="mt-3 text-xs leading-relaxed text-text-muted">
-                {t('Toʻgʻri javob darajani oshiradi, xato - pasaytiradi. Toʻgʻri javobdan soʻng «nega?» deb soʻrashim mumkin.', 'Верный ответ поднимает уровень, ошибка - снижает. После верного ответа я могу спросить «почему?».')}
+                {t('Toʻgʻri javob darajani oshiradi, xato - pasaytiradi. Toʻgʻri javobdan soʻng «nega?» deb soʻrashim mumkin.', 'Верный ответ поднимает уровень, ошибка - снижает. После верного ответа я могу спросить «почему?».', 'A right answer raises the level and a mistake lowers it. After a right answer I may ask “why?”.')}
               </p>
             </div>
             <dl className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-surface-900 p-4 text-center" aria-live="polite">
               <div>
-                <dt className="text-[0.6875rem] text-text-muted">{t('Toʻgʻri', 'Верно')}</dt>
+                <dt className="text-[0.6875rem] text-text-muted">{t('Toʻgʻri', 'Верно', 'Right')}</dt>
                 <dd className="num text-xl font-extrabold text-success">{stats.right}</dd>
               </div>
               <div>
-                <dt className="text-[0.6875rem] text-text-muted">{t('Xato', 'Ошибки')}</dt>
+                <dt className="text-[0.6875rem] text-text-muted">{t('Xato', 'Ошибки', 'Wrong')}</dt>
                 <dd className="num text-xl font-extrabold text-danger">{stats.wrong}</dd>
               </div>
               <div>
-                <dt className="text-[0.6875rem] text-text-muted">{t('«Nega?»', '«Почему?»')}</dt>
+                <dt className="text-[0.6875rem] text-text-muted">{t('«Nega?»', '«Почему?»', '“Why?”')}</dt>
                 <dd className="num text-xl font-extrabold text-warning">
                   {stats.held}<span className="text-sm text-text-muted">/{stats.probes}</span>
                 </dd>
@@ -832,7 +832,7 @@ export default function InterviewRoomPage() {
               </span>
             </div>
             <div>
-              <p data-anim="line" className="text-2xl font-extrabold tracking-tight text-text-primary">{t('Intervyu yakunlandi', 'Интервью завершено')}</p>
+              <p data-anim="line" className="text-2xl font-extrabold tracking-tight text-text-primary">{t('Intervyu yakunlandi', 'Интервью завершено', 'Interview finished')}</p>
               <p data-anim="line" className="mt-1 text-sm text-text-secondary" aria-live="polite">{speech.text}</p>
             </div>
             {finishError ? (
@@ -855,7 +855,7 @@ export default function InterviewRoomPage() {
       {phase === 'live' && (
         <div className="flex items-center justify-between gap-2 text-sm">
           <p className="flex items-center gap-1.5 text-xs text-text-muted">
-            <ChatIcon size={14} /> {t('Javoblar har birida saqlanadi: sahifa yangilansa ham davom etasiz.', 'Каждый ответ сохраняется: после перезагрузки вы продолжите.')}
+            <ChatIcon size={14} /> {t('Javoblar har birida saqlanadi: sahifa yangilansa ham davom etasiz.', 'Каждый ответ сохраняется: после перезагрузки вы продолжите.', 'Every answer is saved, so you can continue after a reload.')}
           </p>
           {confirmEnd ? (
             <div className="rise-in flex flex-wrap items-center justify-end gap-2">

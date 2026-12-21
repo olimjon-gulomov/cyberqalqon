@@ -144,7 +144,7 @@ export default function NavBar() {
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
             aria-haspopup="dialog"
-            aria-label={lang === 'ru' ? 'Меню' : 'Menyu'}
+            aria-label={lang === 'en' ? 'Menu' : lang === 'ru' ? 'Меню' : 'Menyu'}
             className="ml-1 grid h-10 w-10 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary lg:hidden"
           >
             <MenuIcon size={22} />

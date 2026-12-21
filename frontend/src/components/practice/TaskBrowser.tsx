@@ -158,9 +158,9 @@ export default function TaskBrowser({
               <>
                 <dl className="mt-5 flex flex-wrap gap-2">
                   {[
-                    { label: t('Masalalar', 'Задачи'), value: totals.total, Icon: TargetIcon, tone: 'text-cyan-300' },
-                    { label: t('Ballar', 'Очки'), value: `${totals.points}/${totals.points_max}`, Icon: StarIcon, tone: 'text-warning' },
-                    { label: t('Mavzular', 'Темы'), value: filters.find(f => f.key === 'lesson' || f.key === 'group')?.options.length || groups.length, Icon: BookIcon, tone: 'text-success' },
+                    { label: t('Masalalar', 'Задачи', 'Tasks'), value: totals.total, Icon: TargetIcon, tone: 'text-cyan-300' },
+                    { label: t('Ballar', 'Очки', 'Points'), value: `${totals.points}/${totals.points_max}`, Icon: StarIcon, tone: 'text-warning' },
+                    { label: t('Mavzular', 'Темы', 'Topics'), value: filters.find(f => f.key === 'lesson' || f.key === 'group')?.options.length || groups.length, Icon: BookIcon, tone: 'text-success' },
                   ].map(({ label, value, Icon, tone }) => (
                     <div key={label} className="flex items-center gap-2 rounded-full border border-border bg-surface-950/60 py-1.5 pl-2.5 pr-3.5">
                       <dt className="flex items-center gap-2 text-xs text-text-muted"><Icon size={16} className={tone} /> {label}</dt>
@@ -188,7 +188,7 @@ export default function TaskBrowser({
                 </ProgressRing>
                 <div>
                   <p className="num text-sm font-bold text-text-primary">{totals.solved} / {totals.total}</p>
-                  <p className="text-xs text-text-muted">{t('yechildi', 'решено')}</p>
+                  <p className="text-xs text-text-muted">{t('yechildi', 'решено', 'solved')}</p>
                 </div>
               </div>
             )}
@@ -237,7 +237,7 @@ export default function TaskBrowser({
               <span aria-hidden="true" className="mx-auto block h-1.5 w-10 rounded-full bg-surface-600" />
               <div className="mt-3 flex items-center justify-between">
                 <p className="text-lg font-bold text-text-primary">{tr('filtersToggle')}</p>
-                <button ref={closer} type="button" onClick={close} aria-label={t('Yopish', 'Закрыть')} className="grid h-11 w-11 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary">
+                <button ref={closer} type="button" onClick={close} aria-label={t('Yopish', 'Закрыть', 'Close')} className="grid h-11 w-11 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary">
                   <CloseIcon size={20} />
                 </button>
               </div>
@@ -284,7 +284,7 @@ export default function TaskBrowser({
               kind="offline"
               role="alert"
               title={tr('networkError')}
-              body={t('Masalalar yuklanmadi. Internetni tekshirib, qayta urinib koʻring.', 'Задачи не загрузились. Проверьте интернет и попробуйте ещё раз.')}
+              body={t('Masalalar yuklanmadi. Internetni tekshirib, qayta urinib koʻring.', 'Задачи не загрузились. Проверьте интернет и попробуйте ещё раз.', 'The tasks did not load. Check your internet and try again.')}
               action={<Button variant="secondary" onClick={onRetry}><RefreshIcon size={16} /> {tr('retry')}</Button>}
             />
           ) : state === 'loading' ? (

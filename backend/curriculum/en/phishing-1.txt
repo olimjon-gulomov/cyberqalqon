@@ -1,0 +1,269 @@
+=== 0532442f20831552
+How to read a suspicious message
+
+=== 77aa7ac08012ca98
+## Check a message in 4 steps
+
+Example (made up): *"Dear customer, your account is blocked. Confirm within an hour: https://bank-tekshiruv.example.net/kirish"*
+
+1. **Who sent it?** Look at the full address, not the display name.
+2. **Where does the link lead?** Read the address before you click. Does it look like the bank's site?
+3. **What is it asking for?** No real service asks for your password, SMS code or card details by message.
+4. **What emotions does it cause?** Hurry and fear are tools of the attacker.
+
+If you have doubts, do not reply. Open the official app or website yourself.
+
+=== 7afb0e4276ca4a3b
+Which signs in the example above are suspicious?
+
+=== 90d0ae25968caf5d
+A deadline of 1 hour (urgency)
+
+=== 31e1d408bd3daaf6
+The domain looks like the bank's, but it belongs to someone else
+
+=== 163fbce54ca04fa0
+The message is written in Uzbek
+
+=== 30d87840197eadd7
+"Dear customer": no personal name
+
+=== 4507f5293076f211
+Urgency, a foreign domain and an impersonal greeting are classic signs. The language alone does not raise suspicion.
+
+=== 5922464074973c1f
+How can you see a link's address without clicking it?
+
+=== 63544bbdfc967a33
+Hover the cursor over it (or press and hold on a phone)
+
+=== 4a1cca77ee584a9b
+Click the link twice
+
+=== e6aed954ce357f6a
+Forward the message to friends
+
+=== fbeba152ff84b304
+Viewing the address is safe: nothing opens until you click.
+
+=== 319561511640a628
+A real service can ask for your SMS code in a message.
+
+=== d837d4eed8700d39
+A one-time code is only yours. Any message asking you to say it is a sign of fraud.
+
+=== 206f8f0604c395b8
+Put the steps for checking a suspicious message in order.
+
+=== 749b79952c7e6b2f
+Look at the sender's full address
+
+=== 5fe0a05bd9fecc62
+Read the link's address without clicking
+
+=== bfd81dfb5df64a5a
+Judge what they are asking you for
+
+=== 024db2bf8ff4b74d
+Open the official website or app yourself
+
+=== 7e8614728bf902d5
+First the source, then the link, then the request. At the end, confirm independently.
+
+=== 2c45135381c30aa1
+Social engineering techniques
+
+=== f28639d66a872071
+## The attacker works on the person
+
+Social engineering is hacking not technology, but **trust**.
+
+- **Pretexting:** an invented excuse. "I'm from the IT department, I need your password."
+- **Vishing:** deception by phone. A call from the bank's "security service".
+- **Baiting:** a lure, such as a flash drive found on the street.
+- **Tailgating:** walking through a door right behind an employee who has access.
+
+The general rule: **stop, call back yourself** (at the official number) and never give out a password or code.
+
+=== ab68d7193cf48bc0
+Match each technique with its description.
+
+=== b58bd63d4eb2be66
+Vishing
+
+=== 4016c17d67e56987
+Deception by phone
+
+=== 2d9b83b92f2e776f
+Baiting
+
+=== 4c8fa2bbe7ecbadb
+A lure in the form of a found flash drive
+
+=== 3040ed08ba37fa25
+Tailgating
+
+=== 22821eaf1186324a
+Walking in behind an employee without access
+
+=== 84e363f5e8b2b899
+Each technique relies on a person's trust or curiosity.
+
+=== ed9622be8d280e5b
+The caller says they are from the bank's "security service" and asks for an SMS code. What do you do?
+
+=== c7942352f286b4cd
+End the call and phone the official number yourself
+
+=== c4c0e50853807869
+Give the code, it is the bank after all
+
+=== 201c86fa64518ab9
+Give only half of the code
+
+=== 40e105ebc748ef7a
+When you choose the number, the attacker cannot interfere. A code must not be given to anyone, not even in part.
+
+=== e8bec1c9f71ef2d5
+It is safe to plug a flash drive found on the street into a computer.
+
+=== 06dcb01ccc913f50
+A flash drive can carry malware. Hand it to an IT specialist.
+
+=== d61acea998e8768a
+Links and attachments
+
+=== 2fb44b78987012ca
+## Structure of an address
+
+`https://hisob.bank.example.com/kirish`
+
+The real owner is the **last two parts** (`example.com`). The part `hisob.bank` is only a prefix.
+
+The trick: `https://bank.example.com.kirish-tasdiq.example.net` is a site of `example.net`!
+
+**Files:** `hisob.pdf.exe` is actually a program. Do not open unexpected `.exe`, `.js`, `.scr` files or office files with macros.
+
+A **QR code** is also a link: check the address it shows before you go there.
+
+=== ea7903f287fb36fa
+Which address really belongs to `example.com`?
+
+=== 9251d3df2d54bf80
+https://support.example.com/help
+
+=== dd5e643b7270ddb7
+https://example.com.support-login.example.net
+
+=== 23d52f586c4f8f03
+https://support-example.com.example.org
+
+=== 70d9752f8ff6071e
+A domain is read from the end: a) `example.com`, b) `example.net`, c) `example.org`.
+
+=== f5859dab05b3e484
+Which files call for caution?
+
+=== 9c3455b4bf0ee8a0
+hisob.pdf.exe
+
+=== 22b54b11a09ea064
+rasm.jpg (from a friend, expected)
+
+=== 42feb91aa6b5cc6d
+taklif.docm (unknown sender)
+
+=== 8c0ba92d73b81e17
+yangilanish.scr
+
+=== 463ac8c97ed9b6f4
+Executable extensions and documents with macros are especially dangerous when they arrive unexpectedly.
+
+=== 6c235594c12a5b85
+Scanning a QR code carries the same risk as clicking a link.
+
+=== 91093cdc0a3f9761
+A QR code is the same link in another form. Check the address before opening it.
+
+=== a19f1458f905b099
+Review: phishing and social engineering
+
+=== 512f99be550ac007
+## Checkpoint
+
+Here you will review how to check messages, social engineering techniques, and the rules for working with links and files. Remember: **stop, check, confirm on your own.**
+
+=== b47808598193c2c5
+What is the most reliable way to check a message?
+
+=== ef62da9ac4a200f5
+Open the official app yourself
+
+=== f482db36c0012493
+Follow the link in the message
+
+=== 89fb332f26eac03b
+Call the number in the message
+
+=== 36abf3ab63fc9a9d
+The attacker chose the link and the number in the message. An independent channel is reliable.
+
+=== de133b68edb33052
+Match each situation with the right response.
+
+=== b9744daf49f0c033
+An unexpected `.exe`
+
+=== 387455695fe07324
+Do not open it, report to IT
+
+=== ec251ff6969df3cf
+A call asking you to say a code
+
+=== 7e06f579c1a4d07d
+End it and call back at the official number
+
+=== 70bcc81f6d69c178
+A found flash drive
+
+=== 11e5d157bb6f172e
+Do not plug it in, hand it in
+
+=== 71fb13293600f962
+In every situation there is a simple rule that stops you.
+
+=== 0df40c35d47b94ff
+Which signs are typical of a phishing message?
+
+=== 33b005a2acd9c58d
+An urgent deadline
+
+=== 70d937d01ebfb8aa
+Addressing you by your name
+
+=== f53d016b3217ea97
+A link to a foreign domain
+
+=== af082f0839304d2b
+A request for a password or code
+
+=== 777fcb01e5b1716a
+Addressing you by name can look convincing, but it does not prove safety by itself. The others are red flags.
+
+=== f4b76234cef2eb0d
+Put the actions in order after you have clicked a link.
+
+=== b95ba785afa6b13f
+Close the page without entering anything
+
+=== 2f06813d0b251ac2
+If you entered a password, change it right away
+
+=== c3a75c7d67c0fd30
+Turn on or check two-step verification
+
+=== cad61a85b9f9d382
+Report the message to IT or support
+
+=== c1ced8c47da4de54
+First stop the damage, then strengthen protection, then report.

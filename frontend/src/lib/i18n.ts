@@ -1,8 +1,22 @@
-export type Lang = 'uz' | 'ru';
+import { en } from './i18n.en.ts';
 
-export const LANGS: Lang[] = ['uz', 'ru'];
+export type Lang = 'uz' | 'ru' | 'en';
 
-type Dict = Record<string, string>;
+export const LANGS: Lang[] = ['uz', 'ru', 'en'];
+
+export type Dict = Record<string, string>;
+
+/** One piece of copy in every language, written side by side. */
+export type Text = { uz: string; ru: string; en: string };
+
+/** Picks the copy for a language: `pick(lang)('uz', 'ru', 'en')`. */
+export const pick = (lang: Lang) => (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
+
+/** The language after this one, for a one-key switch. */
+export const nextLang = (lang: Lang): Lang => LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+
+/** BCP 47 locale for dates and numbers. */
+export const localeOf = (lang: Lang) => (lang === 'en' ? 'en-GB' : lang === 'ru' ? 'ru-RU' : 'uz-Latn-UZ');
 
 const uz: Dict = {
   appName: 'CyberQalqon',
@@ -941,6 +955,36 @@ const uz: Dict = {
   landDeepBody: 'Har bir mavzu qadamlarga boʻlingan: qanday ishlaydi, buyruqlar, haqiqiy voqea va oʻzini tekshirish.',
   landLabsBody: 'Soxta terminal, fishing xatlar, SQL-inyeksiya va loglar. Xato qilish xavfsiz.',
   landIvBody: 'Uch bosqichli texnik suhbat va har bir javobga izoh.',
+
+  // ── Sharing, invites, league ──
+  shareRank: "Oʻrnimni ulashish",
+  shareShort: "Ulashish",
+  shareTitle: "Oʻrningizni ulashing",
+  inviteTitle: "Doʻstlarni taklif qilish",
+  inviteBody: "Havolangiz orqali qoʻshilgan doʻstlar doʻstlar reytingida chiqadi. Har hafta bellashing.",
+  shareNative: "Ulashish…",
+  copyLink: "Havolani nusxalash",
+  linkCopied: "Havola nusxalandi",
+  downloadImage: "Rasmni yuklab olish",
+  invitedBy: "Sizni taklif qilgan",
+  lbBoardFriends: "Doʻstlar",
+  lbFriendsSubtitle: "Siz, sizni taklif qilgan va siz taklif qilganlar. Shu haftadagi XP.",
+  lbFriendsEmptyTitle: "Doʻstlaringizni chaqiring",
+  lbFriendsEmptyBody: "Havolani yuboring. U orqali roʻyxatdan oʻtgan har kim shu reytingga qoʻshiladi, va har hafta bellashasiz.",
+  cardJoin: "Menga qoʻshiling:",
+  cardInviteHead: "Men bilan oʻrganing",
+  cardInviteSub: "Kiber xavfsizlik: qisqa darslar, laboratoriyalar, haftalik liga",
+  cardStreak: "{n} kunlik seriya",
+  shareTextRank: "CyberQalqonda ({board}) {score} {unit} bilan #{rank}-oʻrindaman. Meni quvib oʻta olasizmi?",
+  shareTextRankBare: "CyberQalqonda ({board}) #{rank}-oʻrindaman. Meni quvib oʻta olasizmi?",
+  shareTextInvite: "Men CyberQalqonda kiber xavfsizlikni oʻrganyapman. Qoʻshiling, bellashamiz:",
+  standUnranked: "Shu haftalik ligaga kirish uchun XP toʻplang",
+  standGap: "{name}ni quvib oʻtish uchun yana {xp} XP",
+  standTop: "Ligada birinchisiz. Oʻrningizni saqlang.",
+  standOf: "{n} ishtirokchi",
+  standInvited: "Taklif qilinganlar: {n}",
+  lbShortWeek: "Hafta",
+  lbShortAll: "Hammasi",
 };
 
 const ru: Dict = {
@@ -1880,6 +1924,36 @@ const ru: Dict = {
   landDeepBody: 'Каждая тема разбита на шаги: как это работает, команды, реальный случай и самопроверка.',
   landLabsBody: 'Учебный терминал, фишинговые письма, SQL-инъекция и логи. Ошибаться безопасно.',
   landIvBody: 'Техническое собеседование в три этапа с разбором каждого ответа.',
+
+  // ── Sharing, invites, league ──
+  shareRank: "Поделиться местом",
+  shareShort: "Поделиться",
+  shareTitle: "Поделитесь своим местом",
+  inviteTitle: "Пригласить друзей",
+  inviteBody: "Друзья, которые придут по вашей ссылке, появятся в рейтинге друзей. Соревнуйтесь каждую неделю.",
+  shareNative: "Поделиться…",
+  copyLink: "Скопировать ссылку",
+  linkCopied: "Ссылка скопирована",
+  downloadImage: "Скачать картинку",
+  invitedBy: "Пригласил вас",
+  lbBoardFriends: "Друзья",
+  lbFriendsSubtitle: "Вы, тот, кто вас пригласил, и все, кого пригласили вы. XP за эту неделю.",
+  lbFriendsEmptyTitle: "Позовите друзей",
+  lbFriendsEmptyBody: "Отправьте ссылку. Каждый, кто зарегистрируется по ней, попадёт в этот рейтинг, и вы будете соревноваться каждую неделю.",
+  cardJoin: "Присоединяйтесь:",
+  cardInviteHead: "Учитесь со мной",
+  cardInviteSub: "Кибербезопасность: короткие уроки, лаборатории, лига недели",
+  cardStreak: "Серия {n} дн.",
+  shareTextRank: "Я на #{rank} месте в CyberQalqon ({board}): {score} {unit}. Сможете обогнать?",
+  shareTextRankBare: "Я на #{rank} месте в CyberQalqon ({board}). Сможете обогнать?",
+  shareTextInvite: "Я изучаю кибербезопасность в CyberQalqon. Присоединяйтесь, посоревнуемся:",
+  standUnranked: "Заработайте XP, чтобы попасть в лигу недели",
+  standGap: "Ещё {xp} XP, чтобы обогнать: {name}",
+  standTop: "Вы лидер лиги. Удержите место.",
+  standOf: "участников: {n}",
+  standInvited: "Приглашено: {n}",
+  lbShortWeek: "Неделя",
+  lbShortAll: "Всё время",
 };
 
 /**
@@ -1897,10 +1971,10 @@ const translators: Partial<Record<Lang, (key: string) => string>> = {};
 export function makeT(lang: Lang): (key: string) => string {
   const cached = translators[lang];
   if (cached) return cached;
-  const primary = lang === 'ru' ? ru : uz;
+  const primary = t[lang];
   const translate = (key: string): string => primary[key] ?? uz[key] ?? key;
   translators[lang] = translate;
   return translate;
 }
 
-export const t: Record<Lang, Dict> = { uz, ru };
+export const t: Record<Lang, Dict> = { uz, ru, en };

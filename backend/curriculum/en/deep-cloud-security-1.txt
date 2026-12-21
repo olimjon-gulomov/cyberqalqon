@@ -1,0 +1,358 @@
+=== f0db752d505b794c
+## In the cloud, everything is an API request
+
+You click "Create server" in the console. In fact, the browser sends a request to the cloud **API**. The terminal and automatic scripts work in exactly the same way.
+
+```flow
+title: How a virtual server appears
+actors: You, Cloud API, IAM, Physical host
+1=>2: I need one server | The request goes over HTTPS and is signed with your key.
+2->3: Is this person allowed? | Every request is checked, even if you are already signed in to the console.
+3->2: Yes, allowed in this region | If there is no permission, the request is rejected right here.
+2->4: Start a virtual machine | The hypervisor gives you a share of a physical server.
+4->2: Done, address 10.0.1.15 | This share is isolated from other customers.
+2->1: The server is running | It all took about a minute, with no people involved.
+```
+
+The important conclusion: **whoever has your key has your server room**. They can create, copy and delete servers. They don't need to enter a building to do it.
+
+## Region, zone and image
+
+| Term | What it is | Why it matters |
+|---|---|---|
+| Region | A group of data centers in one area | Decides which country the data is stored in |
+| Zone (*availability zone*) | A separate data center inside a region | If one zone fails, another keeps working |
+| Image | A ready-made copy of a server | An old image brings old vulnerabilities |
+| Snapshot | A copy of a disk at one moment | If it is open to everyone, the whole disk leaks |
+
+Before you choose a region, check the law: some countries require personal data of their citizens to be stored inside the country.
+
+## Three risks typical of the cloud
+
+1. **Speed works both ways.** You create a server in a minute, and an attacker with your key creates a hundred in the same minute. The bill comes to you.
+2. **A forgotten resource.** The project is over, but the test server stays open and unpatched.
+3. **Everything in one account.** The main system and the backups can be deleted with a single key.
+
+> **A real case.** In June 2014, an attacker got into the cloud control panel of the service Code Spaces and demanded money. When the company tried to regain access, the attacker deleted most of the disks and backups. The backups were in the same account. The company stopped operating.
+
+The protection is simple: keep backups **in a different account**, turn on MFA for the owner, and set an alert for spending above a limit.
+
+## Remember and test yourself
+
+- The console, the terminal and a script all talk to the same API.
+- The region decides where data is stored, the zone decides reliability.
+- Every resource should have an owner and a lifetime.
+
+```check
+Q: In the morning, 40 servers are running in your account in a region you have never used. What does this look like?
+A: The key was stolen and is being used, for example for mining. Disable the key at once, then check the servers and the audit log.
+Q: Data is stored in two zones. Does this replace a backup?
+A: No. Zones protect against a building accident or a power failure. If a mistake or an attack deletes the file, the deletion reaches both zones.
+```
+
+=== d6b4d83a64652089
+## Where the boundary lies
+
+The boundary between the provider and the customer does not stand still. The more ready-made the service you take, the less work you have. Open the layers one by one: from the building to the data.
+
+```stack
+title: Who protects what
+Building and hardware | Always the provider | Guards, power, destroying old disks. You will never get in there, and you don't need to.
+Hypervisor | Always the provider | Separates customers from each other. The provider fixes vulnerabilities in it.
+Operating system | IaaS: you. PaaS and SaaS: the provider | If you took a virtual server, patching is on you too. The provider may not even remind you.
+Application code | IaaS and PaaS: you. SaaS: the provider | No provider will fix an SQL injection in your code.
+Accounts and rights | Always you | MFA, a dismissed employee, an extra administrator. Even in SaaS this stays with you.
+Data | Always you | What to upload, who to open it to and how long to keep it is decided only by you.
+```
+
+## Three services, three sets of tasks
+
+| Service | The provider does | You do |
+|---|---|---|
+| Virtual server | Physical host, disk, network | OS patches, firewall, SSH keys |
+| Managed database | Patches for the OS and the database itself, the backup tool | Who it is open to, passwords, a test restore of the backup |
+| Online email | The application and servers | MFA, sharing rules, closing old accounts |
+
+Notice the second row. The provider gives you a **tool** for backups, but you must turn it on and check that restoring works.
+
+An ISO 27001 certificate or a SOC 2 report confirms only the provider's part. It says nothing about your open database.
+
+## The wall is intact, the door is open
+
+> **A real case.** In 2024, attackers got into many customer accounts on the Snowflake data platform. Mandiant, which took part in the investigation, reported that about 165 organizations were notified. The platform itself was not hacked: the attackers used passwords stolen earlier from computers. The affected accounts did not have MFA turned on.
+
+Both sides learned a lesson:
+
+- **The customer** could have turned on MFA, changed passwords, and allowed sign-in only from their own network.
+- **The provider** should turn on safe settings by default. After these events, Snowflake began moving to mandatory MFA.
+
+Before you connect a new service, ask three questions: who installs patches, who makes backups, and who warns whom during an incident? The answers must be in the contract.
+
+## Remember and test yourself
+
+- Accounts and data stay with you in every model.
+- A "managed" service does not become safe without configuration.
+- A provider's certificate does not check your settings.
+
+```check
+Q: The Linux on your virtual server was not updated for two years, and it was hacked. Is the provider to blame?
+A: No. In IaaS the operating system is on the customer's side. The provider is responsible only for the physical host and the hypervisor.
+Q: A team gave up its server and moved to PaaS. What work became smaller, and what work remained?
+A: OS patching moved to the provider. Application code and its libraries, accounts, secrets and data protection stayed with the team.
+```
+
+=== c9f95a24fc56b4c3
+## Reading permissions: before and after
+
+Permissions in the cloud are written as a **policy**. Here is an example in AWS format. A script that reads reports was given this policy (the main part):
+
+```json
+{
+  "Effect": "Allow",
+  "Action": "s3:*",
+  "Resource": "*"
+}
+```
+
+`s3:*` means any action on storage, including deletion. `Resource: "*"` means all buckets in the account. And the script reads just one folder. The corrected policy:
+
+```json
+{
+  "Effect": "Allow",
+  "Action": "s3:GetObject",
+  "Resource": "arn:aws:s3:::maktab-hisobot/2026/*"
+}
+```
+
+Now it can only read, and only from one folder of one bucket. Even if the script's key is stolen, the attacker will not see anything else and will not delete anything.
+
+Two rules: if a permission is not written, the answer is **no**. And `Deny` is stronger than any `Allow`.
+
+## A role for a limited time
+
+A stolen permanent key works for months. A role gives a key **for a limited time**.
+
+```flow
+title: A developer takes a role for one hour
+actors: Developer, SSO and MFA, STS, Bucket
+1=>2: Login, password and MFA | One company account. When an employee leaves, it is closed in one place.
+2=>1: A token that proves identity | This is not yet rights in the cloud, only proof of who you are.
+1=>3: Give me the role hisobot-oqish | STS is the temporary key service. It checks who may take this role.
+3=>1: A key for 1 hour | When the time runs out, the key stops working by itself.
+1=>4: Read the file 2026/mart.csv | The request is signed with the temporary key.
+4->1: The file | An attempt to delete gets the reply AccessDenied.
+```
+
+An application on a server is also given a role. Then there is no key in the configuration file at all.
+
+## The price of extra permissions
+
+> **A real case.** In 2019, data of about 100 million people in the US and 6 million in Canada was stolen from the bank Capital One. Through a misconfigured WAF, the attacker made the server send an internal request on the attacker's behalf (*SSRF*) and obtained the temporary key of that server's role. The role could list and read many buckets.
+
+The temporary key did not help, because the role's permissions were broad. The lesson: it is not enough to create a role, its policy must also be narrow.
+
+Once a quarter, check: keys not used for 90 days, accounts of former employees, policies with the `*` sign.
+
+## Remember and test yourself
+
+- If you see `*` in a policy, ask why it is there.
+- For a person: SSO and MFA. For an application: a role. A permanent key is a last resort.
+- The root account is locked away: it has MFA and no keys.
+
+```check
+Q: One policy allows deleting a file, another forbids it with Deny. What is the result?
+A: The ban. An explicit Deny is always stronger, no matter how many Allow rules there are.
+Q: A developer asks to temporarily give a script administrator rights to speed up the work. What should you suggest?
+A: First look in the audit log at which actions the script performs, and create a role only for them. Temporary administrator rights often stay forever.
+```
+
+=== eec6b9e9c71915ca
+## How a request travels inside a VPC
+
+An ordinary web application has three parts. Only one faces the internet. The other two sit in a **private subnet**.
+
+```flow
+title: A three-tier application and one attack
+actors: Internet, Load balancer, Application, Database
+1=>2: HTTPS, port 443 | The load balancer sits in the public subnet. It is the only point open to the outside.
+2->3: Port 8080 | The application accepts connections only from the load balancer.
+3->4: Port 5432, SQL query | The database accepts connections only from the application's group.
+4->3: Result | A security group remembers state: a separate rule for the reply is not needed.
+1x>4: Directly to port 5432 | The database has no public IP and no route from the internet. The connection will not start.
+```
+
+To get updates, a server in a private subnet reaches the internet through a **NAT gateway**. Nobody can start a connection inward through it.
+
+## Security group: before and after
+
+The database's inbound rules. They were written for a quick test and forgotten:
+
+| Port | Source | What it means |
+|---|---|---|
+| 5432 | `0.0.0.0/0` | the whole internet can connect to the database |
+| 22 | `0.0.0.0/0` | the whole internet can guess the SSH password |
+
+After the fix:
+
+| Port | Source | What it means |
+|---|---|---|
+| 5432 | `sg-ilova` | only servers from the application's group |
+| 22 | no rule | the admin signs in through a VPN or the provider's session service |
+
+The source is given not as an IP but as a **group name**. Even if the application grows to five servers, the rule does not need to change.
+
+AWS has two kinds of filters. A security group is attached to a server, remembers state and contains only allow rules. A network ACL is attached to a whole subnet, does not remember state, but can deny.
+
+## How quickly an open port is found
+
+The attacker does not pick you in particular. Automatic scanners constantly sweep the whole internet.
+
+> **A real case.** In January 2017, attackers found thousands of MongoDB databases open to the internet without a password. They deleted the data and left a note demanding money. No complex vulnerability was needed: the port was open and there was no password.
+
+Also limit **outbound** traffic. A database server has no reason to reach the internet. Even if it is hacked, it is harder to carry data out. And **flow logs** record who connected to whom.
+
+## Remember and test yourself
+
+- Only the load balancer faces the internet.
+- `0.0.0.0/0` is fine for ports 80 and 443 of a public website, but not for management and database ports.
+- In rules, give a group name instead of an IP.
+
+```check
+Q: The database is in a private subnet, but its security group has 0.0.0.0/0 for port 5432. Is there no risk right now?
+A: There is no path from the internet, but any hacked server inside the VPC can connect to the database. And if a route changes, the database will be exposed. The rule must be narrowed.
+Q: A developer works from home and asks to open port 22 for their IP. Is there a better option?
+A: Yes: a VPN or the provider's session service, together with MFA. A home IP changes, and old rules pile up and stay open to strangers.
+```
+
+=== 2cb44b7c6d626216
+## Who can see this bucket?
+
+The answer is written in the bucket policy. Here is an example in AWS format. A developer wanted to show a file on a website and wrote this:
+
+```json
+{
+  "Effect": "Allow",
+  "Principal": "*",
+  "Action": "s3:GetObject",
+  "Resource": "arn:aws:s3:::maktab-hujjatlar/*"
+}
+```
+
+`Principal: "*"` means anyone in the world, even without signing in. And `/*` means not the one needed picture but **all** files in the bucket. The corrected part:
+
+```json
+  "Principal": { "AWS": "arn:aws:iam::111122223333:role/hisobot-ilova" },
+```
+
+Now only the role of one application can read the files. There is also a general safeguard that overrides even a mistaken policy (output shortened):
+
+```bash
+$ aws s3api get-public-access-block --bucket maktab-hujjatlar
+"BlockPublicAcls": true,
+"IgnorePublicAcls": true,
+"BlockPublicPolicy": true,
+"RestrictPublicBuckets": true
+```
+
+All four values must be `true`. Since April 2023, AWS turns this on by itself for new buckets, but old ones must be checked.
+
+## Sharing a file without opening the bucket
+
+If a user needs one contract, there is no reason to open the bucket. The application issues a **signed temporary link**.
+
+```flow
+title: A link to one file for 15 minutes
+actors: Customer, Application, Bucket, Outsider
+1=>2: Show me my contract | First the application checks that the document belongs to this very customer.
+2=>1: A link, valid for 15 minutes | The link holds the file name, the expiry and a signature. Change anything and the signature won't match.
+1=>3: GET request with signature | The bucket is closed, but the signature and expiry are valid.
+3->1: shartnoma.pdf | The customer received only this file.
+4x>3: The same link the next day | The time is up, the answer is 403. But within 15 minutes anyone who has the link can open the file.
+```
+
+## What encryption does not protect against
+
+| Protection | What it protects against | What it does not protect against |
+|---|---|---|
+| Encryption at rest | Theft of a disk | An open bucket: the system itself decrypts the file for whoever may read it |
+| TLS | Reading on the way | A wrong policy |
+| Versioning | Accidental deletion and overwriting | An admin who can also delete versions |
+| Object lock | Deletion until the end of the term | Reading the data |
+
+> **A real case.** In June 2017, a researcher found an open S3 bucket belonging to Deep Root Analytics. It held, without a password, data on about 198 million US voters. Nobody hacked anything: knowing the address was enough.
+
+## Remember and test yourself
+
+- If you see `Principal: "*"`, the bucket is open to everyone.
+- Need one file? Give a signed link for a short time.
+- Keep the bucket with backups in a separate account, with object lock.
+
+```check
+Q: A bucket has a long random name that can't be guessed. Can it be left open?
+A: No. The name ends up in links, logs and code. A hidden name is not protection, closed access is protection.
+Q: All files were encrypted, but the bucket was open. Did the data leak?
+A: Yes, if the open policy also allowed use of the encryption key. With ordinary default encryption, the bucket decrypts the file itself and hands it over in readable form.
+```
+
+=== ed2d041c6780a105
+## Reading an audit log record
+
+Every management action in the cloud is recorded. In AWS this service is called CloudTrail. A shortened record:
+
+```json
+{
+  "eventTime": "2026-03-04T02:41:10Z",
+  "eventName": "RunInstances",
+  "awsRegion": "ap-southeast-1",
+  "sourceIPAddress": "203.0.113.45",
+  "userIdentity": { "userName": "deploy-bot", "accessKeyId": "AKIA...EXAMPLE" }
+}
+```
+
+- `eventName` is what was done: new servers were launched.
+- `awsRegion` is where: the company has never worked in this region.
+- `sourceIPAddress` is from where: this is not our office and not the CI server.
+- `userIdentity` is whose key: this is a bot for deploying code, and it should not create servers.
+
+Each field on its own looks ordinary, but together they point to a stolen key. By default, CloudTrail history is kept for 90 days. To keep it longer, send the records to a bucket in a separate account. Reading files from a bucket and similar actions (*data events*) are not recorded by default, and are turned on separately.
+
+## A leaked key: a night scenario
+
+```flow
+title: A key reached GitHub, what happened next
+actors: Developer, Repository, Bot, Cloud, On-call person
+1->2: The key AKIA...EXAMPLE left in code | The key was forgotten in a settings file and went into a commit in a public repository.
+3x>2: Searching new commits | Bots constantly scan public code, and the key can be found within minutes.
+3x>4: 40 servers launched | The goal is cryptocurrency mining, and you pay for it.
+4->5: Alert: an unknown region | A rule caught the RunInstances event in the audit log.
+5=>4: Key disabled | This is the first step. Deleting the commit is useless, a copy has already been taken.
+5->4: What else did this key do? | In the audit log, look for new accounts, keys and servers and delete them.
+5=>1: A temporary role instead of a key | CI works without a permanent key, with a short-lived token.
+```
+
+## What to set alerts on
+
+| Event | Why it is suspicious |
+|---|---|
+| Sign-in as root | It is not used at all in daily work |
+| `StopLogging` | Someone is stopping the audit log |
+| `CreateAccessKey` | The attacker may have made a spare way in |
+| `0.0.0.0/0` added to a security group | A port was opened to the whole internet |
+| Spending jumps sharply in a day | Sometimes this is the first visible sign |
+
+Hardening reduces the number of such alerts: completely forbid regions you do not use, keep settings as code (**IaC**), and automatically find changes made by hand.
+
+> **A real case.** In February 2018, RedLock researchers found Tesla's Kubernetes console open without a password. Inside were cloud keys, and attackers were mining cryptocurrency on the server. To avoid being noticed, they deliberately kept the CPU load low.
+
+## Remember and test yourself
+
+- In a record, look for answers to four questions: what, where, from where, who.
+- A key leaked: first disable it, then investigate.
+- If you have logs but no alerts, you will learn about an attack from the bill.
+
+```check
+Q: A developer pushed a key to a public repository and deleted the commit five minutes later. Is that enough?
+A: No. The key may already have been copied, and the commit also stays in the history. You must disable the key and check in the audit log what was done with it.
+Q: Why is the audit log kept not in the main account but in a separate one?
+A: If the attacker takes over the main account, they can delete the logs too. In a separate account they can only send records, and have no right to delete.
+```

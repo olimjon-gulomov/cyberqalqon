@@ -68,7 +68,7 @@ type Done = { scope: 'topic' | 'lesson'; title: string; solved: number; total: n
 function Solve({ module, exercise }: { module: string; exercise: string }) {
   const { lang, user, setUser, ready, ageGroup } = useApp();
   const tr = makeT(lang);
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const router = useRouter();
   const uid = user?.id ?? 'anon';
 
@@ -419,7 +419,7 @@ function Solve({ module, exercise }: { module: string; exercise: string }) {
             <span ref={nextBtn} className="inline-flex rounded-md max-sm:flex-1">
               {p.next && !topicDone
                 ? <ButtonLink href={solveHref(p.next)} className="w-full">{tr('svNext')} <ArrowRightIcon size={17} /></ButtonLink>
-                : <ButtonLink href={nextTopic && topicDone ? nextTopic.href : topicHref(p.domain_slug)} className="w-full">{nextTopic && topicDone ? t('Keyingi mavzu', 'Следующая тема') : tr('svToTopic')} <ArrowRightIcon size={17} /></ButtonLink>}
+                : <ButtonLink href={nextTopic && topicDone ? nextTopic.href : topicHref(p.domain_slug)} className="w-full">{nextTopic && topicDone ? t('Keyingi mavzu', 'Следующая тема', 'Next topic') : tr('svToTopic')} <ArrowRightIcon size={17} /></ButtonLink>}
             </span>
             <kbd className="hidden items-center gap-1 rounded-md border border-border bg-surface-900 px-2 py-1 font-sans text-xs text-text-muted lg:inline-flex">
               Enter ↵
@@ -432,7 +432,7 @@ function Solve({ module, exercise }: { module: string; exercise: string }) {
               {busy ? tr('taskChecking') : tr('submitAnswer')}
             </Button>
             {p.wrong_attempts > 0 && !open && (
-              <span className="num text-sm text-text-muted">{t(`Tahlilgacha: ${REVEAL_AFTER - p.wrong_attempts} ta xato`, `До разбора: ${REVEAL_AFTER - p.wrong_attempts} ${REVEAL_AFTER - p.wrong_attempts === 1 ? 'ошибка' : 'ошибки'}`)}</span>
+              <span className="num text-sm text-text-muted">{t(`Tahlilgacha: ${REVEAL_AFTER - p.wrong_attempts} ta xato`, `До разбора: ${REVEAL_AFTER - p.wrong_attempts} ${REVEAL_AFTER - p.wrong_attempts === 1 ? 'ошибка' : 'ошибки'}`, `Until the walkthrough: ${REVEAL_AFTER - p.wrong_attempts} ${REVEAL_AFTER - p.wrong_attempts === 1 ? 'mistake' : 'mistakes'}`)}</span>
             )}
           </>
         )}

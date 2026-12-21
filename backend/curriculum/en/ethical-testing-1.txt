@@ -1,0 +1,577 @@
+=== d3b9b7d254e062e1
+Ethics and authorization
+
+=== b380506281fdf3d3
+## Ethics and authorization
+
+**Ethical hacking** means testing **only with permission**. Testing without permission is a crime, even with "good intentions".
+
+**Key documents:**
+- **Authorization** - written consent: who tests what, and when.
+- **Scope** - clear boundaries: which systems are included and which are **never** touched.
+- **Rules of engagement** - the rules: timing, methods, what is allowed and what is not.
+
+**Rule:** a system outside the scope is off limits. "I found it by accident" does not give you permission either.
+
+> **Security:** the first step is not a technique but the **legal basis**. A test without permission is a mistake that costs you your career and your freedom.
+
+=== 69589d9a248c9f34
+What is the first condition of ethical hacking?
+
+=== 3a22f2acc6f21f58
+Written authorization
+
+=== 4cea69608cb4ba0a
+The most powerful tool
+
+=== ba89ee5d12d6f671
+Speed
+
+=== a12c279ac0557a45
+Stealth
+
+=== a6fe1cc916beeae2
+Authorization is the foundation. Testing without permission is a crime, whatever the result.
+
+=== 1cd0a0f2de846546
+If you find a vulnerability by accident, you can test it, and no permission is needed.
+
+=== 581955def144feda
+No. A system outside the scope is off limits. Something found by accident does not give you permission either.
+
+=== 8517f2603b31fcd8
+What do the rules of engagement define? (choose several)
+
+=== 843840b0abc3971f
+Which systems are included (scope)
+
+=== 2b83cb4f89d1ab25
+Which methods are allowed
+
+=== d2b8cde2ccbd385e
+Timing and how to communicate
+
+=== ead9daa6c88c2e9e
+Testing any system you like
+
+=== 36a0337890dc6eb7
+Scope, methods and timing are agreed in writing in advance. "Any system" is exactly what is forbidden.
+
+=== 5e25ce007aa95ea2
+Authorization
+
+=== 7f12657536475095
+Written consent
+
+=== 4651a34e4df96197
+Scope
+
+=== c5c66a56e144920a
+Clear boundaries
+
+=== f803c64f45e1fd50
+Rules of engagement
+
+=== 4c767611b9cf994e
+The rules of the game
+
+=== 0ccd5ec7a1ba0c1e
+Out of scope
+
+=== a505dd06c2400312
+Do not touch
+
+=== 9f34e187fb62a2b9
+Authorization is consent, scope is the boundaries, rules of engagement are the rules, and out of scope is the forbidden zone.
+
+=== fc7e020e767a1030
+Reconnaissance
+
+=== f136f7c615d56eda
+## Reconnaissance
+
+**Reconnaissance** is gathering information before an attack. The more you know, the more precisely you act.
+
+**Types:**
+- **Passive** - gathering without touching the system (open sources, OSINT): domains, employees, technologies.
+- **Active** - probing with requests to the system (leaves more traces).
+
+**What people look for:** domains, IP ranges, open services, the technologies in use, public documents.
+
+> **Security:** passive reconnaissance is often enough, because open data can give away a big secret. That is why organizations must manage even "public" information.
+
+=== 00a5901da3649bdc
+How does passive reconnaissance differ from active?
+
+=== 08a62a00def71736
+It does not touch the system directly
+
+=== 50a90d5bb05bf82c
+It is always illegal
+
+=== 3706dd35ee2f4fb4
+It needs no tools
+
+=== 16ce94c882e250be
+It finds only a password
+
+=== 42fa6298dba5687d
+Passive reconnaissance collects data without touching the system directly (for example, from open sources), while active reconnaissance sends requests.
+
+=== 861602a1941d748f
+Reconnaissance is the stage before an attack: more data means more precise actions.
+
+=== f37e8c05fdf12a0b
+True. The more data you have, the more precise and effective the later stages are.
+
+=== 7402bdf3f54bee15
+What is gathered during reconnaissance? (choose several)
+
+=== 3714680887cf447e
+Domains and IP ranges
+
+=== defe68e7eb36bba3
+Open services and technologies
+
+=== 8be0f398f0b0b5f2
+Public documents
+
+=== b564f0b52e5e188b
+Other people's private secrets
+
+=== c250a65e8ab008fd
+Domains, IPs, services and public documents are legitimate and useful data. Collecting people's private secrets goes against ethics.
+
+=== 5ddad19e02603941
+Match the type to its meaning
+
+=== 40bfcd51e6ab777b
+Passive reconnaissance
+
+=== 301c1d540c6b5db2
+Collecting data without touching the target
+
+=== 3f97f1e01a350b4a
+Active reconnaissance
+
+=== 097dbbee1ba5836d
+Probing with requests
+
+=== d301d9e6e4aeff77
+OSINT
+
+=== 198c8357d784eeac
+Collecting from open sources
+
+=== 3d3483ba605f91d7
+Footprinting
+
+=== fb65635a89da143c
+Building a "footprint" of the target
+
+=== 7eb1cf4691e54b8c
+Passive means no touching, active means requests, OSINT means open sources, and footprinting draws the overall picture of the target.
+
+=== 9f5c2dfd0b18506e
+Scanning and enumeration
+
+=== 45b8dbb993f1714d
+## Scanning and enumeration
+
+**Scanning** means finding out which ports and services are open on the target. It builds a "map".
+
+**Enumeration** means deeper details about each open service: version, configuration, users.
+
+**Why:** an old version or a wrong configuration often points to a known vulnerability.
+
+**Important:** scanning can be noisy. It ends up in the system's logs. That is why the **authorization** and the **timing** must be agreed.
+
+> **Security:** a scanner **finds** a vulnerability but does not prove it. Sometimes a "finding" turns out to be false (a false positive), so it needs verification.
+
+=== 3d81468b67b628c7
+What does enumeration do?
+
+=== 7af9def03a34dff9
+Collects deeper data about open services
+
+=== 24e3169b2fc32840
+Shuts the system down
+
+=== 8227f499944a0c5b
+Changes the password
+
+=== f1c0d8d9b5a75216
+Enumeration determines the version, configuration and users of each open service. It is the step after scanning.
+
+=== 494e1164dcf728c9
+Everything the scanner found is a real vulnerability (there are no false ones).
+
+=== 743a7bdc41ba8539
+No. A scanner can give a false result (false positive). Every finding must be verified manually.
+
+=== eb06e8988643c0e8
+What do you pay attention to when scanning? (choose several)
+
+=== 9a2a6c8c871c4ccf
+Open ports
+
+=== cb04ae03507526bb
+Service versions
+
+=== d4729af62915ceae
+Wrong configurations
+
+=== dbc7eae4aa61e688
+Only the background color
+
+=== d0ff6eeef7a7a668
+Ports, versions and configurations are the main data. They point to known vulnerabilities.
+
+=== a571c9cfe91e3cd0
+Scanning
+
+=== 8ab374a91013e0ce
+Finds open ports and services
+
+=== cbe0d2dc12d0aa62
+Enumeration
+
+=== 9543259ff55fedf1
+Deep data about a service
+
+=== cdbe27703cd0a175
+False finding
+
+=== 69011a1426497c73
+Version
+
+=== 9e7d5c0d363afaee
+If it is old, it is a source of risk
+
+=== 20fbb5f3311b107c
+Scanning finds what is open, enumeration goes deeper, a false positive is a wrong result, and an old version creates risk.
+
+=== f75d4bbc995ad167
+Exploitation basics
+
+=== 3d77a26887baaa45
+## Exploitation basics
+
+**Exploitation** means using a discovered vulnerability **within the authorization** to show its impact.
+
+**The goal is proof, not harm:**
+- Prove it with minimal impact (proof of concept, PoC).
+- Do only the step you need, then **stop**.
+- Do not copy or change data.
+
+**Why this matters:** management does not believe the words "there is a vulnerability". It believes the **demonstrated impact**.
+
+> **Security:** it is easy to go beyond the limits during exploitation. Stopping once you have the proof is a sign of professionalism.
+
+=== 4ccbd84d8f7388d8
+What is the goal of exploitation in an authorized test?
+
+=== 9ff33ea7c0c81e4a
+To prove the impact with minimal damage
+
+=== 1b7ec7e5257ca3ee
+To do as much harm as possible
+
+=== 43a1a6a427023d75
+To delete data
+
+=== b675336a69eabb68
+To disturb users
+
+=== 6fc251f658d3bf28
+The goal is proof, not harm: show the vulnerability with minimal impact and stop.
+
+=== c74c85f106e7d3cf
+After you prove the vulnerability, you can go beyond the scope to get in deeper.
+
+=== 58a912b9d3f46ed1
+No. Once you have the proof, you must stop. Going beyond the scope violates the authorization.
+
+=== 342a1510c54f1812
+What makes good proof of exploitation? (choose several)
+
+=== fa67378e56ebd130
+Minimal impact
+
+=== 039e02f22521ec27
+Reproducible
+
+=== a6307463883e9f80
+Clear steps (a document)
+
+=== 0540165c85cd4a62
+Copying data
+
+=== de9c48b3dbed4faa
+Minimal impact, reproducibility and a document make solid proof. Copying data goes against ethics and goes beyond the authorization.
+
+=== 0c28ea345123e1c4
+PoC
+
+=== 07f7aab745a159da
+Proof that shows the vulnerability
+
+=== c8a54e91decc5347
+Minimizing damage
+
+=== 87e130915434a935
+Reproducible
+
+=== b43bfd7bdc605523
+Can be reproduced
+
+=== b0a4f865ea6e9647
+Stopping
+
+=== ca91ef6a3c9ee0bc
+Finish when you have the proof
+
+=== a3eca36f465825a8
+A PoC is proof, minimal impact means reducing damage, reproducible means it can be repeated, and stopping means finishing once you have the proof.
+
+=== 8ff38fdbb4e61cba
+Privilege escalation and movement
+
+=== 87abe5872fbb6515
+## Privilege escalation and movement
+
+**Privilege escalation** means moving from low rights to high rights (for example, from a regular user to an admin).
+
+- **Vertical** - from the bottom up (user → admin).
+- **Horizontal** - from one account to another at the same level (from one user to another).
+
+**Lateral movement** means moving from one system to another, often because of the same password or key.
+
+**On the defense side:** segmentation, least privilege and **different passwords** break this chain.
+
+> **Security:** an attacker often starts with one small bit of access, then raises their rights and spreads inside. That is why every step matters.
+
+=== 925ce8dc4ac6509d
+What is vertical privilege escalation?
+
+=== 31c15bcab705fa79
+Moving from low rights to high rights
+
+=== c6c3cd9e01926536
+Moving from one system to another
+
+=== eb8f489abdc005f9
+Encrypting a file
+
+=== 205eb45252e85aa9
+Recovering a password
+
+=== a7790bc25d134c0d
+Vertical means from the bottom up (user → admin). Horizontal means from one account to another at the same level.
+
+=== cb22a9dad9a0fc87
+Lateral movement is often made easier by the same password or key.
+
+=== 5f23b6a0cb489e33
+True. The same password or key makes it easier to move from one system to another. That is why you need different passwords everywhere.
+
+=== 8d0dcf0352bbc509
+What helps make lateral movement harder? (choose several)
+
+=== f01bc0d176f5e32e
+Different passwords
+
+=== c06dd06156aac66b
+One admin password for everything
+
+=== 1de0bb5a81beccfd
+Segmentation, least privilege and different passwords break the chain. One admin password for everything, on the contrary, opens it all.
+
+=== 8dda0004b1a3e06d
+Vertical escalation
+
+=== 40cd5d66866c4c9c
+From the bottom up
+
+=== 5556d319232698e8
+Horizontal escalation
+
+=== 9e6e996fc042fdc1
+From peer to peer
+
+=== 0a1f3b7413ad6218
+Lateral movement
+
+=== c0f59f5c9af0ef04
+Moving from system to system
+
+=== e7258068f03f6e4b
+Stops the spread
+
+=== c0aab4e157aac47b
+Vertical means from the bottom up, horizontal means from peer to peer, lateral movement is between systems, and segmentation stops the spread.
+
+=== df2a9b77ff65059d
+Reporting and remediation
+
+=== c54f7bda252910cd
+## Reporting and remediation
+
+**The main product of a test is the report.** Without it, all the work is wasted.
+
+**What a report contains:**
+- **Finding** - a description of the vulnerability and the proof.
+- **Severity** - a rating based on impact and likelihood.
+- **Reproduction** - how to repeat the problem.
+- **Recommendation (remediation)** - how to fix it.
+
+**Order:** start with the most serious one. Every finding must be written in **plain language**, so that both technical staff and management can understand it.
+
+> **Security:** the work does not end with "I found it". You need to fix the problem and test again, or the vulnerability stays in place.
+
+=== d8c496083fba185b
+What is the main product of a pentest?
+
+=== bb59b4527baa08a5
+A report (findings and recommendations)
+
+=== 51473aca38285f68
+Only a list of passwords
+
+=== 6780ae7a835293aa
+A new program
+
+=== eda87226b2161a81
+A design
+
+=== 43d879fa74b415c2
+The report is the main result: findings, severity, reproduction and remediation recommendations.
+
+=== 4c854ffbf458c0b5
+The report is only for technical specialists. Management does not need to understand it.
+
+=== e91224648cca0eff
+No. Management makes the decision. The report must be technical and still easy to understand.
+
+=== 3cfedac5ad199977
+What is part of a good report? (choose several)
+
+=== 85f327e4eed3d806
+A description of the finding and the proof
+
+=== b1e429ddb38ed0be
+A severity rating
+
+=== 94e7bccce5bf5b52
+A remediation recommendation
+
+=== e082a983c1d3a246
+Only the system name, with no details
+
+=== e63fa56dce7f42ab
+The finding, the severity and the remediation are the core of a report. A note without details will not help anyone fix the problem.
+
+=== 8c69e0091f641a6e
+Match the section to its meaning
+
+=== 781f3269cc301ded
+Finding
+
+=== 6918d7672c8af214
+A description of the problem found
+
+=== 78be8d581bf733d9
+Severity
+
+=== 9f74d88edd4f0450
+A rating of impact and likelihood
+
+=== 55f522c8f5867082
+Remediation
+
+=== 8e775d6972e9637b
+A finding describes the problem, severity rates the impact, reproducible means it can be repeated, and remediation is the way to fix it.
+
+=== fb8fdf0600cf4dd6
+Quiz: Ethical hacking
+
+=== d9aa8d984a8459f3
+## 🏆 Quiz
+
+Test your knowledge of ethical (authorized) testing: authorization, reconnaissance, scanning, exploitation, privilege escalation and reporting. Think before you answer.
+
+=== e8846e2358e7bc35
+What matters most before starting an ethical test?
+
+=== 1bb11d26619f2b29
+Written authorization and a clear scope
+
+=== 86252b5cd37bb5fc
+Authorization and scope are the foundation. Without them, any "test" is a crime.
+
+=== 7847221367025447
+Put the stages of an ethical test in order
+
+=== b67f71ec21eef4b0
+Agreeing on the authorization and scope
+
+=== adfc024ad7159dca
+Scanning and enumeration
+
+=== e7c210c4f9eb9b90
+Exploitation (proof)
+
+=== 8349b00be3af85f0
+Report and recommendations
+
+=== e4545501032d779a
+Authorization → reconnaissance → scanning → exploitation → report. Authorization comes first, the report comes last, and it is one of the main results.
+
+=== 4da0a2be53615def
+Testing a system without permission is justified by "good intentions".
+
+=== 76a3bffeb1ad826d
+No. What matters is not the intention but the authorization. Testing without permission is a crime.
+
+=== 5026c5b30df8576e
+Match the stage to its meaning
+
+=== a9f8c2a8f005003d
+Reconnaissance
+
+=== 70f415d9124bbf73
+Gathering information
+
+=== 658d82bcae4cdbe0
+Listing services
+
+=== 11832e00e8b9351b
+Privilege escalation
+
+=== 1192d9d4cc3400f3
+Raising privileges
+
+=== c9e579d6d1ba09ed
+Reporting
+
+=== 08598656d49a00a8
+Finding and recommendation
+
+=== c2ff0535c67003d9
+Reconnaissance gathers data, enumeration lists services, privilege escalation raises rights, and reporting delivers the finding and the recommendation.
+
+=== 5ada43cce103e4a3
+What is forbidden in an ethical test? (choose several)
+
+=== 4cc4c166456bac88
+Testing a system outside the scope
+
+=== f033d21fb2acdba3
+A test without authorization
+
+=== 54e0a53911287209
+Writing a finding into the report
+
+=== 2cfaeb549805f97b
+Going outside the scope, stealing data and testing without authorization are forbidden. Writing a finding into the report, on the contrary, is required.
+

@@ -64,23 +64,23 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
   }, [open, onClose]);
 
   if (!open) return null;
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const labs = NAV.find(g => g.key === 'labs')!;
 
   return (
-    <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t('Menyu', 'Меню')}>
+    <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t('Menyu', 'Меню', 'Menu')}>
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-bg/70 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={sheet}
         className="absolute inset-x-0 top-0 max-h-[100dvh] overflow-y-auto rounded-b-3xl border-b border-border-light bg-surface-950 px-4 pb-8 pt-3 shadow-2xl sm:px-6"
       >
         <div className="flex h-12 items-center justify-between">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-text-muted">{t('Menyu', 'Меню')}</p>
+          <p className="text-sm font-bold uppercase tracking-[0.14em] text-text-muted">{t('Menyu', 'Меню', 'Menu')}</p>
           <button
             ref={closeBtn}
             type="button"
             onClick={onClose}
-            aria-label={t('Yopish', 'Закрыть')}
+            aria-label={t('Yopish', 'Закрыть', 'Close')}
             className="grid h-11 w-11 place-items-center rounded-xl text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary"
           >
             <CloseIcon size={22} />
@@ -96,16 +96,16 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
           <span className="min-w-0 flex-1 py-3 pr-4">
             <span className="flex items-center gap-2 text-base font-bold text-text-primary">
               {say(lang, labs.label)}
-              <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[0.6875rem] font-bold text-cyan-300">{t('yangi', 'новое')}</span>
+              <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[0.6875rem] font-bold text-cyan-300">{t('yangi', 'новое', 'new')}</span>
             </span>
             <span className="mt-1 block text-sm leading-snug text-text-muted">
-              {t('Fishing, parollar, tarmoq va shifrlash: jonli sinab koʻring', 'Фишинг, пароли, сеть и шифрование: попробуйте вживую')}
+              {t('Fishing, parollar, tarmoq va shifrlash: jonli sinab koʻring', 'Фишинг, пароли, сеть и шифрование: попробуйте вживую', 'Phishing, passwords, networks and encryption: try it live')}
             </span>
           </span>
           <ArrowRightIcon size={18} className="mr-4 shrink-0 text-cyan-300 transition-transform group-hover:translate-x-1" />
         </Link>
 
-        <nav aria-label={t('Boʻlimlar', 'Разделы')} className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+        <nav aria-label={t('Boʻlimlar', 'Разделы', 'Sections')} className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
           <section data-anim="row" className="sm:col-span-2">
             <Row href={HOME_TAB.href} here={pathname === '/'} Icon={HOME_TAB.Icon} title={say(lang, HOME_TAB.label)} />
           </section>

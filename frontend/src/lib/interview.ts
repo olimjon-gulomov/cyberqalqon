@@ -1,4 +1,5 @@
 import type { InterviewDims, InterviewRoundKind, InterviewVerdict } from './api';
+import type { Lang } from '@/lib/i18n';
 
 /** "{n} ta savol" + {n: 6} -> "6 ta savol". */
 export function fill(text: string, vars: Record<string, string | number>): string {
@@ -35,15 +36,16 @@ export function clock(seconds: number): string {
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-const MONTHS: Record<'uz' | 'ru', string[]> = {
+const MONTHS: Record<Lang, string[]> = {
   uz: ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'],
   ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
 
-/** "16-noyabr, 09:32" / "16 ноября, 09:32". Built by hand: browsers ship no Uzbek month names. */
+/** "16-noyabr, 09:32" / "16 ноября, 09:32" / "16 November, 09:32". Built by hand: browsers ship no Uzbek month names. */
 export function when(iso: string, lang: string): string {
   const d = new Date(iso);
   const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  const m = MONTHS[lang === 'ru' ? 'ru' : 'uz'][d.getMonth()];
-  return lang === 'ru' ? `${d.getDate()} ${m}, ${hm}` : `${d.getDate()}-${m}, ${hm}`;
+  const m = MONTHS[lang === 'ru' || lang === 'en' ? lang : 'uz'][d.getMonth()];
+  return lang === 'uz' || (lang !== 'ru' && lang !== 'en') ? `${d.getDate()}-${m}, ${hm}` : `${d.getDate()} ${m}, ${hm}`;
 }

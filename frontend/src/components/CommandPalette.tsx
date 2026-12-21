@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { makeT } from '@/lib/i18n';
+import { makeT, nextLang } from '@/lib/i18n';
 import { searchKey } from '@/lib/uzText';
 import { isMinor, isUnder13 } from '@/lib/ageGroups';
 import { LABS, LAB_ORDER } from '@/components/labs/meta';
@@ -68,9 +68,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       {
         id: 'lang',
         group: 'searchActions',
-        label: `${tr('languageLabel')}: ${lang === 'uz' ? 'RU' : 'UZ'}`,
+        label: `${tr('languageLabel')}: ${nextLang(lang).toUpperCase()}`,
         Icon: GlobeIcon,
-        run: () => setLang(lang === 'uz' ? 'ru' : 'uz'),
+        run: () => setLang(nextLang(lang)),
       },
       {
         id: 'lowbw',

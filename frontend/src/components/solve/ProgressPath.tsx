@@ -43,7 +43,7 @@ export default function ProgressPath({
   };
   const cool = () => window.clearTimeout(intent.current);
   useEffect(() => cool, []);
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const track = useRef<HTMLOListElement>(null);
   const ring = useRef<HTMLSpanElement>(null);
   const solvedNow = items?.find(x => refKey(x) === current)?.status === 'solved';
@@ -89,7 +89,7 @@ export default function ProgressPath({
     <div className="flex min-w-0 flex-1 items-center gap-1">
       {arrow(prev, tr('svPrev'), ChevronLeftIcon)}
       {items && items.length > 1 ? (
-        <nav aria-label={t('Mavzu masalalari', 'Задачи темы')} className="relative min-w-0 flex-1">
+        <nav aria-label={t('Mavzu masalalari', 'Задачи темы', 'Topic tasks')} className="relative min-w-0 flex-1">
           <ol
             ref={track}
             onScroll={e => pathScroll.set(memory, e.currentTarget.scrollLeft)}
@@ -157,11 +157,11 @@ export default function ProgressPath({
         <span className="flex-1" />
       )}
       {arrow(next, tr('svNext'), ChevronRightIcon)}
-      <span className="num shrink-0 pl-1 text-sm font-semibold text-text-secondary" aria-label={t(`${total} tadan ${position}-masala`, `Задача ${position} из ${total}`)}>
+      <span className="num shrink-0 pl-1 text-sm font-semibold text-text-secondary" aria-label={t(`${total} tadan ${position}-masala`, `Задача ${position} из ${total}`, `Task ${position} of ${total}`)}>
         {position}<span className="text-text-muted"> / {total}</span>
       </span>
       {items && (
-        <span className="sr-only" aria-live="polite">{t(`Yechilgan: ${solved} / ${items.length}`, `Решено: ${solved} из ${items.length}`)}</span>
+        <span className="sr-only" aria-live="polite">{t(`Yechilgan: ${solved} / ${items.length}`, `Решено: ${solved} из ${items.length}`, `Solved: ${solved} of ${items.length}`)}</span>
       )}
     </div>
   );

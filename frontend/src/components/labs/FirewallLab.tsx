@@ -44,10 +44,10 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
   const solved = done && good === PACKETS.length;
 
   const about: Record<string, string> = {
-    p1: t('Mijoz saytni ochmoqda', 'Клиент открывает сайт'),
-    p2: t('Administrator ofisdan', 'Администратор из офиса'),
-    p3: t('Notanish manzildan SSH', 'SSH с незнакомого адреса'),
-    p4: t('Bazaga tashqaridan ulanish', 'Подключение к базе извне'),
+    p1: t('Mijoz saytni ochmoqda', 'Клиент открывает сайт', 'A customer opens the website'),
+    p2: t('Administrator ofisdan', 'Администратор из офиса', 'Admin from the office'),
+    p3: t('Notanish manzildan SSH', 'SSH с незнакомого адреса', 'SSH from an unknown address'),
+    p4: t('Bazaga tashqaridan ulanish', 'Подключение к базе извне', 'Connection to the database from outside'),
   };
   const move = (i: number, d: number) => {
     const next = [...rules];
@@ -91,9 +91,9 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
     <div className="flex flex-col gap-6">
     {/* The stage: sources on the left, the rule stack as the wall, the server's ports on the right. The list below says the same in text. */}
     <div ref={stage} aria-hidden="true" className="grid grid-cols-[auto_minmax(14px,1fr)_auto_minmax(14px,1fr)_auto] grid-rows-[auto_repeat(4,44px)] gap-y-1.5 rounded-lg bg-surface-950 p-3 sm:p-4">
-      <span className={head} style={{ gridColumn: 1 }}><Globe size={15} weight="duotone" className="text-cyan-300" /> {t('Internet', 'Интернет')}</span>
-      <span className={head} style={{ gridColumn: 3 }}><ShieldCheck size={15} weight="duotone" className="text-cyan-300" /> {t('Fayrvol', 'Файрвол')}</span>
-      <span className={head} style={{ gridColumn: 5 }}><HardDrives size={15} weight="duotone" className="text-cyan-300" /> {t('Server', 'Сервер')}</span>
+      <span className={head} style={{ gridColumn: 1 }}><Globe size={15} weight="duotone" className="text-cyan-300" /> {t('Internet', 'Интернет', 'Internet')}</span>
+      <span className={head} style={{ gridColumn: 3 }}><ShieldCheck size={15} weight="duotone" className="text-cyan-300" /> {t('Fayrvol', 'Файрвол', 'Firewall')}</span>
+      <span className={head} style={{ gridColumn: 5 }}><HardDrives size={15} weight="duotone" className="text-cyan-300" /> {t('Server', 'Сервер', 'Server')}</span>
       {results.map(({ p, action }, i) => {
         const landed = sent && shown > i;
         const ok = action === p.want;
@@ -101,7 +101,7 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
           <span key={`s${i}`} style={row(i, 1)} className={`flex flex-col justify-center rounded-md border px-2 transition-colors ${hit?.lane === i ? 'border-cyan-400 bg-surface-800' : 'border-border bg-surface-900'}`}>
             <span className="num font-mono text-[11px] leading-4 text-text-primary sm:text-xs">{p.from}</span>
             <span className="flex items-center gap-1 text-[11px] leading-4 text-text-muted">
-              {p.want === 'allow' ? t('oʻtsin', 'пропустить') : t('toʻxtasin', 'остановить')}
+              {p.want === 'allow' ? t('oʻtsin', 'пропустить', 'allow') : t('toʻxtasin', 'остановить', 'block')}
               {landed && (ok ? <CheckIcon size={12} className="pop-in text-success" /> : <CloseIcon size={12} className="pop-in text-danger" />)}
             </span>
           </span>,
@@ -124,12 +124,12 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
             <span className="hidden sm:inline">{r.from === 'any' ? '*' : r.from}:{r.port === 'any' ? '*' : r.port}</span>
           </span>
         ))}
-        <span className={`rounded-xs border-t border-dashed border-border-light px-1.5 py-0.5 font-mono text-[11px] leading-4 transition-colors ${hit && hit.rule === null ? 'bg-danger/25 text-text-primary' : 'text-text-muted'}`}>* deny <span className="hidden sm:inline">{t('(standart)', '(по умолч.)')}</span></span>
+        <span className={`rounded-xs border-t border-dashed border-border-light px-1.5 py-0.5 font-mono text-[11px] leading-4 transition-colors ${hit && hit.rule === null ? 'bg-danger/25 text-text-primary' : 'text-text-muted'}`}>* deny <span className="hidden sm:inline">{t('(standart)', '(по умолч.)', '(default)')}</span></span>
       </div>
     </div>
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div>
-        <p className="text-sm font-semibold text-text-primary">{t('Qoidalar yuqoridan pastga tekshiriladi', 'Правила проверяются сверху вниз')}</p>
+        <p className="text-sm font-semibold text-text-primary">{t('Qoidalar yuqoridan pastga tekshiriladi', 'Правила проверяются сверху вниз', 'Rules are checked from top to bottom')}</p>
         <ol className="mt-3 flex flex-col gap-2">
           {rules.map((r, i) => {
             const on = !off.has(r.id);
@@ -139,7 +139,7 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
                   type="checkbox"
                   checked={on}
                   onChange={() => { const n = new Set(off); if (on) n.add(r.id); else n.delete(r.id); setOff(n); reset(); }}
-                  aria-label={t('Qoida yoqilgan', 'Правило включено')}
+                  aria-label={t('Qoida yoqilgan', 'Правило включено', 'Rule enabled')}
                   className="h-4 w-4 shrink-0 accent-[rgb(var(--cyan-400))]"
                 />
                 <span className="min-w-0 flex-1 font-mono text-sm">
@@ -153,7 +153,7 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
                     type="button"
                     disabled={i + d < 0 || i + d >= rules.length}
                     onClick={() => move(i, d)}
-                    aria-label={d < 0 ? t('Yuqoriga', 'Выше') : t('Pastga', 'Ниже')}
+                    aria-label={d < 0 ? t('Yuqoriga', 'Выше', 'Move up') : t('Pastga', 'Ниже', 'Move down')}
                     className="grid h-9 w-8 place-items-center rounded-sm text-text-secondary transition-colors hover:bg-surface-700 hover:text-text-primary disabled:opacity-25"
                   >
                     <ChevronRightIcon size={15} className={d < 0 ? '-rotate-90' : 'rotate-90'} />
@@ -163,7 +163,7 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
             );
           })}
         </ol>
-        <div className="mt-4"><Button onClick={send}>{t('Paketlarni yuborish', 'Отправить пакеты')}</Button></div>
+        <div className="mt-4"><Button onClick={send}>{t('Paketlarni yuborish', 'Отправить пакеты', 'Send packets')}</Button></div>
       </div>
       <div className="flex flex-col gap-4">
         <ul className="divide-y divide-border rounded-md bg-surface-950 px-4">
@@ -177,20 +177,20 @@ export default function FirewallLab({ lang, onSolved }: LabProps) {
                 </span>
                 {sent && shown > idx ? (
                   <span className={`rise-in flex items-center gap-1.5 text-right text-sm font-semibold ${ok ? 'text-success' : 'text-danger'}`}>
-                    <span>{action}<span className="block text-xs font-normal text-text-muted">{rule ? `#${num(rule)}` : t('mos qoida yoʻq', 'нет правила')}</span></span>
+                    <span>{action}<span className="block text-xs font-normal text-text-muted">{rule ? `#${num(rule)}` : t('mos qoida yoʻq', 'нет правила', 'no matching rule')}</span></span>
                     {ok ? <CheckIcon size={16} /> : <CloseIcon size={16} />}
                   </span>
                 ) : (
-                  <span className="text-sm text-text-muted">{p.want === 'allow' ? t('oʻtishi kerak', 'должен пройти') : t('toʻxtashi kerak', 'остановить')}</span>
+                  <span className="text-sm text-text-muted">{p.want === 'allow' ? t('oʻtishi kerak', 'должен пройти', 'should pass') : t('toʻxtashi kerak', 'остановить', 'should be blocked')}</span>
                 )}
               </li>
             );
           })}
         </ul>
         {done && (solved
-          ? <Note tone="good">{t('Tayyor. Aniq ruxsatlar yuqorida, umumiy taqiq oxirida: bu «standart taqiq» tamoyili.', 'Готово. Точные разрешения сверху, общий запрет в конце: это принцип «запрещено по умолчанию».')}</Note>
-          : <Note tone="bad">{t(`${good}/4 paket toʻgʻri. Birinchi mos kelgan qoida hal qiladi: # raqami qaysi qoida ishlaganini koʻrsatadi.`, `Верно ${good} из 4. Решает первое подходящее правило: номер # показывает, какое сработало.`)}</Note>)}
-        <Tasks label={t('Topshiriq', 'Задание')} items={[{ done: solved, text: t('Sayt hammaga, SSH faqat ofisga (10.0.0.0/8) ochiq boʻlsin', 'Сайт открыт всем, SSH только для офиса (10.0.0.0/8)') }]} />
+          ? <Note tone="good">{t('Tayyor. Aniq ruxsatlar yuqorida, umumiy taqiq oxirida: bu «standart taqiq» tamoyili.', 'Готово. Точные разрешения сверху, общий запрет в конце: это принцип «запрещено по умолчанию».', 'Done. Specific allows on top, the general deny at the end: this is the "deny by default" principle.')}</Note>
+          : <Note tone="bad">{t(`${good}/4 paket toʻgʻri. Birinchi mos kelgan qoida hal qiladi: # raqami qaysi qoida ishlaganini koʻrsatadi.`, `Верно ${good} из 4. Решает первое подходящее правило: номер # показывает, какое сработало.`, `${good}/4 packets correct. The first matching rule decides: the # number shows which rule fired.`)}</Note>)}
+        <Tasks label={t('Topshiriq', 'Задание', 'Task')} items={[{ done: solved, text: t('Sayt hammaga, SSH faqat ofisga (10.0.0.0/8) ochiq boʻlsin', 'Сайт открыт всем, SSH только для офиса (10.0.0.0/8)', 'The website is open to everyone, SSH only to the office (10.0.0.0/8)') }]} />
       </div>
     </div>
     </div>

@@ -1,0 +1,244 @@
+=== df6eb7b5b4befb3d
+## What one photo tells people
+
+A photo shows more than just you. It shows everything around you. Each detail is small on its own, but together they reveal your daily routine and your address.
+
+| What you can see in the photo | What it tells people |
+|---|---|
+| A school uniform or badge | Where you study |
+| The view from a window, a street name | Where you live |
+| The same gym every Tuesday | When you're not at home |
+| A ticket or a document | Your full name, a number, a barcode |
+
+Inside the photo **file** itself there can be hidden data too: the date, the phone model, sometimes a GPS point. If you don't give the camera access to your location, the point won't be saved.
+
+## How a "close friends only" story spreads
+
+```flow
+title: The path of a "close friends" story
+actors: You, Close friend, Class chat, Stranger
+1->2: A story for close friends | Five people can see it. So far, everything is going as planned.
+2->3: Screenshot: "look at this" | Your friend may not mean any harm. But this is where control leaves your hands.
+3->4: Forwarded once more | Now people you don't know can see the photo.
+4x>1: "Aren't you from that school?" | A stranger recognized it from a photo. Don't reply, block them and tell an adult you trust.
+```
+
+The easiest thing is to stop **before** the first step. But it's not too late afterwards either: ask your friend to delete it, or report it in the app.
+
+## Tidy up in 10 minutes
+
+```stack
+title: Five steps
+Search for yourself | Your full name, your nickname | Type your name in quotation marks. Look at the results through a stranger's eyes.
+See your profile from outside | Open it without logging in | What does a stranger see: your friends list, your school, your phone number?
+Old posts | Archive or delete | A joke from two years ago might read differently today.
+App permissions | Location, camera, contacts | Maps need your location, a flashlight doesn't. Turn off what's extra.
+Old accounts | Delete abandoned ones | They still hold an old password and old chats.
+```
+
+A digital footprint is not only a risk. Your project, your drawings or a sports win are footprints too, and they work for you. The goal isn't to disappear but to **choose for yourself** what others can see.
+
+## Test yourself
+
+```check
+Q: A friend tagged you in a photo, and your house number is visible in the background. What should you do?
+A: Remove the tag and ask your friend to crop out the number or delete the photo. It's perfectly normal to ask for that.
+Q: The post is deleted. But if a copy could still exist, was there any point in deleting it?
+A: Yes. A screenshot might have been saved, but new people can no longer see the post, and it gets harder to find.
+```
+
+=== 01a5480063e1b28f
+## The "vote for me" attack, step by step
+
+```flow
+title: How an account gets hijacked
+actors: Scammer, Friend's account, You, Fake site
+1x>2: A friend's account is hacked | Now the scammer writes in your friend's name. That's why the message feels trustworthy.
+2x>3: "Vote for me" and a link | The first place to stop. Call your friend and ask if they sent it.
+3->4: Phone number and code | The second place to stop. You never need a login code to vote.
+4x>1: The code went to the scammer | They enter the code in the real app and get into your account.
+1x>3: Now they write to your friends | The chain goes on. If you don't give away the code, it stops here.
+```
+
+Notice that nobody "cracked" a password here. The person was rushed and gave the code away themselves.
+
+## Layers of protection
+
+If one layer fails, the next one holds.
+
+```stack
+title: Five layers of an account
+Long password | A different one for every account | If one site's data leaks, your other accounts stay locked.
+Two-step protection | A second lock after the password | In Telegram you turn it on in the privacy settings. Then a single SMS code is not enough.
+Recovery email | It's how passwords get reset | Protect it too: whoever gets into the email can reset all your other passwords.
+List of devices | Who is logged in right now | Check it once a month. If you see an unfamiliar phone or city, end that session.
+Backup codes | Needed if you lose your phone | Write them on paper and keep them at home. Don't leave a screenshot in your gallery.
+```
+
+## Test a password
+
+The field holds `Toshkent2024`: it has a city name and a year, so it's easy to guess. Now write four unrelated words with hyphens between them and see how the time changes. Length usually gives you more than a single `!`.
+
+> Don't enter your **real** password here. And don't type it into any website "to check it", ever.
+
+```lab
+password
+```
+
+## Test yourself
+
+```check
+Q: A login code arrives, but you aren't logging in anywhere. What does this mean?
+A: Someone is trying to get in with your number or password. Don't tell anyone the code, change your password and check your list of devices.
+Q: "Customer support" asks for a code to save your account. Do you give it?
+A: No. Real support never asks for a login code in a chat. Close the chat and open the help section inside the app itself.
+```
+
+=== e2135199d5936ba3
+## How "easy work" really works
+
+```flow
+title: Other people's money through your card
+actors: Scammer, You, Cheated person, Bank
+1x>2: "Give me your card, 10% is yours" | The first place to stop. Honest work never needs someone else's card.
+1x>3: Cheats another person | They send money not to the scammer but to your card.
+3->2: Money arrives on your card | The second place to stop. Don't touch it, don't send it anywhere, tell an adult.
+2->1: 90% of the money moved on | The scammer stays out of sight. Only your name is in the records.
+3->4: Complaint: my money was stolen | The bank and the police follow the money and arrive at the card's owner.
+```
+
+Such a go-between is often called a "**drop**". For the scammer, it's a disposable shield. The card gets blocked, and its owner has to answer the questions.
+
+## Which feelings a scammer pushes on
+
+| What they use | How it sounds | Your answer |
+|---|---|---|
+| Rush | "Only 5 minutes left!" | I put the phone down for 10 minutes |
+| Easy gain | "1000 diamonds for free" | Why are they giving them to me? |
+| Authority | "We're the admin team" | I'll check inside the app itself |
+| Secrecy | "Don't tell anyone" | That's exactly what I'll tell an adult |
+
+Falling for it doesn't mean you're stupid. These tricks are designed on purpose, and they work on adults too.
+
+## Spot the fake message
+
+These emails were written for adults, but the tricks are the same. Check the sender, the link and what they demand. Careful: not all of them here are fake.
+
+```lab
+phishing
+```
+
+## If the trick has already worked
+
+1. **Stop.** Don't pay, even if they ask for more money "for a refund".
+2. **Tell an adult** and call the bank together. Take the number from the back of the card, not from the message.
+3. **Change your password** if you entered it on their page.
+4. **Save the chat:** screenshots, the profile name, the payment receipt.
+
+The sooner you tell someone, the better the chance of stopping the transfer.
+
+## Test yourself
+
+```check
+Q: Someone writes that you won a prize, but first asks for a little money "for delivery". The amount is small, is there a risk?
+A: Yes. A small amount is a test. If you pay, the next "payment" will be bigger, and they will keep your card details.
+Q: Money arrives on your card from a stranger, and they write: "Sorry, wrong transfer, send it back to another card". What should you do?
+A: Don't send anything yourself. Tell an adult and contact the bank together: a mistaken transfer is returned through the bank.
+```
+
+=== 2fb5b4898b22599d
+## How intimidation works
+
+A blackmailer counts on two things: **rushing you** and **being alone**. They don't give you time to think, and they say "don't tell anyone", because once help arrives, their power ends.
+
+```flow
+title: Where the chain breaks
+actors: Blackmailer, You, Adult, App
+1x>2: "Pay now or else..." | This is pressure. You don't have to answer right away. Not answering at all is a good choice too.
+2->3: "I need help" | The strongest step. Now you're not facing this alone.
+3->2: "OK, we'll sort it out together" | An adult helps you think calmly and collect evidence.
+2->4: Report and evidence | You can send the report together with an adult. Usually the blackmailer is not told who reported them.
+4=>1: The profile is reviewed | The app can close the offender's profile. If needed, an adult will contact the police too.
+```
+
+The one at fault is the person who intimidates. No matter what was sent or written, nobody has the right to threaten you.
+
+## What to do in the first hour
+
+```stack
+title: Four calm steps
+Stop | Don't reply and don't pay | Paying doesn't end the threats: usually they ask for more later.
+Tell | An adult you trust, today | If the first person doesn't understand, tell another. Don't stop until you find help.
+Save | The chat, the profile, the date | Make sure the name and profile link are visible in the screenshot. Don't delete the chat.
+Close | Report and block | First save the evidence, then block. Make your own account private for a while.
+```
+
+Don't send the private photo itself to anyone, even as proof. The chat and the profile are enough.
+
+## If it's hard to find the words
+
+Starting the conversation is the hardest part. Take a ready-made phrase, you can just send it as a message:
+
+> "Someone is threatening me online. I need your help. Please hear me out to the end first."
+
+- **If money or something else has already been sent**, it's still not too late. The same four steps work now too.
+- **If it feels very heavy or you feel in danger**, don't stay alone with it. Go straight to an adult who is nearby.
+- **If this happened to a friend**, don't blame them, and don't open or forward the photo. Go to an adult together.
+
+## Test yourself
+
+```check
+Q: A blackmailer promises: "Pay, and I'll delete everything". Can you believe them?
+A: No. You can't check that it was deleted, and paying shows them the method works. Don't pay and tell an adult.
+Q: Why take screenshots before blocking?
+A: After blocking, the profile or the chat may become unavailable. Evidence is needed for the report and so the adults can help.
+```
+
+=== 4b70f7f576bc822d
+## One question decides everything
+
+The programs and the knowledge can be exactly the same. The difference is one question: **did the owner give permission?**
+
+| Situation | Is it OK? |
+|---|---|
+| Your own laptop and your own Wi-Fi network | Yes, after telling your family |
+| A server in a training lab | Yes, it was made for that |
+| The school website, "I'll just look" | No, you need written permission |
+| A friend's phone, and the friend doesn't know | No |
+| A company's *bug bounty* program | Only the addresses and methods in its rules |
+
+A bug bounty is a program where a company pays for the vulnerabilities people find. First read the rules and age limits together with your parents.
+
+> **A real case.** In May 2017, the Briton Marcus Hutchins stopped the spread of the WannaCry malware: he registered a domain he found in its code. Then in 2019 he admitted in a US court that he had written malware in the past. The knowledge was the same. The difference was in what he aimed it at.
+
+## Where to practice legally
+
+```stack
+title: A path from zero
+OverTheWire: Bandit | Linux commands | It's a game: on each level you look for the password to the next one. Free.
+picoCTF | CTF for students | A project of Carnegie Mellon University. It starts with easy tasks and is free.
+Web Security Academy | Website vulnerabilities | Free lessons and practice sites from the company PortSwigger.
+Your own virtual machine | A home lab | Breaking it is nothing to fear: delete it and install it again.
+```
+
+Before signing up, check from what age you can use the site. Two sessions of 30 minutes a week and a notebook of your solutions will give you more than one sleepless night.
+
+## If you find a vulnerability by accident
+
+```flow
+title: The honest path
+actors: You, Adult, Site owner
+1->2: "Something is odd on the site" | Stop right there. Don't go further, don't copy data, don't send it to friends.
+2->3: Briefly: where, when and what | No demands for money and no threats. Only facts that help fix it.
+3=>1: Thanks, we'll fix it | There may be no reply. Still, don't "check one more time".
+```
+
+## Test yourself
+
+```check
+Q: A teacher said out loud: "Test the school website." Can you start?
+A: Not yet. Written permission comes from the site's owner, for example the school administration: what to test, when and with which methods.
+Q: What happens if you try a method from a CTF server on a real website?
+A: In a CTF, permission is given in advance, and on a real site it isn't. The method is the same, but now it breaks the law.
+```
+

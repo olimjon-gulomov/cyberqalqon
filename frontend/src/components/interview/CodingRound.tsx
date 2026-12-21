@@ -53,7 +53,7 @@ export default function CodingRound({
         <header className="flex items-center gap-3 border-b border-border bg-surface-950/60 px-4 py-3">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-400/15 text-cyan-300"><CodeIcon size={16} /></span>
           <div className="min-w-0">
-            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-cyan-300">{t('Vazifa', 'Задача')}</p>
+            <p className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-cyan-300">{t('Vazifa', 'Задача', 'Task')}</p>
             <h2 className="truncate text-base font-bold text-text-primary">{task.title}</h2>
           </div>
         </header>
@@ -64,7 +64,7 @@ export default function CodingRound({
           <div className="lesson mt-3 border-t border-border pt-3 text-xs text-text-muted">
             <Markdown>{task.constraints}</Markdown>
           </div>
-          <p className="mt-4 text-xs font-bold uppercase tracking-[0.1em] text-text-muted">{t('Namunalar', 'Примеры')}</p>
+          <p className="mt-4 text-xs font-bold uppercase tracking-[0.1em] text-text-muted">{t('Namunalar', 'Примеры', 'Examples')}</p>
           <ul className="mt-2 flex flex-col gap-1.5">
             {samples.map((x, i) => (
               <li key={i} className="overflow-x-auto rounded-md border border-border bg-surface-950 px-3 py-2 font-mono text-xs leading-relaxed text-text-secondary">
@@ -75,7 +75,7 @@ export default function CodingRound({
           </ul>
           {hidden > 0 && (
             <p className="mt-2 text-xs text-text-muted">
-              + <span className="num font-semibold">{hidden}</span> {t('ta yashirin test yakunlashda tekshiriladi', 'скрытых тестов проверяются при завершении')}
+              + <span className="num font-semibold">{hidden}</span> {t('ta yashirin test yakunlashda tekshiriladi', 'скрытых тестов проверяются при завершении', 'hidden tests are checked when you finish')}
             </p>
           )}
         </div>
@@ -126,7 +126,7 @@ export default function CodingRound({
                       ))}
                     </span>
                     <p className={`text-sm font-semibold ${okAll ? 'text-success' : 'text-text-primary'}`}>
-                      <span className="num">{sample.passed}/{sample.total}</span> {t('namuna oʻtdi', 'примеров пройдено')}
+                      <span className="num">{sample.passed}/{sample.total}</span> {t('namuna oʻtdi', 'примеров пройдено', 'examples passed')}
                     </p>
                   </div>
                   <ul className="mt-2 flex flex-col gap-1">

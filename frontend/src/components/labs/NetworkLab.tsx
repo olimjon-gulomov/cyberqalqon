@@ -91,47 +91,47 @@ export default function NetworkLab({ lang, onSolved }: LabProps) {
   useEffect(() => { play(cardRef.current, { opacity: [0, 1], translate: ['0px 10px', '0px 0px'], duration: 320, ease: 'outQuad' }); }, [sel]);
 
   const name: Record<Id, string> = {
-    internet: t('Internet', 'Интернет'), router: t('Router', 'Роутер'), ap: 'Wi-Fi', nas: 'NAS', printer: t('Printer', 'Принтер'),
-    laptop: t('Noutbuk', 'Ноутбук'), phone: t('Telefon', 'Телефон'), tv: 'Smart TV', camera: t('IP-kamera', 'IP-камера'),
+    internet: t('Internet', 'Интернет', 'Internet'), router: t('Router', 'Роутер', 'Router'), ap: 'Wi-Fi', nas: 'NAS', printer: t('Printer', 'Принтер', 'Printer'),
+    laptop: t('Noutbuk', 'Ноутбук', 'Laptop'), phone: t('Telefon', 'Телефон', 'Phone'), tv: 'Smart TV', camera: t('IP-kamera', 'IP-камера', 'IP camera'),
   };
   const about: Record<Id, string> = {
-    internet: t('Tashqi dunyo: saytlar, xizmatlar va notanish manzillar. Bu endi sizning tarmogʻingiz emas.', 'Внешний мир: сайты, сервисы и незнакомые адреса. Это уже не ваша сеть.'),
-    router: t('Uy tarmogʻining eshigi: har bir paket internetga shu yerdan chiqadi va shu yerdan kiradi. Ichida fayrvol bor.', 'Дверь домашней сети: каждый пакет выходит в интернет и входит обратно через неё. Внутри файрвол.'),
-    ap: t('Simsiz ulanish nuqtasi: telefon, noutbuk, TV va kamera routerga shu orqali yetadi.', 'Точка доступа: телефон, ноутбук, TV и камера попадают к роутеру через неё.'),
-    nas: t('Oilaviy fayl ombori. Har kecha 01:00 da bulutga zaxira nusxa yuboradi.', 'Семейное хранилище файлов. Каждую ночь в 01:00 отправляет резервную копию в облако.'),
-    printer: t('Chop etish buyrugʻini faqat uy tarmogʻidan oladi.', 'Принимает задания печати только из домашней сети.'),
-    laptop: t('Aziza ishlaydigan noutbuk.', 'Ноутбук, за которым работает Азиза.'),
-    phone: t('Telefon: messenjer va rasmlar zaxirasi.', 'Телефон: мессенджер и резервная копия фото.'),
-    tv: t('Kechqurun film koʻrsatadi: trafik koʻp, lekin manzil tanish.', 'По вечерам показывает фильмы: трафика много, но адрес знакомый.'),
-    camera: t('Hovlidagi kamera.', 'Камера во дворе.'),
+    internet: t('Tashqi dunyo: saytlar, xizmatlar va notanish manzillar. Bu endi sizning tarmogʻingiz emas.', 'Внешний мир: сайты, сервисы и незнакомые адреса. Это уже не ваша сеть.', 'The outside world: websites, services and unknown addresses. This is no longer your network.'),
+    router: t('Uy tarmogʻining eshigi: har bir paket internetga shu yerdan chiqadi va shu yerdan kiradi. Ichida fayrvol bor.', 'Дверь домашней сети: каждый пакет выходит в интернет и входит обратно через неё. Внутри файрвол.', 'The door of the home network: every packet leaves for the internet and comes back through it. The firewall is inside.'),
+    ap: t('Simsiz ulanish nuqtasi: telefon, noutbuk, TV va kamera routerga shu orqali yetadi.', 'Точка доступа: телефон, ноутбук, TV и камера попадают к роутеру через неё.', 'Access point: the phone, laptop, TV and camera reach the router through it.'),
+    nas: t('Oilaviy fayl ombori. Har kecha 01:00 da bulutga zaxira nusxa yuboradi.', 'Семейное хранилище файлов. Каждую ночь в 01:00 отправляет резервную копию в облако.', 'The family file storage. Every night at 01:00 it sends a backup to the cloud.'),
+    printer: t('Chop etish buyrugʻini faqat uy tarmogʻidan oladi.', 'Принимает задания печати только из домашней сети.', 'Accepts print jobs only from the home network.'),
+    laptop: t('Aziza ishlaydigan noutbuk.', 'Ноутбук, за которым работает Азиза.', 'The laptop Aziza works on.'),
+    phone: t('Telefon: messenjer va rasmlar zaxirasi.', 'Телефон: мессенджер и резервная копия фото.', 'Phone: messenger and photo backup.'),
+    tv: t('Kechqurun film koʻrsatadi: trafik koʻp, lekin manzil tanish.', 'По вечерам показывает фильмы: трафика много, но адрес знакомый.', 'Plays movies in the evening: lots of traffic, but the address is familiar.'),
+    camera: t('Hovlidagi kamera.', 'Камера во дворе.', 'The camera in the yard.'),
   };
   const why: Partial<Record<Id, string>> = {
-    nas: t('Kechasi koʻp yuboradi, lekin backup.example:443 ga: tanish zaxira xizmati, HTTPS, belgilangan vaqtda. Hajmning oʻzi belgi emas.', 'Ночью отправляет много, но на backup.example:443: знакомый сервис резервных копий, HTTPS, по расписанию. Объём сам по себе не признак.'),
-    tv: t('Video koʻp joy oladi, lekin video.example:443 kutilgan manzil.', 'Видео занимает много, но video.example:443 - ожидаемый адрес.'),
+    nas: t('Kechasi koʻp yuboradi, lekin backup.example:443 ga: tanish zaxira xizmati, HTTPS, belgilangan vaqtda. Hajmning oʻzi belgi emas.', 'Ночью отправляет много, но на backup.example:443: знакомый сервис резервных копий, HTTPS, по расписанию. Объём сам по себе не признак.', 'It sends a lot at night, but to backup.example:443: a familiar backup service, HTTPS, on a schedule. Volume alone is not a sign.'),
+    tv: t('Video koʻp joy oladi, lekin video.example:443 kutilgan manzil.', 'Видео занимает много, но video.example:443 - ожидаемый адрес.', 'Video takes a lot, but video.example:443 is an expected address.'),
   };
 
   const tap = (id: Id) => {
     setSel(id);
     if (gw) return setNote(null);
-    if (id === 'router') { setGw(true); return setNote({ tone: 'good', text: t('Toʻgʻri: router shlyuz (gateway). Hamma chiziqlar unda uchrashadi, shuning uchun fayrvol aynan shu yerda turadi.', 'Верно: роутер - это шлюз (gateway). Все линии сходятся в нём, поэтому файрвол стоит именно здесь.') }); }
+    if (id === 'router') { setGw(true); return setNote({ tone: 'good', text: t('Toʻgʻri: router shlyuz (gateway). Hamma chiziqlar unda uchrashadi, shuning uchun fayrvol aynan shu yerda turadi.', 'Верно: роутер - это шлюз (gateway). Все линии сходятся в нём, поэтому файрвол стоит именно здесь.', 'Correct: the router is the gateway. All lines meet in it, so the firewall sits right here.') }); }
     setNote({
-      tone: 'info', text: id === 'ap' ? t('Yaqin: Wi-Fi orqali faqat simsiz qurilmalar oʻtadi. NAS va printer routerga kabel bilan ulangan.', 'Близко: через Wi-Fi идут только беспроводные устройства. NAS и принтер подключены к роутеру кабелем.')
-        : id === 'internet' ? t('Internet tarmoqdan tashqarida. Shlyuz esa uy tarmogʻi bilan internet orasidagi eshik.', 'Интернет вне сети. А шлюз - это дверь между домашней сетью и интернетом.')
-        : t('Bu qurilma faqat oʻz trafigini yuboradi. Chiziqlar qayerda uchrashishini koʻring.', 'Это устройство отправляет только свой трафик. Посмотрите, где сходятся линии.'),
+      tone: 'info', text: id === 'ap' ? t('Yaqin: Wi-Fi orqali faqat simsiz qurilmalar oʻtadi. NAS va printer routerga kabel bilan ulangan.', 'Близко: через Wi-Fi идут только беспроводные устройства. NAS и принтер подключены к роутеру кабелем.', 'Close: only wireless devices go through Wi-Fi. The NAS and printer are connected to the router by cable.')
+        : id === 'internet' ? t('Internet tarmoqdan tashqarida. Shlyuz esa uy tarmogʻi bilan internet orasidagi eshik.', 'Интернет вне сети. А шлюз - это дверь между домашней сетью и интернетом.', 'The internet is outside the network. The gateway is the door between the home network and the internet.')
+        : t('Bu qurilma faqat oʻz trafigini yuboradi. Chiziqlar qayerda uchrashishini koʻring.', 'Это устройство отправляет только свой трафик. Посмотрите, где сходятся линии.', 'This device sends only its own traffic. Look at where the lines meet.'),
     });
   };
   const flag = (id: Id) => {
-    if (id !== 'camera') return setNote({ tone: 'bad', text: why[id] ?? t('Uning ulanishlari tanish xizmatlarga ketadi yoki umuman tashqariga chiqmaydi.', 'Его соединения идут к знакомым сервисам или вообще не выходят наружу.') });
+    if (id !== 'camera') return setNote({ tone: 'bad', text: why[id] ?? t('Uning ulanishlari tanish xizmatlarga ketadi yoki umuman tashqariga chiqmaydi.', 'Его соединения идут к знакомым сервисам или вообще не выходят наружу.', 'Its connections go to familiar services or never leave the network.') });
     setFlagged(true);
-    setNote({ tone: 'good', text: t('Topildi. Kameraning tungi 03:00 da port 6667 (IRC, botnetlarning klassik buyruq kanali) orqali yalangʻoch IP manzilga oʻnlab MB yuborishiga sabab yoʻq. U, ehtimol, zararlangan: zavod paroli admin/admin eshikni ochib bergan.', 'Найдено. Камере незачем в 03:00 слать десятки МБ на голый IP-адрес через порт 6667 (IRC, классический канал управления ботнетом). Скорее всего, она заражена: заводской пароль admin/admin открыл дверь.') });
+    setNote({ tone: 'good', text: t('Topildi. Kameraning tungi 03:00 da port 6667 (IRC, botnetlarning klassik buyruq kanali) orqali yalangʻoch IP manzilga oʻnlab MB yuborishiga sabab yoʻq. U, ehtimol, zararlangan: zavod paroli admin/admin eshikni ochib bergan.', 'Найдено. Камере незачем в 03:00 слать десятки МБ на голый IP-адрес через порт 6667 (IRC, классический канал управления ботнетом). Скорее всего, она заражена: заводской пароль admin/admin открыл дверь.', 'Found it. A camera has no reason to send tens of MB to a bare IP address at 03:00 over port 6667 (IRC, a classic botnet control channel). It is most likely infected: the factory password admin/admin opened the door.') });
   };
   const block = () => {
     setBlocked(true);
-    setNote({ tone: 'good', text: t('Router endi 203.0.113.77 ga ketayotgan paketlarni tashlab yuboradi: qizil paketlar qalqonda toʻxtaydi, qolgan tarmoq ishlashda davom etadi. Endi parolni almashtiring, aks holda kamera yana zararlanadi.', 'Роутер теперь отбрасывает пакеты на 203.0.113.77: красные пакеты останавливаются у щита, остальная сеть работает как прежде. Теперь смените пароль, иначе камеру заразят снова.') });
+    setNote({ tone: 'good', text: t('Router endi 203.0.113.77 ga ketayotgan paketlarni tashlab yuboradi: qizil paketlar qalqonda toʻxtaydi, qolgan tarmoq ishlashda davom etadi. Endi parolni almashtiring, aks holda kamera yana zararlanadi.', 'Роутер теперь отбрасывает пакеты на 203.0.113.77: красные пакеты останавливаются у щита, остальная сеть работает как прежде. Теперь смените пароль, иначе камеру заразят снова.', 'The router now drops packets to 203.0.113.77: red packets stop at the shield, and the rest of the network works as before. Now change the password, or the camera will be infected again.') });
   };
   const changePwd = () => {
     setPwd(true);
-    setNote({ tone: 'good', text: t('Zavod parollari qoʻllanmalarda ochiq yozilgan, botlar aynan ularni sinaydi. Endi kamerada noyob parol bor. Yana: proshivkani yangilang va IoT qurilmalarni alohida mehmon Wi-Fi tarmogʻiga chiqaring.', 'Заводские пароли открыто напечатаны в инструкциях, боты перебирают именно их. Теперь у камеры уникальный пароль. Ещё: обновите прошивку и вынесите IoT-устройства в отдельную гостевую Wi-Fi сеть.') });
+    setNote({ tone: 'good', text: t('Zavod parollari qoʻllanmalarda ochiq yozilgan, botlar aynan ularni sinaydi. Endi kamerada noyob parol bor. Yana: proshivkani yangilang va IoT qurilmalarni alohida mehmon Wi-Fi tarmogʻiga chiqaring.', 'Заводские пароли открыто напечатаны в инструкциях, боты перебирают именно их. Теперь у камеры уникальный пароль. Ещё: обновите прошивку и вынесите IoT-устройства в отдельную гостевую Wi-Fi сеть.', 'Factory passwords are printed openly in manuals, and bots try exactly those. Now the camera has a unique password. Also: update the firmware and move IoT devices to a separate guest Wi-Fi network.') });
   };
 
   const load = new Map<string, { n: number; bad: boolean }>();
@@ -153,21 +153,21 @@ export default function NetworkLab({ lang, onSolved }: LabProps) {
             {[false, true].map(n => (
               <button key={String(n)} type="button" aria-pressed={night === n} onClick={() => setNight(n)}
                 className={`flex min-h-10 items-center gap-1.5 rounded-sm px-3 text-sm font-semibold transition-colors ${night === n ? 'bg-surface-700 text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}>
-                {n ? <Moon size={16} weight="duotone" /> : <Sun size={16} weight="duotone" />}<span className="num">{n ? '03:12' : '14:00'}</span> {n ? t('tun', 'ночь') : t('kun', 'день')}
+                {n ? <Moon size={16} weight="duotone" /> : <Sun size={16} weight="duotone" />}<span className="num">{n ? '03:12' : '14:00'}</span> {n ? t('tun', 'ночь', 'night') : t('kun', 'день', 'day')}
               </button>
             ))}
           </div>
-          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted" aria-label={t('Belgilar', 'Обозначения')}>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cyan-400" />{t('oddiy trafik', 'обычный трафик')}</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-danger" />{t('shubhali', 'подозрительный')}</li>
-            <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded-full bg-surface-500" />{t('qalinlik = hajm', 'толщина = объём')}</li>
-            <li className="flex items-center gap-1.5"><ShieldCheck size={13} weight="duotone" className="text-success" />{t('toʻsilgan', 'заблокировано')}</li>
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted" aria-label={t('Belgilar', 'Обозначения', 'Legend')}>
+            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cyan-400" />{t('oddiy trafik', 'обычный трафик', 'normal traffic')}</li>
+            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-danger" />{t('shubhali', 'подозрительный', 'suspicious')}</li>
+            <li className="flex items-center gap-1.5"><span className="h-1 w-4 rounded-full bg-surface-500" />{t('qalinlik = hajm', 'толщина = объём', 'thickness = volume')}</li>
+            <li className="flex items-center gap-1.5"><ShieldCheck size={13} weight="duotone" className="text-success" />{t('toʻsilgan', 'заблокировано', 'blocked')}</li>
           </ul>
         </div>
         <div className={`relative aspect-[5/4] w-full overflow-hidden rounded-lg border border-border transition-colors duration-700 ${night ? 'bg-surface-950' : 'bg-surface-900'}`}>
           <svg ref={svgRef} viewBox="0 0 100 80" className="absolute inset-0 h-full w-full" aria-hidden="true">
             <rect x="4" y="18" width="92" height="59" rx="3" className="fill-none stroke-border" strokeWidth="0.3" strokeDasharray="1.5 1" />
-            <text x="6" y="21.5" fontSize="2.4" className="fill-text-muted">{t('Uy tarmogʻi 192.168.1.0/24', 'Домашняя сеть 192.168.1.0/24')}</text>
+            <text x="6" y="21.5" fontSize="2.4" className="fill-text-muted">{t('Uy tarmogʻi 192.168.1.0/24', 'Домашняя сеть 192.168.1.0/24', 'Home network 192.168.1.0/24')}</text>
             {LINKS.map(([a, b]) => {
               const l = load.get([a, b].sort().join('-'));
               return <line key={a + b} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} strokeLinecap="round" className={`transition-all duration-500 ${l?.bad ? 'stroke-danger/50' : 'stroke-surface-600'}`} strokeWidth={0.5 + (l?.n ?? 0) * 0.28} strokeDasharray={b === 'ap' ? '1.2 0.8' : undefined} />;
@@ -199,7 +199,7 @@ export default function NetworkLab({ lang, onSolved }: LabProps) {
           })}
         </div>
         <div className="rounded-md bg-surface-950 px-3 py-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t('Trafik jurnali', 'Журнал трафика')}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t('Trafik jurnali', 'Журнал трафика', 'Traffic log')}</p>
           <ol role="log" aria-live="off" className="mt-1 flex h-[6.75rem] flex-col overflow-hidden font-mono text-[11px] leading-[1.35rem] sm:text-xs">
             {rows.map(({ key, e, s: n }, j) => {
               const stop = e.bad && blocked;
@@ -207,7 +207,7 @@ export default function NetworkLab({ lang, onSolved }: LabProps) {
                 <li key={key} className={`flex gap-2 whitespace-nowrap ${j === 0 ? 'rise-in' : ''} ${e.bad ? 'text-danger' : 'text-text-secondary'}`}>
                   <span className="num text-text-muted">{clock(n)}</span>
                   <span className="truncate">{IP[e.d]} → {e.dst}</span>
-                  <span className="num ml-auto shrink-0">{stop ? t('TOʻSILDI', 'БЛОК') : e.size}</span>
+                  <span className="num ml-auto shrink-0">{stop ? t('TOʻSILDI', 'БЛОК', 'BLOCKED') : e.size}</span>
                 </li>
               );
             })}
@@ -218,7 +218,7 @@ export default function NetworkLab({ lang, onSolved }: LabProps) {
       <div className="flex flex-col gap-4">
         <div ref={cardRef} className="rounded-lg border border-border bg-surface-800 p-4">
           {!s ? (
-            <p className="text-sm text-text-secondary">{t('Xaritadagi qurilmani bosing: u nima, qaysi portlari ochiq va kim bilan gaplashayotganini koʻrasiz.', 'Нажмите на устройство на карте: увидите, что это, какие порты открыты и с кем оно общается.')}</p>
+            <p className="text-sm text-text-secondary">{t('Xaritadagi qurilmani bosing: u nima, qaysi portlari ochiq va kim bilan gaplashayotganini koʻrasiz.', 'Нажмите на устройство на карте: увидите, что это, какие порты открыты и с кем оно общается.', 'Click a device on the map to see what it is, which ports are open and who it talks to.')}</p>
           ) : (
             <>
               <p className="text-base font-bold text-text-primary">{name[s]}</p>
@@ -247,20 +247,20 @@ export default function NetworkLab({ lang, onSolved }: LabProps) {
                 </ul>
               )}
               <div className="mt-3 flex flex-wrap gap-2">
-                {!['internet', 'router', 'ap'].includes(s) && !(s === 'camera' && flagged) && <Button size="sm" variant="secondary" onClick={() => flag(s)}>{t('Shubhali deb belgilash', 'Отметить как подозрительное')}</Button>}
-                {s === 'camera' && flagged && !blocked && <Button size="sm" onClick={block}>{t('Routerda 203.0.113.77 ni toʻsish', 'Заблокировать 203.0.113.77 на роутере')}</Button>}
-                {s === 'camera' && flagged && !pwd && <Button size="sm" variant="secondary" onClick={changePwd}>{t('Zavod parolini almashtirish', 'Сменить заводской пароль')}</Button>}
+                {!['internet', 'router', 'ap'].includes(s) && !(s === 'camera' && flagged) && <Button size="sm" variant="secondary" onClick={() => flag(s)}>{t('Shubhali deb belgilash', 'Отметить как подозрительное', 'Mark as suspicious')}</Button>}
+                {s === 'camera' && flagged && !blocked && <Button size="sm" onClick={block}>{t('Routerda 203.0.113.77 ni toʻsish', 'Заблокировать 203.0.113.77 на роутере', 'Block 203.0.113.77 on the router')}</Button>}
+                {s === 'camera' && flagged && !pwd && <Button size="sm" variant="secondary" onClick={changePwd}>{t('Zavod parolini almashtirish', 'Сменить заводской пароль', 'Change the factory password')}</Button>}
               </div>
             </>
           )}
         </div>
         {note && <Note tone={note.tone}>{note.text}</Note>}
-        {all && <Note tone="good">{t('Tarmoq toza. Siz shlyuzni topdingiz, trafikdan zararlangan qurilmani aniqladingiz, uni routerda ajratdingiz va kirish eshigini yopdingiz.', 'Сеть чиста. Вы нашли шлюз, вычислили заражённое устройство по трафику, изолировали его на роутере и закрыли дверь, через которую в него вошли.')}</Note>}
-        <Tasks label={t('Topshiriqlar', 'Задания')} items={[
-          { done: gw, text: t('Shlyuzni toping: har bir paket oʻtadigan qurilmani bosing', 'Найдите шлюз: нажмите на устройство, через которое идёт каждый пакет') },
-          { done: flagged, text: t('Tunga oʻting va begona manzilga ulanayotgan qurilmani «Shubhali» deb belgilang', 'Переключитесь на ночь и отметьте устройство, которое связывается с чужим адресом') },
-          { done: blocked, text: t('Uni router fayrvolida toʻsing', 'Заблокируйте его на файрволе роутера') },
-          { done: pwd, text: t('Kameraning zavod parolini almashtiring', 'Смените заводской пароль камеры') },
+        {all && <Note tone="good">{t('Tarmoq toza. Siz shlyuzni topdingiz, trafikdan zararlangan qurilmani aniqladingiz, uni routerda ajratdingiz va kirish eshigini yopdingiz.', 'Сеть чиста. Вы нашли шлюз, вычислили заражённое устройство по трафику, изолировали его на роутере и закрыли дверь, через которую в него вошли.', 'The network is clean. You found the gateway, spotted the infected device from its traffic, isolated it on the router and closed the door it got in through.')}</Note>}
+        <Tasks label={t('Topshiriqlar', 'Задания', 'Tasks')} items={[
+          { done: gw, text: t('Shlyuzni toping: har bir paket oʻtadigan qurilmani bosing', 'Найдите шлюз: нажмите на устройство, через которое идёт каждый пакет', 'Find the gateway: click the device every packet passes through') },
+          { done: flagged, text: t('Tunga oʻting va begona manzilga ulanayotgan qurilmani «Shubhali» deb belgilang', 'Переключитесь на ночь и отметьте устройство, которое связывается с чужим адресом', 'Switch to night and mark the device that talks to a foreign address') },
+          { done: blocked, text: t('Uni router fayrvolida toʻsing', 'Заблокируйте его на файрволе роутера', 'Block it on the router firewall') },
+          { done: pwd, text: t('Kameraning zavod parolini almashtiring', 'Смените заводской пароль камеры', 'Change the camera\'s factory password') },
         ]} />
       </div>
     </div>

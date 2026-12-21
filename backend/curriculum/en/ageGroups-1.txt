@@ -1,0 +1,44 @@
+=== 3155cccf5df5385c
+Ages 1-4
+
+=== 054921eb212a248c
+For parents
+
+=== 6ac76ffaa6d4ec53
+Safe first steps for little ones in the digital world: screens, devices and photos.
+
+=== 32a5cfec54abc0a3
+Ages 5-7
+
+=== bf59ca0e5b559ee2
+Together with an adult
+
+=== 7286ba39fcac0a8e
+Short, simple rules: a secret word, ask a grown-up and be kind.
+
+=== b9f1717517b29e7a
+Ages 8-12
+
+=== 7f7880bf1254d725
+Schoolchild
+
+=== bca8d9bbf75eb002
+Passwords, tricky messages, game chats and how to protect yourself online.
+
+=== b84a54752bd8a890
+Ages 13-17
+
+=== bd17e470adad8f2b
+Teen
+
+=== f90605e3efbcd1f2
+Digital footprint, account protection, scams and what to do under pressure.
+
+=== f754dcdba400b9db
+Ages 18+
+
+=== cce13f8c699ac4fe
+Adults
+
+=== 2082689f7c967895
+The full cybersecurity course: from the basics to ethical testing.

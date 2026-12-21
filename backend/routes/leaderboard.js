@@ -1,7 +1,9 @@
 const { Router } = require('express');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
-const { optionalAuth } = require('../middleware/auth');
+const { pickLang } = require('../lib/lang');
+const { optionalAuth, requireAuth } = require('../middleware/auth');
+const { CIRCLE } = require('../lib/invites');
 const { APP_TZ, WEEK_START, TODAY } = require('../lib/time');
 const { AGE_GROUPS } = require('../curriculum/ageGroups');
 
@@ -75,8 +77,59 @@ const BOARDS = {
   },
 };
 
+// Friends: the learner, who invited them and whom they invited, on this
+// week's XP. The learner is always on their own board; the others only while
+// they are listed (adults who did not opt out), as on the public boards.
+const FRIENDS_SQL = `
+  WITH circle AS (${CIRCLE}),
+  weekly AS (
+    SELECT x.user_id, SUM(x.amount)::int AS total_xp
+      FROM xp_events x
+     WHERE x.user_id IN (SELECT id FROM circle) AND x.created_at >= ${WEEK_START}
+     GROUP BY x.user_id
+  )
+  SELECT u.id AS user_id, u.display_name, u.avatar_emoji, COALESCE(w.total_xp, 0)::int AS score, ${ROW_EXTRAS('u')},
+         RANK() OVER (ORDER BY COALESCE(w.total_xp, 0) DESC)::int AS rank,
+         COALESCE(u.id = (SELECT invited_by FROM users WHERE id = $1), false) AS invited_me
+    FROM users u
+    JOIN circle c ON c.id = u.id
+    LEFT JOIN weekly w ON w.user_id = u.id
+   WHERE u.id = $1 OR ${listed('u')}
+   ORDER BY rank, u.total_xp DESC, u.id
+   LIMIT 100`;
+
 /**
- * GET /leaderboard?board=week|all|streak — live rankings.
+ * GET /leaderboard/me — where the signed-in learner stands this week, for the
+ * dashboard: rank, XP, how many are on the board, and the next learner up
+ * with the gap to pass them. `listed: false` for learners kept off the board.
+ */
+router.get('/me', requireAuth, async (req, res, next) => {
+  try {
+    const { rows: [me] } = await pool.query(`SELECT ${listed('u')} AS listed FROM users u WHERE u.id = $1`, [req.user.id]);
+    if (!me?.listed) return res.json({ listed: false });
+    const { rows: [r] } = await pool.query(
+      `${WEEK_CTE},
+       mine AS (SELECT COALESCE((SELECT total_xp FROM weekly WHERE user_id = $1), 0) AS xp)
+       SELECT (SELECT xp FROM mine)::int AS xp,
+              CASE WHEN EXISTS (SELECT 1 FROM weekly WHERE user_id = $1)
+                   THEN (SELECT COUNT(*)::int + 1 FROM weekly WHERE total_xp > (SELECT xp FROM mine)) END AS rank,
+              (SELECT COUNT(*)::int FROM weekly) AS players,
+              (SELECT json_build_object('user_id', u.id, 'display_name', u.display_name, 'xp', w.total_xp)
+                 FROM weekly w JOIN users u ON u.id = w.user_id
+                WHERE w.total_xp > (SELECT xp FROM mine)
+                ORDER BY w.total_xp ASC, u.id LIMIT 1) AS ahead,
+              (SELECT COUNT(*)::int FROM users WHERE invited_by = $1) AS invited`,
+      [req.user.id]
+    );
+    const ahead = r.ahead ? { ...r.ahead, gap: r.ahead.xp - r.xp + 1 } : null;
+    res.json({ listed: true, week: { xp: r.xp, rank: r.rank, players: r.players, ahead }, invited: r.invited });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /leaderboard?board=week|all|streak|friends — live rankings.
  *
  * `week` (default) sums this week's xp_events: a fresh league every Monday.
  * `all` ranks on users.total_xp; `streak` on the live day streak. Each row
@@ -86,6 +139,13 @@ const BOARDS = {
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
     const asked = req.query.board ?? req.query.period;
+    if (asked === 'friends') {
+      if (!req.user) return res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Sign in to see your friends board.' } });
+      const { rows } = await pool.query(FRIENDS_SQL, [req.user.id]);
+      const leaderboard = rows.map(r => ({ ...r, total_xp: r.score }));
+      const my_rank = rows.find(r => r.user_id === req.user.id)?.rank ?? null;
+      return res.json({ leaderboard, my_rank, board: 'friends', period: 'friends' });
+    }
     const board = Object.hasOwn(BOARDS, asked) ? asked : 'week';
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
     const offset = Math.max(parseInt(req.query.offset) || 0, 0);
@@ -115,7 +175,7 @@ router.get('/users/:id', profileLimiter, async (req, res, next) => {
   try {
     const notFound = () => res.status(404).json({ error: { code: 'USER_NOT_FOUND', message: 'Learner not found.' } });
     if (!UUID_RE.test(req.params.id)) return notFound();
-    const lang = ['uz', 'ru'].includes(req.query.lang) ? req.query.lang : 'uz';
+    const lang = pickLang(req.query);
     const id = req.params.id;
 
     const { rows: [u] } = await pool.query(

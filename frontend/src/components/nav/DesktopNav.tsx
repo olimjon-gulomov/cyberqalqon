@@ -9,6 +9,7 @@ import { ArrowRightIcon } from '@/components/icons';
 import NavArt from '@/components/nav/NavArt';
 import { CaretIcon } from '@/components/nav/navIcons';
 import { NAV, activeGroup, onLink, say, type NavGroup } from '@/components/nav/navConfig';
+import type { Lang } from '@/lib/i18n';
 
 const PANEL_W = 620;
 type Box = { x: number; w: number };
@@ -247,7 +248,7 @@ function Panel({
   group: NavGroup;
   x: number;
   caret: number;
-  lang: 'uz' | 'ru';
+  lang: Lang;
   pathname: string;
   onPick: () => void;
 }) {

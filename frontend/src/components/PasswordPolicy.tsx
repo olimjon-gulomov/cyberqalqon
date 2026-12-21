@@ -1,6 +1,6 @@
 'use client';
 import { useApp } from '@/context/AppContext';
-import { makeT } from '@/lib/i18n';
+import { localeOf, makeT } from '@/lib/i18n';
 import type { PwnedResult } from '@/lib/pwned';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 
@@ -58,7 +58,7 @@ export default function PasswordPolicy({
         {breach === 'checking'
           ? tr('pwnedChecking')
           : breach?.status === 'pwned'
-            ? `${tr('pwnedFound')} ${breach.count.toLocaleString(lang === 'ru' ? 'ru-RU' : 'uz-UZ')}`
+            ? `${tr('pwnedFound')} ${breach.count.toLocaleString(localeOf(lang))}`
             : breach?.status === 'safe'
               ? tr('pwnedSafe')
               : breach?.status === 'unknown'

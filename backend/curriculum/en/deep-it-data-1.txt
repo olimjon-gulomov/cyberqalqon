@@ -1,0 +1,297 @@
+=== 48cf3d5a347d414d
+## What the database does when a page opens
+
+The browser never talks to the database directly. An application stands between them, and it decides who sees what.
+
+```flow
+title: The "My orders" page opens
+actors: Browser, Application, DB server
+1=>2: Show my orders | The request arrives over HTTPS. From the session, the application knows this is user number 7.
+2->3: Need orders where user_id = 7 | The application connects to the database with its own account, for example shop_app.
+3->2: 2 rows | The database checks shop_app's permissions and quickly finds the rows using an index.
+2=>1: The finished page | The application returns only the needed columns. The password hash must never end up here.
+```
+
+An **index** is like the index at the back of a book: the database does not read a million rows one after another, but goes straight to the right place.
+
+## How tables are connected
+
+The `users` table:
+
+| id | name | email |
+|---|---|---|
+| 7 | Ali | ali@example.com |
+| 8 | Laylo | laylo@example.com |
+
+The `orders` table:
+
+| id | user_id | total |
+|---|---|---|
+| 101 | 7 | 90000 |
+| 102 | 7 | 45000 |
+
+- `id` is the **primary key** (*primary key*): a unique number for each row.
+- `user_id` is the **foreign key** (*foreign key*): it shows whose order it is. Both orders were made by Ali.
+- If Ali changes his email, one row is updated and the orders do not need to be touched.
+
+You can leave the enforcement of rules to the database itself. `UNIQUE` will not allow two identical emails, and a foreign key will not let you record an order for a user who does not exist. An Excel file usually has no such control.
+
+A **transaction** turns several changes into one whole. When money is transferred, taking it from one account and adding it to another either both happen or neither happens.
+
+## How databases get lost
+
+> **A real case.** In January 2017, tens of thousands of MongoDB databases that were open to the internet without a password were attacked. The data was erased and a ransom note was left in its place. Paying the ransom guaranteed nothing: researchers found that in many cases the data had been wiped without even making a copy.
+
+| Mistake | The right way |
+|---|---|
+| The database port (3306, 5432, 27017) is open to the internet | Connections only from the application server, a firewall |
+| The application logs in to the database as an administrator | A separate account, only the tables it needs |
+| The backup is stored on the same server | One of the copies is kept separately and disconnected from the network |
+| Restoring has never been tested | Restore into a test database once a quarter |
+
+A restricted account in MySQL is created like this:
+
+```sql
+CREATE USER 'shop_app'@'10.0.0.5' IDENTIFIED BY '<a long random password>';
+GRANT SELECT, INSERT, UPDATE ON shop.orders TO 'shop_app'@'10.0.0.5';
+```
+
+Now even if the application is hacked, this account cannot delete a table: it was not given the `DELETE` and `DROP` rights.
+
+## Remember and test yourself
+
+- The database should be visible only to the application, not to the whole internet.
+- Primary and foreign keys connect tables.
+- A backup you have never restored from cannot be trusted.
+
+```check
+Q: A backup is made every night and written to the disk of the same server. What is missing?
+A: If the server is hacked or hit by ransomware, the backup disappears together with the database. You need one more copy in another place and regular restore tests.
+Q: An employee who prepares reports needs access to the database. What rights do you give?
+A: Only SELECT on the needed tables, and a separate named account. Then the employee cannot change anything even by accident, and the logs show who read what.
+```
+
+=== a228c3d6bb268285
+## In what order the database runs a query
+
+A query starts with `SELECT`, but the database evaluates it in a different order. Once you understand this, many mistakes become obvious.
+
+```stack
+title: The logical order of the parts of a query
+FROM users | Which table | The data source is chosen first.
+WHERE age >= 18 | Which rows | Rows that do not match the condition are thrown out.
+GROUP BY city | Grouping | The remaining rows are gathered by city.
+SELECT city, COUNT(*) AS total | Which columns | New names (total) appear only at this step, so they do not work in WHERE.
+ORDER BY total DESC | Sorting | DESC means from largest to smallest.
+LIMIT 10 | How many rows | Always add it when you look at a big table.
+```
+
+## How to read the result
+
+In the PostgreSQL terminal (`psql`):
+
+```sql
+shop=> SELECT city, COUNT(*) AS total FROM users
+shop-> WHERE age >= 18 GROUP BY city ORDER BY total DESC;
+   city    | total
+-----------+-------
+ Tashkent  |   412
+ Samarkand |   138
+           |     9
+(3 rows)
+```
+
+The last row has no city: for 9 people `city` holds `NULL`, meaning "unknown". `NULL` is not empty text and not zero. That is why `WHERE city = NULL` finds nothing, and the right way to write it is `WHERE city IS NULL`.
+
+## When you forget WHERE
+
+If you write `DELETE FROM users;` without a condition, the database will not ask again and will delete **all** the rows. A safe habit looks like this:
+
+```sql
+shop=> BEGIN;
+BEGIN
+shop=*> DELETE FROM users WHERE city = 'Tashkent';
+DELETE 431
+shop=*> ROLLBACK;
+ROLLBACK
+```
+
+1. First run `SELECT COUNT(*)` with the same `WHERE` and find out how many rows it will affect.
+2. `BEGIN` opens a transaction: the change is not final yet.
+3. `DELETE 431` is the number of affected rows. If you expected one, `ROLLBACK` brings everything back, and if everything is right, `COMMIT` saves the change.
+
+`DROP TABLE` deletes the whole table together with its structure. In MySQL it cannot be undone with `ROLLBACK`, and only a backup will save you.
+
+## Why parameters protect you
+
+```flow
+title: A query with a parameter
+actors: Application, DB server
+1->2: SELECT name FROM users WHERE email = ? | Only the template is sent first. The database parses its structure and fixes it.
+2->1: Template ready | Now the command itself can no longer be changed.
+1=>2: Value: ' OR 1=1 -- | The user's text goes separately, as ordinary data.
+2->1: 0 rows | The database looked for a person whose email is exactly equal to this text, and found none.
+```
+
+But if the text were simply pasted into the query, `OR 1=1` would become part of the condition and return all the users.
+
+> **A real case.** In 2015, data of almost 157 thousand customers was stolen from the British company TalkTalk through SQL injection. The regulator fined it 400 thousand pounds.
+
+## Remember and test yourself
+
+- Before `UPDATE` and `DELETE`: check with `SELECT`, `BEGIN`, then look at the number of rows.
+- For `NULL`, write `IS NULL`.
+- The user's text is always passed as a parameter.
+
+```check
+Q: The condition was lost from the query UPDATE users SET role = 'user' WHERE id = 5. What will happen?
+A: Everyone gets the role user, and administrators lose their rights too. If you are inside a transaction, the big number after UPDATE will alert you, and you will do a ROLLBACK.
+Q: The website's account has no DROP right. Does that mean SQL injection is not dangerous?
+A: It is dangerous. A table cannot be deleted, but with the SELECT right other people's data can be read. Limiting rights reduces the damage, while parameters are what stop the injection itself.
+```
+
+=== 171d17614dc34f62
+## What path a change takes
+
+Git does not write a file into history at once. A change passes through four places, and at each stage you can stop and check.
+
+```flow
+title: From a file to the shared server
+actors: Working folder, Staging, Local history, GitHub
+1->2: git add app.py | You choose what goes into the next commit. Other edits stay where they are.
+2->3: git commit | The chosen state is written into history, but only on your computer for now.
+3=>4: git push | The commits go to the shared server over SSH or HTTPS. Now others can see them too.
+4=>3: git fetch | Your colleagues' new commits are downloaded, and your files do not change yet.
+3->1: git merge | The new work arrives in your working folder. git pull does both of these steps at once.
+```
+
+The most important boundary is `push`. Before it, a mistake can be fixed on your side, and after it, assume that others have a copy too.
+
+## What to check before a commit
+
+```bash
+$ git status -s
+ M app.py
+?? .env
+$ git add app.py
+$ git diff --staged
+-DEBUG = True
++DEBUG = False
+$ git commit -m "Turn off DEBUG mode on the server"
+$ git log --oneline
+3f9a1c2 (HEAD -> main) Turn off DEBUG mode on the server
+a81c0de Added the login page
+```
+
+- `M` means the file is modified, `??` means Git does not track it yet. Here `.env` is a file with passwords, and the command `git add .` would have sent it into the commit too.
+- `git diff --staged` shows exactly what will go into the commit (the output is shortened). A one-minute habit that saves you from many problems.
+- `3f9a1c2` is the start of the commit hash. It is computed from the files, the author and the **previous commit**, so an old commit cannot be changed unnoticed: all the following hashes would change too.
+
+But the author's name proves nothing. You can put anyone in `git config user.name`. Only a signed commit (`git commit -S`) confirms identity.
+
+## A password got into the history
+
+You accidentally pushed `.env`, and then deleted it in the next commit. The file is not visible, but it is still in the history:
+
+```bash
+$ git log --oneline --all -- .env
+b7e20f4 Removed .env
+5cd91aa Added settings
+$ git show 5cd91aa:.env
+DB_PASSWORD=<the real password is visible here>
+```
+
+> **A real case.** In 2016, attackers got into Uber's private developer repository on GitHub and found an Amazon cloud key in the code. With it they took the data of 57 million users and drivers.
+
+The right order of actions:
+
+1. **Change the password or key at once.** This is the most important step.
+2. Check the logs to see whether anyone used the old key.
+3. Clean the history with `git filter-repo`. But do not rely on this alone: copies may remain on other computers.
+
+To keep this from happening, put `.env` into `.gitignore` on the very first day.
+
+## Remember and test yourself
+
+- A `commit` stays with you, a `push` goes to everyone.
+- Deleting a file is not the same as deleting it from the history.
+- A leaked secret is first changed, and only then cleaned out.
+
+```check
+Q: You added .env to .gitignore, but Git still tracks it. Why?
+A: .gitignore works only on files that are not tracked yet. Remove the file from tracking with git rm --cached .env and make a commit. The passwords from it remain in the history, so change them.
+Q: The repository is private. Can you keep passwords in it?
+A: No. If the account or laptop of just one employee is hacked, the attacker gets the whole history. That is exactly what happened with Uber. Secrets have their own storage (a secret manager).
+```
+
+=== 615bb5d28c694e5c
+## How code gets into main
+
+A branch is not a full copy of the files but a **pointer** to one commit. That is why it is created instantly, and you can start a separate one for each task.
+
+```flow
+title: The path of one pull request
+actors: You, GitHub, CI check, Colleague
+1=>2: git push -u origin fix/login-limit | The branch is on the server. main has not changed yet.
+1->2: Open a pull request | You describe what changed and why.
+2->3: Run the tests | CI builds the code in a clean environment, runs the tests and looks for forgotten secrets.
+3->2: Everything passed | If a test fails and the rule is set up, the merge button stays locked.
+4->2: Comments and approval | A colleague reads the code. A logic error that an automated test does not see is found by a person.
+1->2: Merge | The change is in main. The branch can now be deleted.
+```
+
+## How to read and resolve a conflict
+
+If two people changed the same line in different ways, Git does not know who is right and asks you.
+
+```bash
+$ git switch main
+$ git merge fix/login-limit
+Auto-merging config.py
+CONFLICT (content): Merge conflict in config.py
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Inside `config.py`:
+
+```
+<<<<<<< HEAD
+MAX_LOGIN_ATTEMPTS = 100
+=======
+MAX_LOGIN_ATTEMPTS = 5
+>>>>>>> fix/login-limit
+```
+
+- The top version is from the branch you are on (`main`), the bottom one is from the branch you are merging in.
+- Keep the one you need, delete the three lines with markers, then run `git add config.py` and `git commit`.
+- If you are not sure, `git merge --abort` puts everything back as it was.
+
+Rushing here is dangerous. Pick the top version and the fix that protects against password guessing **silently disappears**, and you will not see any error.
+
+## Protect main with rules
+
+An agreement alone is not enough, the server itself must enforce the rule. On GitHub this is called *branch protection* or *rulesets*.
+
+| Rule | What it protects against |
+|---|---|
+| Only through a pull request | Code without review |
+| At least one approval | The mistake or bad intent of one person |
+| CI must pass | Code that did not pass the tests |
+| Force push is forbidden | Rewriting history and covering tracks |
+
+> **A real case.** On March 28, 2021, two malicious commits landed on the PHP language's own git server. They were signed with the names of well-known developers Rasmus Lerdorf and Nikita Popov and opened a hidden backdoor. The developers reviewed the code, quickly found them and rolled them back. After that the project moved to GitHub.
+
+There are two conclusions: a name in a commit proves nothing, and having another person read the code really works.
+
+## Remember and test yourself
+
+- One branch, one small task. A small PR gets read carefully.
+- In a conflict, first understand what both sides wanted, and only then choose.
+- A branch does not hide secrets: if a password got into any branch, it is already in the history.
+
+```check
+Q: A PR changes 3000 lines, and a colleague approved it in one minute. What is the problem?
+A: Nobody actually read the code, and the approval became a formality. The task should be split into several small PRs.
+Q: A colleague did git push --force to a shared branch, and your commit disappeared. How do you get it back?
+A: It is still on your computer. Find its hash with git reflog and put it on a new branch. For the future, forbid force push or use --force-with-lease.
+```

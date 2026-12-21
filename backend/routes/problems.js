@@ -11,14 +11,13 @@ const { skillTotals } = require('../lib/skills');
 
 const router = Router();
 
-const LANGS = ['uz', 'ru'];
 const STATUSES = ['new', 'attempted', 'solved'];
 const MAX_LIMIT = 60;
 const DEFAULT_LIMIT = 24;
 const MAX_QUERY = 80;
 const MAX_ATTEMPTS = 30;
 
-const pickLang = q => (LANGS.includes(q.lang) ? q.lang : 'uz');
+const { pickLang } = require('../lib/lang');
 const clampInt = (v, min, max, fallback) => {
   const n = Number.parseInt(v, 10);
   if (!Number.isFinite(n)) return fallback;

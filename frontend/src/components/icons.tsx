@@ -2,6 +2,12 @@ import type { ComponentType } from 'react';
 import type { IconProps as PhosphorProps } from '@phosphor-icons/react/dist/lib/types';
 import {
   ArrowsDownUp,
+  DownloadSimple,
+  LinkSimple,
+  ShareNetwork,
+  TelegramLogo,
+  UserPlus,
+  UsersThree,
   CheckSquare,
   Copy,
   Detective,
@@ -168,6 +174,12 @@ export const SunIcon = make(Sun);
 export const MoonIcon = make(Moon);
 export const SystemIcon = make(Desktop);
 export const CopyIcon = make(Copy);
+export const ShareIcon = make(ShareNetwork);
+export const TelegramIcon = make(TelegramLogo);
+export const DownloadIcon = make(DownloadSimple);
+export const LinkIcon = make(LinkSimple);
+export const InviteIcon = make(UserPlus);
+export const FriendsIcon = make(UsersThree);
 export const PauseIcon = make(Pause);
 export const ServerIcon = make(HardDrives);
 export const AttackerIcon = make(Detective);

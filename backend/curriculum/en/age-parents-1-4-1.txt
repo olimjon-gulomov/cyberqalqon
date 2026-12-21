@@ -1,0 +1,225 @@
+=== 86f3beb5229f32f5
+Screens and your toddler
+
+=== b1591382c9e9a9e5
+## Screen time: ages 1-4
+
+A toddler's brain grows through **play, movement and conversation**. A screen cannot replace them.
+
+- **Under 1 year:** try not to show a screen at all. The exception is a video call with close family.
+- **1-2 years:** sitting still in front of a screen is not recommended. Books, songs and games are better.
+- **2-4 years:** no more than **1 hour** a day, with good quality, slow-paced programs, and watch them **together**.
+
+> **Rule:** no screens during meals or for an hour before bed.
+
+When you watch together, ask questions: "What is this?", "What is he doing?" This turns the screen into a conversation.
+
+=== 16fd02608888b3bd
+What is true about screen time for a 2-year-old?
+
+=== bc1c1ca9554e92a4
+No more than 1 hour a day, watching together
+
+=== 2d8b97b3ad4a9e0f
+As much as they want
+
+=== bf73c414626d30b6
+Only before bed, to help them fall asleep
+
+=== cd6630a59986c20f
+Limited time, a good quality program and an adult nearby is the safe way.
+
+=== 2104cd2337ec5606
+A screen can fully replace play and movement for a child.
+
+=== 038ee61958082811
+A child learns through play, movement and conversation. A screen can add to these, but not replace them.
+
+=== 8b2dba6452fa4e52
+Which screen habits are good? (choose several)
+
+=== f30b1a7c096e0742
+No screen during meals
+
+=== bf24176897b0479a
+No screen for an hour before bed
+
+=== d187373d1edf8651
+Always giving a phone to stop crying
+
+=== 7eb2115bef20108a
+Watching together and talking about what you saw
+
+=== 7e403c2993530862
+A screen should not become a way to calm a child. The other three items are healthy habits.
+
+=== b7c3d453f64fe816
+A safe device for your toddler
+
+=== 21477b574b8db6cb
+## Before you hand over the device
+
+Before you give a phone or tablet to your toddler, set it up once:
+
+1. **Kids mode:** turn on a child profile or restricted mode, so only the apps you choose will open.
+2. **Payments:** turn off in-app purchases and remove any saved bank card.
+3. **Download in advance:** download videos and play them in airplane mode, so there are no ads or links from strangers.
+4. **Lock:** set a screen lock and a PIN for settings that only you know.
+
+> **Remember:** a toddler will press anything by accident. The settings protect them. They are not a ban.
+
+=== a440979c7602a15f
+Which setting matters most before you give your toddler a phone?
+
+=== 3751548d3c18d69f
+Kids mode and turning off in-app purchases
+
+=== e2bd2ebf9809b890
+Turning up the screen brightness
+
+=== 55949b9024dfe962
+Setting the volume to the maximum
+
+=== 12e1a6057d46eb4b
+A limited set of apps and disabled purchases prevent accidental harm.
+
+=== 250a87153efe528c
+Giving a toddler a device with a saved bank card is safe.
+
+=== 1e4e6000d6b375d7
+A toddler can make a paid purchase with one tap. Remove the card.
+
+=== 4147d7285265a5b0
+Match each setting with its benefit.
+
+=== efd807329d00771a
+Turn off in-app purchases
+
+=== 5149a7a9be52652d
+No accidental payments
+
+=== 747e08e9b6fcdf78
+Download in advance and airplane mode
+
+=== 3fbd9ce36e778a5d
+No ads or links from strangers
+
+=== 12b364e3ca5ac591
+A PIN only you know
+
+=== 5410c004d2989a16
+Your toddler cannot change the settings
+
+=== d9c8bf8562ab41bd
+Each setting closes one risk: purchases, ads or accidental changes.
+
+=== 21048e8674c7673c
+Your child's photos and data
+
+=== d7934a02ed483560
+## A child's digital footprint starts at birth
+
+Photos or data that reach the internet can spread as copies, even if you delete them.
+
+**Do not post publicly:**
+- your child's full name and date of birth;
+- the name of the kindergarten or school, uniform, home address;
+- the place where the photo was taken (**geotag**): turn it off in the camera;
+- photos of a child undressed or bathing: never.
+
+**A good habit:** send photos to a private group, check who can see them, and ask relatives to do the same.
+
+> **Remember:** a photo on a "private" page can also be photographed from the screen.
+
+=== 9a68396674f9c6a0
+What should you not post publicly? (choose several)
+
+=== 29cef5e4b4401a86
+The child's full name and date of birth
+
+=== eb40ebb756665b63
+A photo showing the kindergarten name and uniform
+
+=== 7885e7921d90b9d9
+A location tag on a photo (geotag)
+
+=== 79c8edc9fc1a211f
+A photo of a blooming garden without the child
+
+=== 1b35399d3deb04f4
+A name, a date, a kindergarten and a place help someone find a child. A photo of a garden is safe.
+
+=== 6345441245dd1102
+A photo in a private account will never reach strangers.
+
+=== 70c5a581c91fce58
+A photo can be photographed from the screen or forwarded. So think before you post.
+
+=== f41401c6934ffe64
+Grandma wants to post a photo of your toddler on a public page. What is the best way to answer?
+
+=== ef930f1a0aa3e450
+Ask warmly: only in a private group, with no name and no place
+
+=== 9ead8db03f6beaaf
+Say nothing
+
+=== 640f37a8d723117a
+Quarrel and argue
+
+=== 5665f137257b0973
+An agreement is the best protection. Explain the rules kindly.
+
+=== deb0e7452bbaf809
+First safety habits
+
+=== b7a605352f483082
+## Small habits, a big foundation
+
+A child learns rules not from words, but **by watching you**.
+
+- **Sit together.** Open a new app together the first time.
+- **Use the same words.** Every time: "Show me." Your toddler will remember it.
+- **Praise them for showing you.** If they saw something scary and came to you, do not scold them. Then they will come next time too.
+- **Be an example.** Put your phone down during meals.
+
+> **Next step:** when your child turns 5, learn simple rules together on the "5-7 years" path.
+
+=== ff9ff41d7c6e3be6
+Your toddler saw something scary on the screen and showed it to you. What is the best reaction?
+
+=== cdc158340632a2ab
+Praise them for showing you, and comfort them
+
+=== 3aadbba46696bc10
+Scold them and take away the device
+
+=== 2be226cdfe45aa44
+Pay no attention
+
+=== 9cbda507894f2c3b
+If a child is afraid of punishment, next time they will hide it. Praise builds trust.
+
+=== de8067145cb7d04b
+If you put your phone down during meals, it sets an example for your toddler.
+
+=== 0ab8596829c6bb98
+Small children repeat what adults do.
+
+=== ca77070024152e30
+Put the steps in order before opening a new app for your toddler.
+
+=== 1c210a1a29e52b60
+First try the app yourself
+
+=== a1df4f587039143d
+Turn off ads and purchases
+
+=== 2c97409ce4004760
+Open it together with your toddler and watch
+
+=== 36f64eb04c309836
+Set a time and close it together when it ends
+
+=== c26ae1650619b563
+First check it yourself, then set it up, then use it together and limit the time.

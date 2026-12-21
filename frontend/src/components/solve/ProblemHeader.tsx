@@ -23,7 +23,7 @@ const TONE = { 1: ['bg-success', 'text-success'], 2: ['bg-warning', 'text-warnin
 export default function ProblemHeader({ p }: { p: ProblemDetail }) {
   const { lang } = useApp();
   const tr = makeT(lang);
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const root = useRef<HTMLDivElement>(null);
   const level = LEVEL[p.difficulty];
   const [bar, text] = TONE[level];
@@ -39,12 +39,12 @@ export default function ProblemHeader({ p }: { p: ProblemDetail }) {
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-wide text-text-muted">
         <span className="truncate">{p.module_title}</span>
         <span aria-hidden="true" className="h-1 w-1 rounded-full bg-surface-500" />
-        <span className="num">{t(`${p.number}-savol`, `Вопрос ${p.number}`)}</span>
+        <span className="num">{t(`${p.number}-savol`, `Вопрос ${p.number}`, `Question ${p.number}`)}</span>
         {p.module_kind === 'checkpoint' && (
-          <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-[0.6875rem] text-cyan-300">{t('Nazorat ishi', 'Контрольная')}</span>
+          <span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-[0.6875rem] text-cyan-300">{t('Nazorat ishi', 'Контрольная', 'Quiz')}</span>
         )}
       </p>
-      <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label={t('Masala haqida', 'О задаче')}>
+      <ul className="mt-3 flex flex-wrap items-center gap-2" aria-label={t('Masala haqida', 'О задаче', 'About the task')}>
         <li className={`${chip} text-text-secondary`}>
           <span className="grid h-5 w-5 place-items-center rounded-md bg-cyan-400/15 text-cyan-300"><Icon size={13} /></span>
           {tr(TYPE_KEY[p.type])}
@@ -64,7 +64,7 @@ export default function ProblemHeader({ p }: { p: ProblemDetail }) {
           <span className="num">{pointsCount(p.points, lang)}</span>
         </li>
         {p.success_rate !== null && (
-          <li className={`${chip} text-text-secondary`} title={t('Shu masalani yechgan oʻquvchilar ulushi', 'Доля учеников, решивших эту задачу')}>
+          <li className={`${chip} text-text-secondary`} title={t('Shu masalani yechgan oʻquvchilar ulushi', 'Доля учеников, решивших эту задачу', 'Share of learners who solved this task')}>
             <span aria-hidden="true" className="h-1.5 w-12 overflow-hidden rounded-full bg-surface-700">
               <span data-anim="meter" className="block h-full origin-left rounded-full bg-cyan-400" style={{ width: `${Math.max(4, Math.min(100, p.success_rate))}%` }} />
             </span>

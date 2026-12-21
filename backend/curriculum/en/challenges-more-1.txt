@@ -1,0 +1,264 @@
+=== dbd8b4125d1878ac
+Say hello
+
+=== 82915e43339a7e2e
+Write a function `solve(name)`: it returns the string `"Salom, <name>!"`.
+
+=== a0d39653c43da082
+`name` is a non-empty string. The result must be returned with `return`, not printed.
+
+=== 71b0cea0212335c7
+Which number is bigger?
+
+=== ba761487896b6606
+`solve(a, b)` returns the larger of two numbers. If they are equal, it returns that number. Try to solve it with `if`, without the `max` function.
+
+=== d7083174dfaf557b
+`a` and `b` are integers and can be negative.
+
+=== fe2a736e08aaf697
+Which group does the port belong to?
+
+=== 864c9e9a98ccffb9
+`solve(port)` returns a string based on the port number:
+
+- 0-1023: `"system"`
+- 1024-49151: `"registered"`
+- 49152-65535: `"dynamic"`
+- any other number: `"invalid"`
+
+=== 09cd564684e06a6e
+`port` is an integer.
+
+=== 5a97cf08ffe91377
+Unique IP addresses
+
+=== 43f20fe9cd28cbea
+In a log the same IP appears many times. `solve(ips)` returns each address once, **in order of first appearance**.
+
+=== a6a7212e338e2d62
+`0 ≤ len(ips) ≤ 10000`.
+
+=== fc759c7533b4d3be
+Is the card number valid?
+
+=== d11f1c0cbdc8fc1c
+Payment systems catch typos in a number with the Luhn algorithm. `solve(number)` returns `True` if the number is valid, otherwise `False`.
+
+1. Go from right to left.
+2. Multiply every second digit by 2; if the result is more than 9, subtract 9.
+3. The sum of all digits must be divisible by 10.
+
+=== 4911664de27807bb
+`number` is a string of 2-19 digits. The numbers in the tests do not belong to real cards.
+
+=== 7bd353b1357e24ac
+Parse a log line
+
+=== 60c3062bb3c2856b
+The line looks like this: `"2026-03-01 12:00:05 WARN disk is almost full"`. `solve(line)` returns a dictionary with the keys `date`, `time`, `level`, `message`.
+
+=== 26d606aca4fc5e64
+The message may contain spaces. The first three parts are separated by a single space.
+
+=== 6df50355617c4464
+How many events of each level
+
+=== be40b717cd0d612c
+`solve(levels)` returns a dictionary: how many times each level appeared. `"warn"` and `"WARN"` are the same level: write the keys in capital letters.
+
+=== 1b539ffb3c0d0686
+`0 ≤ len(levels) ≤ 10000`.
+
+=== f3cbb79820d2d64d
+The most active addresses
+
+=== 27effd807ea083a7
+`solve(ips, n)` returns the `n` most frequent IPs as pairs `[ip, count]`, most frequent first. If the counts are equal, the one that is smaller alphabetically comes first.
+
+=== 98c594e3e8ec87c0
+`1 ≤ n ≤ 100`. If there are fewer than `n` addresses, return all of them.
+
+=== 4f42b867364267a9
+Detect password guessing
+
+=== 698f9b206d54bb3d
+Write a rule for a SIEM. `solve(events, k, window)` receives pairs `[time, ip]`: these are failed logins, with time in seconds in ascending order. Return, in alphabetical order, all IPs that had at least `k` failures within `window` seconds.
+
+Two events fall into the same window if the time difference is **less than or equal to** `window`.
+
+=== af939851c45590c8
+`0 ≤ len(events) ≤ 10000`, `k ≥ 1`.
+
+=== 81edeb64258a1ef5
+Merge incidents
+
+=== a01c55d49ff70272
+Each alert arrives as an interval `[start, end]`. Overlapping or touching intervals are one incident. `solve(alerts)` returns the merged intervals ordered by start time.
+
+=== fb58c4efdf6fce7b
+`start ≤ end`. Alerts arrive in any order.
+
+=== ad511e4ec09a34b9
+How many hosts are in the network?
+
+=== 671da2ba7bd3c603
+`solve(prefix)` returns how many addresses of an IPv4 network can be given to devices. For example, a `/24` has 254: the network address and the broadcast address do not count.
+
+=== dedbee388b2bf323
+`1 ≤ prefix ≤ 30`.
+
+=== db29e35b12b1d66c
+An IP address as a number
+
+=== a978ea1acdcff38e
+For a computer, an IPv4 address is one 32-bit number. `solve(ip)` returns it: `"0.0.1.0"` → 256.
+
+=== 879dbb26ec6a6f70
+`ip` is a valid IPv4 address.
+
+=== 1db979ae2a944c71
+Are they in the same network?
+
+=== cfa47ed59dcf0c0c
+`solve(ip1, ip2, prefix)` returns `True` if both addresses are in the same network. Addresses are in the same network if their first `prefix` bits match.
+
+=== 58845aa1a77cddfa
+`0 ≤ prefix ≤ 32`, the addresses are valid.
+
+=== 482ec8e5a81eefdf
+Firewall: the first matching rule
+
+=== 56af4a052282efa5
+A firewall reads rules from top to bottom and applies the **first matching** one. A rule is `[action, ip_start, port]`, for example `["allow", "10.0.", 22]`. `ip_start` is what the address begins with (`""` matches any address), and port 0 means any port.
+
+`solve(rules, packets)` returns `"allow"` or `"deny"` as a list, one for each packet `[ip, port]`. If no rule matches, the result is `"deny"`.
+
+=== aec65f6dffd940ce
+There are at most 1000 rules and packets.
+
+=== 4e248e940fa7292a
+Defang a dangerous link
+
+=== c33a215528d1edb1
+In reports, analysts write a malicious link so that it can't be clicked. `solve(url)`: replace `http` with `hxxp` and every dot with `[.]`.
+
+=== 6d2c392894fc6e4d
+`url` starts with `http://` or `https://`. Only the `http` at the start is changed.
+
+=== 728975d1a647f9b6
+Where does the link really lead?
+
+=== e7c73eea7ba014d7
+`solve(url)` returns the host name from the link in lowercase: without the scheme, login, port, path and parameters.
+
+Careful: `https://bank.example@evil.test/` leads to `evil.test`, and everything before `@` is just a login.
+
+=== 7d7e7bcc70043f6f
+`url` always contains `://`. The host consists of letters, digits, dots and hyphens.
+
+=== 0963e787cac21d93
+Look-alike domain
+
+=== 0811cb67ac1f9b1f
+Scammers swap letters for digits: `0`→`o`, `1`→`l`, `3`→`e`, `5`→`s`. If a domain **imitates** one of the trusted ones, `solve(domain, trusted)` returns that trusted domain, otherwise `None`.
+
+If the domain itself is in the list, it is not an imitation.
+
+=== c7dd26ae7f2b6af6
+Case does not matter; `trusted` is written in lowercase.
+
+=== 8daa84fdab0235e5
+Query parameters
+
+=== dd3a5631aecfadfe
+`solve(query)` turns a string like `"id=7&sort=name"` into a dictionary: `{"id": "7", "sort": "name"}`. A value may contain `=`. A parameter without `=` has an empty string as its value. If a key repeats, the last one stays.
+
+=== 07fbfea25196937a
+For an empty string return an empty dictionary. Skip empty pieces (`"a=1&&b=2"`).
+
+=== a15f5bb269975122
+XSS protection: escaping
+
+=== cfb48abdd4907996
+User text must be escaped before it is put on a page. `solve(text)` replaces: `&`→`&amp;`, `<`→`&lt;`, `>`→`&gt;`, `"`→`&quot;`, `'`→`&#39;`.
+
+=== 35588839bb5cb277
+Try without the `html` module. Each character is replaced exactly once.
+
+=== 8893397f84915046
+Escaping the folder
+
+=== dd2391b659f2f7c1
+A site serves files from one folder, and the user sends a path: `"img/../a.txt"`. `solve(path)` returns `True` if the path **never goes outside** the folder, otherwise `False`.
+
+`..` goes up one folder, and `.` and empty parts do nothing. A path that starts with `/` is absolute and is forbidden.
+
+=== 55d078e244df817a
+The separator is only `/`.
+
+=== e9ce77621ce4985f
+Role-based access
+
+=== 69e484fa958f1cd5
+`roles` is a dictionary: role → list of allowed actions. `solve(roles, user_roles, action)` returns `True` if **at least one** of the user's roles allows the action. `"*"` means all actions.
+
+=== bb8330c1e7c35c3a
+A user may have a role that is not in `roles`: it allows nothing.
+
+=== e3784fa2ff84ad1d
+From hex to text
+
+=== 77769c9f2b409738
+`solve(code)` turns a hex string into text: every two characters are the code of one letter. `"48656c6c6f"` → `"Hello"`.
+
+=== 103bb270eca4049b
+The length is even, the characters are `0-9a-fA-F`, and the text contains only Latin letters and punctuation.
+
+=== e0890e5ec31b1208
+Encryption with XOR
+
+=== 8da1ddb8477ab137
+`solve(data, key)` does XOR (`^`) of each number with a number of the key. When the key runs out, it starts again from the beginning. If you encrypt the result with the same key once more, the original data comes back.
+
+=== 5655f1ee1be02410
+Numbers from 0 to 255, the key is not empty.
+
+=== 2805c5da032b483d
+Weak password audit
+
+=== 23b6030006572177
+A company checks its database: passwords are stored as SHA-256 without a salt. `solve(users, common)` receives a dictionary `{name: hash}` and a list of the most popular passwords. Return, in alphabetical order, the users whose password is in the list: they need to change their password.
+
+=== 4a2b32925e205062
+The hash is a lowercase hex string. Use `hashlib`: `hashlib.sha256(text.encode()).hexdigest()`.
+
+=== f1c368a316e7ae2c
+The Vigenère cipher
+
+=== d4b8e1e49392285d
+In the Caesar cipher there is one shift, but in Vigenère it is set by a key word: `a` shifts by 0, `b` by 1, `c` by 2, and so on. `solve(text, key)` encrypts the text.
+
+Only `a-z` and `A-Z` are shifted, and the case is kept. Other characters are not changed and **do not use up the key**.
+
+=== 4ede8226a33952e5
+`key` is a non-empty string of `a-z`.
+
+=== d5880b6bf6c75202
+From a chmod number to rwx
+
+=== 38eb02eb103b7574
+`solve(mode)` turns a three-digit `chmod` number into a string, as in `ls -l`: `"754"` → `"rwxr-xr--"`.
+
+=== 557b4166998cb15e
+`mode` is a string of three digits from 0 to 7.
+
+=== 677c517d78ca5b73
+Who can log in to the system?
+
+=== 187257197ad65d94
+A `/etc/passwd` line: `name:x:uid:gid:comment:home:shell`. `solve(lines)` returns the names of ordinary users in file order: `uid` of at least 1000 **and** a shell that does not end in `nologin` or `false`.
+
+=== e549ef88341ad5c2
+Skip empty lines and lines that start with `#`.
+

@@ -1,0 +1,514 @@
+=== 6905162496566fe6
+## Where text turns into code
+
+The database server receives ready-made SQL text. It does not know which part was written by the programmer and which by the user. See step by step what the same text does in two versions of the code.
+
+```flow
+title: One text, two results
+actors: Attacker, Website, Database
+1x>2: password: ' OR '1'='1 | In the login field they type ali, and in the password field this text.
+2x>3: ... AND pass = '' OR '1'='1' | Dangerous code. The first quote closes the value, and the rest becomes SQL code. AND is evaluated first, so OR makes the whole condition true.
+3x>2: All rows of the table | Usually the site takes the first row. Often that is the administrator account.
+1x>2: The same text again | Now the site uses a parameterized query.
+2=>3: SQL template and the value separately | The database parses the template first. The value arrives later and can no longer become code.
+3=>2: 0 rows | The database looked for a password made of exactly these characters and did not find one.
+```
+
+## Dangerous and correct code
+
+```python
+# Dangerous: text is glued to the query
+sql = "SELECT id FROM users WHERE login = '" + login + "' AND pass = '" + pw + "'"
+cur.execute(sql)
+
+# Correct: the template and the values are passed separately
+sql = "SELECT id FROM users WHERE login = ? AND pass = ?"
+cur.execute(sql, (login, pw))
+```
+
+In the first case `+` stitches the user's text straight into the code. In the second, `?` only marks the place, and the values go to `execute` as the second argument. The example is simplified: a real site stores not the password but its hash.
+
+In the lab, try both modes: first type an ordinary login, then text with a single quote, and see how the SQL changes.
+
+```lab
+sqli
+```
+
+A table or column name can't be passed as a parameter. If the user chooses, for example, a column to sort by, check it against a list of allowed names in the code.
+
+## Traces of an attack and how to reduce the damage
+
+```text
+203.0.113.45 "GET /items?id=7 HTTP/1.1" 200 5120
+203.0.113.45 "GET /items?id=7%27 HTTP/1.1" 500 162
+```
+
+`%27` is a quote inside a URL. A `500` error right after it may mean the quote reached the SQL. If you see such a pair in a log, check the code of that page right away.
+
+The damage depends on the permissions the site uses to connect to the database. Give it only read and write access to its own tables, not an administrator account.
+
+> **A real case.** In October 2015, data of 156,959 customers was stolen from the British company TalkTalk through SQL injection. An investigation showed that the same attacks had happened in July and September, but nobody noticed: the pages were not being monitored. The company was fined 400 thousand pounds.
+
+## Remember and test yourself
+
+- SQLi has one cause: data and code are glued into one text.
+- Parameters are for values, and a list of allowed names is for tables and columns.
+- Minimal database permissions do not fix the bug, but they limit the damage.
+
+```check
+Q: A programmer removes all quotes from the entered text. Why is that not enough?
+A: A numeric field doesn't need a quote at all, for example id = 7 OR 1=1. Also, real names like O'Brien get broken. A parameterized query solves both problems.
+Q: A query was built with an f-string and passed to execute. Is this a parameterized query?
+A: No. An f-string glues the text together before it is sent to the database. The values must go to execute as a separate argument.
+```
+
+=== 2250b49e0802b014
+## How one comment reaches every browser
+
+A browser does not know who wrote the script on a page. If the script is in the HTML that the site sent, the browser runs it as the site's own code.
+
+```flow
+title: Stored XSS and how to stop it
+actors: Attacker, Website, Victim browser
+1x>2: Comment: <script>...</script> | The site saves the comment in the database without processing it.
+3->2: Request for the comments page | The victim did not click any suspicious links. They opened an ordinary page.
+2x>3: HTML with the same script | For the browser this is the site's own code.
+3x>2: Hidden action as the victim | The script can read the page and send requests to the site in the victim's session.
+3->2: Repeated page request | Now the programmer has fixed the place where the output is printed.
+2=>3: &lt;script&gt; as ordinary text | The characters are escaped: the browser shows them but does not run them.
+```
+
+There is also a third kind: **DOM XSS**. The server has nothing to do with it: the dangerous text is inserted into the HTML by the JavaScript on the page itself.
+
+## Dangerous and correct code
+
+```js
+// Dangerous: the text is read as HTML
+box.innerHTML = comment;
+
+// Correct: the text stays text
+box.textContent = comment;
+```
+
+`innerHTML` parses the string as HTML, and tags or event handlers in it may fire. `textContent` prints every character simply as text.
+
+The defense depends on **where** the text is inserted:
+
+| Place | What to do |
+|---|---|
+| Text between tags | Escape `<` and `&` |
+| Attribute value | Put it in quotes and escape |
+| Link in `href` | Allow only addresses that start with `https:` |
+| Formatted text | Clean it with a library such as DOMPurify |
+
+React and Jinja usually escape on their own. But `dangerouslySetInnerHTML` or `|safe` turn this protection off, so when reviewing code, look for them first.
+
+## Samy and backup layers
+
+> **A real case.** In October 2005, Samy Kamkar placed a script in his MySpace profile. Everyone who opened the profile sent him a friend request, and the script copied itself into the visitor's profile too. In less than a day more than a million profiles were affected, and MySpace temporarily shut the site down.
+
+Notice: the script needed neither a password nor the contents of the cookie. It worked inside an open session. So `HttpOnly` prevents stealing the cookie, but it does not remove the XSS itself. The **CSP** header helps block a foreign script. Both are backup layers, and the main defense is correct output.
+
+## Remember and test yourself
+
+- Don't ask "where did the text come from?" Ask "where are we inserting it?"
+- Escape at output, because the same text is used in different places.
+- Check separately every line that turns off a framework's protection.
+
+```check
+Q: A site set the HttpOnly flag on the session cookie. Why is XSS still dangerous?
+A: The script can't read the cookie, but it can read the data on the page and send requests as the user. The browser itself will attach the cookie to those requests.
+Q: A comment is shown both on the site and in a mobile app. Why is it bad to escape it for HTML before saving it to the database?
+A: In the app the text will look broken: characters like &lt; will appear. The database stores the original text, and it is escaped at each place of output by the rules of that place.
+```
+
+=== 10c57a035ccd2730
+## What happens behind a fake page
+
+A modern phishing page does not just record the password. It stands between the victim and the real site and passes everything on at once.
+
+```flow
+title: Why an SMS code may not be enough
+actors: Employee, Fake site, Real site
+2x>1: Email: your account will be blocked | The email rushes them and leads to a fake site.
+1x>2: Login and password | The page looks very much like the real one. Only the domain is different.
+2x>3: The same login and password | The fake site immediately types them into the real one.
+3->1: A 6-digit code by SMS | The code really does come from the real site, so the employee has no doubts.
+1x>2: They enter the code too | The code lives for a few minutes, and a few seconds are enough for the attacker.
+1=>2: The passkey gives no signature | A passkey is tied to the real domain. On another domain the browser does not use it, and there is nothing to trick.
+```
+
+So a code from an SMS or an app protects well when only the password is stolen, but the code too can be entered on a fake site. A **passkey** and a **FIDO2 key** do not allow this.
+
+## How to read an address and email headers
+
+Take the domain from `https://` to the first `/` and read it **from right to left**:
+
+| Address | Real domain |
+|---|---|
+| `https://login.bank.example/vhod` | `bank.example` |
+| `https://bank.example.proverka.example/` | `proverka.example` |
+| `https://proverka.example/bank.example` | `proverka.example` |
+
+If you open the source text of an email, there will be lines like these:
+
+```text
+From: "Bank" <info@bank.example>
+Return-Path: <promo@mailer.example.net>
+Authentication-Results: spf=pass smtp.mailfrom=mailer.example.net;
+  dkim=none; dmarc=fail header.from=bank.example
+```
+
+`spf=pass` is passed only for `mailer.example.net`. The main answer comes from `dmarc=fail`: it is not confirmed that the email was sent on behalf of the bank named in `From`.
+
+## Protection does not rest on one person
+
+```stack
+title: Layers of protection against phishing
+Mail filter | Checks SPF, DKIM and DMARC | Some emails with a forged domain never reach people at all.
+Person | Opens the site themselves, not from a link | Confirms an unexpected request through another channel, for example by a call.
+Login | Passkey or FIDO2 key | Even with a stolen password, logging in through another domain won't work.
+Reporting an attack | One button and no scolding | The first signal helps stop the same emails for other employees.
+```
+
+> **A real case.** In July 2022, Cloudflare employees received fake SMS messages. Three of them entered their passwords, but the attacker could not log in: every login required a hardware key. But a very similar attack did manage to get into the company Twilio.
+
+Already entered your password? Change it right away on the real site, end all sessions and tell the IT department or the bank.
+
+## Remember and test yourself
+
+- The padlock in the browser means only that the channel is encrypted. A fake site can also have HTTPS.
+- If the password manager does not offer a password on a page that looks familiar, stop and check the address.
+- An employee who quickly reports a mistake saves the organization. Don't punish them.
+
+```check
+Q: An email has dmarc=fail but spf=pass. Why does a passed SPF not prove the email is genuine?
+A: SPF checks the technical sender domain (Return-Path). If the attacker sends from their own domain, SPF passes. DMARC compares that domain with the From address that you see.
+Q: A colleague entered a password and an SMS code on a fake page. Why is it not enough just to change the password?
+A: The attacker may already have an open session. You need to end all active sessions and check what changed in the account.
+```
+
+=== 432ce2011467880f
+## Input comes not only from the form
+
+A URL parameter, a cookie, an HTTP header, the name of an uploaded file, JSON from another service: all of this is input. An attacker can change any of these values. Inside the server, a request goes through several checks:
+
+```stack
+title: The path of one value inside the server
+Browser | A quick hint | Shows the user an error right away. It does not count as protection.
+Form | Type, length, format | Is the quantity a whole number? Does the product code look like AAA-0000?
+Meaning | Business rule | You can order from 1 to 20 items. You can't order minus 5 phones.
+Place of use | Parameter or escaping | For SQL, a parameter. For HTML, escaping. This step is needed for checked values too.
+```
+
+## Writing a check
+
+```python
+import re
+
+def read_order(form):
+    qty = int(form["qty"])                # if it is not a number, this raises an error
+    if not 1 <= qty <= 20:
+        raise ValueError("qty")
+    if not re.fullmatch(r"[A-Z]{3}-[0-9]{4}", form["sku"]):
+        raise ValueError("sku")
+    return qty, form["sku"]
+```
+
+`int()` checks the type, and the next condition checks the limits. `re.fullmatch` requires the whole string to match the pattern. `re.match` looks only at the beginning, so it would let through `ABC-1234; something` too.
+
+| Input | Result | Reason |
+|---|---|---|
+| `qty=3`, `sku=ABC-1234` | Accepted | Both rules are met |
+| `qty=-5` | Rejected | A negative quantity would make the total negative too |
+| `qty=3`, `price=1` | `price` is not read | The price is taken from the database, not from the form |
+
+The last row is important: don't ask the user for what the server already knows.
+
+## Why a denylist loses
+
+Take a page for downloading files. The programmer removes `../` from the name. But if you remove `../` from `....//`, `../` is left again. Instead of bans, check the result:
+
+```python
+base = Path("/srv/files").resolve()
+path = (base / name).resolve()       # all ".." are already resolved
+if not path.is_relative_to(base):
+    abort(404)
+```
+
+The code does not ask "which character is bad?" It asks "does the final path lie inside the allowed folder?"
+
+> **A real case.** In December 2021, the Log4Shell vulnerability (CVE-2021-44228) was disclosed in the Log4j library, which is very popular in the Java world. The library read a special expression that landed in the log not as text but as a command. Even a `User-Agent` header with a browser name was enough for the attack, because many programs write it to the log.
+
+## Remember and test yourself
+
+- First describe what is **correct**, and reject the rest.
+- Even a checked value goes into SQL as a parameter, and into HTML escaped.
+- On an error, answer in general words, and write the details to the server log.
+
+```check
+Q: The apostrophe was banned in the name field. Is this good protection against SQL injection?
+A: No. Real names like O'Brien will be rejected, and other fields will stay open. Allow the apostrophe in names, and pass it to SQL as a parameter.
+Q: An uploaded file is called photo.jpg. Does this prove there is a picture inside?
+A: No, the name is written by the user. The server checks the content, limits the size, gives the file a new name and stores it where code is not executed.
+```
+
+=== 93b2f062a8d19720
+## How a hidden form works
+
+The attacker can't log in to your bank and can't read the cookie. One thing is enough for them: that **your browser** sends the request.
+
+```flow
+title: A CSRF attack and the token defense
+actors: Your browser, Bank, Evil site
+1=>2: Login and password | You log in to the bank as usual.
+2=>1: Set-Cookie: sid=... | Now the browser adds this cookie to requests to the bank by itself.
+1->3: A page in the next tab | For example, from a link in an ad or an email.
+3x>1: A hidden form submits itself | The form's address is not the evil site's but the bank's.
+1x>2: POST /transfer + cookie sid | A bank with no protection will accept the request: the cookie is real.
+2=>1: 403: no token | A protected bank requires a token. The evil site can't read it from the bank's page.
+```
+
+The last step rests on the **same-origin policy**: the browser does not let a script from one site read the pages of another. The attacker can make a request be sent, but will see neither the response nor the token.
+
+## What a token looks like in code
+
+```html
+<form method="post" action="/transfer">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <input name="to"> <input name="amount">
+</form>
+```
+
+```python
+@app.post("/transfer")
+def transfer():
+    sent = request.form.get("csrf", "")
+    if not hmac.compare_digest(sent, session["csrf"]):
+        abort(403)
+    ...
+```
+
+The server creates a token, stores it in the session and puts it in the form. When a request arrives, it compares the two values. `compare_digest` stops anyone from guessing the token by comparison timing. In practice, use ready-made protection: Django and Laravel have it, and the main thing is not to turn it off.
+
+## Which SameSite value to choose
+
+```http
+Set-Cookie: sid=8f2c...; Path=/; Secure; HttpOnly; SameSite=Lax
+```
+
+| Value | Is the cookie sent on a request from another site? | When to use |
+|---|---|---|
+| `Strict` | Never, even when clicking an ordinary link | An especially important panel |
+| `Lax` | Only when following a link (GET) | Most sites |
+| `None` | Always, `Secure` is required | A widget for other sites |
+
+Since 2020, Chrome treats a cookie without `SameSite` as `Lax`. Not all browsers do this, so set the value explicitly.
+
+> **A real case.** In 2008, researchers Zeller and Felten of Princeton University described CSRF vulnerabilities on major sites. Among them was the bank ING Direct, where money could be moved out of a customer's account this way. The bank was warned before publication and fixed the bug.
+
+## Remember and test yourself
+
+- CSRF does not read data. It **forces an action** to be done in the user's name.
+- A token and `SameSite` are used together: if one fails, the other remains.
+- If the site has XSS, a script will read the token straight from the page. Close XSS first.
+
+```check
+Q: A site has SameSite=Lax, but an account is deleted by the link GET /delete?id=5. Is the protection enough?
+A: No. When a link on another site is clicked, Lax adds the cookie to a GET request. An action that changes data must go through POST and require a token.
+Q: A mobile app calls the API with an Authorization: Bearer header, without cookies. Is there a CSRF risk?
+A: Usually not. The browser does not add this header to a foreign request by itself. CSRF relies exactly on cookies that are sent automatically.
+```
+
+=== 4ecf43fecf2578d7
+## How a server checks a password
+
+A good server does not know your password. It stores only a **hash**, and at login it calculates it again and compares. Everything depends on what kind of hash it is:
+
+```python
+# Dangerous: a fast hash without salt
+h = hashlib.sha1(pw.encode()).hexdigest()
+
+# Correct: an intentionally slow hash, the salt is added automatically
+ph = PasswordHasher()          # the argon2-cffi library
+h = ph.hash(pw)
+ph.verify(h, pw)               # if it does not match, an error is raised
+```
+
+SHA-1 is very fast: if the database is stolen, a graphics card tries billions of options per second. A **salt** is a random value added to each password, so even identical passwords have different hashes. Argon2 makes every attempt expensive. In 2012, 6.5 million unsalted SHA-1 hashes leaked from LinkedIn, and many of them were quickly cracked.
+
+In the lab, compare bcrypt and fast-hash strings for the same password. Don't enter your real password.
+
+```lab
+password
+```
+
+## A session from start to finish
+
+```flow
+title: Login, work and logout
+actors: Browser, Server, Session store
+1=>2: POST /login: login and password | The password is sent only once, and inside HTTPS.
+2->3: Create a new random ID | The ID from before login is cancelled, so session fixation won't work.
+2=>1: Set-Cookie: sid=8f2c... | The cookie holds only the ID. Who you are and what rights you have is stored on the server.
+1=>2: GET /profile + cookie sid | The browser adds the cookie by itself.
+2->3: Whose sid is 8f2c? | The store returns the user and the session expiry.
+1=>2: POST /logout | The user clicked "Log out".
+2->3: Delete sid 8f2c | Now this ID is useless, even if someone managed to copy it.
+```
+
+## Attacks and countermeasures
+
+The ID of an open session in fact replaces both the password and MFA: whoever has it is "you" for the site.
+
+| Attack | Defense |
+|---|---|
+| Trying leaked passwords on other sites (*credential stuffing*) | MFA, attempt limits, a ban on leaked passwords |
+| Intercepting the cookie on the network | `Secure` and HTTPS on the whole site |
+| A request from another site | `SameSite=Lax` and a CSRF token |
+| Long use of a stolen ID | Idle timeout, asking for the password again for important actions |
+
+On a login error, write "wrong login or password". An answer like "no such login" helps the attacker build a list of existing logins.
+
+> **A real case.** In October 2023, outsiders gained access to the customer support system of the company Okta. HAR files (a recording of browser traffic) uploaded by customers contained live session tokens. With them the attacker took over the sessions of five customers. The lesson: before sending a HAR file, remove cookies and tokens from it.
+
+## Remember and test yourself
+
+- For passwords, Argon2id, scrypt or bcrypt are suitable. SHA-256 is also too fast for this.
+- A session ID comes from a cryptographic random number generator, not from the login or the time.
+- A "Log out of all devices" button must delete all sessions on the server.
+
+```check
+Q: Two users have the same password, but the hashes in the database are different. Is this a mistake?
+A: No, that is how it should be. Each password has its own salt added, so cracking one hash does not reveal the other.
+Q: A user changed their password. Why end the sessions on other devices too?
+A: A password is often changed when a break-in is suspected. The attacker's open session would keep working after the password change, and only cancelling it on the server will stop it.
+```
+
+=== 162eaad0f4f7dce1
+## A difference of one digit
+
+Ali opened his invoice and saw the number `1041` in the address. What happens if he replaces it with `1042`?
+
+```flow
+title: One request, two different servers
+actors: Ali, Server, Database
+1->2: GET /invoices/1041 | Ali is logged in, and his session is real.
+2->1: 200: Ali's invoice | Everything is fine.
+1x>2: GET /invoices/1042 | This is Vali's invoice. The session is still real, so authentication will stop nothing.
+2x>1: 200: Vali's invoice | The vulnerable server asked only "is he logged in?" but not "is this his invoice?"
+2->3: 1042 and owner Ali | The fixed server adds the owner right into the query.
+3->2: 0 rows | Ali has no such invoice.
+2=>1: 404 Not Found | Ali does not even learn that invoice 1042 exists.
+```
+
+## Put the check inside the query
+
+```python
+# Dangerous: who is asking is not taken into account
+row = db.execute("SELECT * FROM invoices WHERE id = ?", (inv_id,)).fetchone()
+
+# Correct: the owner comes from the session, not from the request
+row = db.execute("SELECT * FROM invoices WHERE id = ? AND owner_id = ?",
+                 (inv_id, session["user_id"])).fetchone()
+if row is None:
+    abort(404)
+```
+
+Both queries are parameterized, so there is no SQL injection here. But the first one is still vulnerable. `session["user_id"]` was written by the server itself and can't be replaced through a URL or JSON.
+
+IDOR is only one member of this family:
+
+| Mistake | Example |
+|---|---|
+| Someone else's object (horizontal) | `/invoices/1042` |
+| A function with higher rights (vertical) | An ordinary user calls `POST /admin/users` |
+| An extra field (*mass assignment*) | `"role": "admin"` is added to the JSON of a profile update |
+
+Hiding a button is not protection: a request can be sent without a browser too.
+
+## How to find and stop the mistake
+
+- **Deny by default.** Every new page is closed, and access is granted explicitly.
+- **A test with two accounts.** Write an automated test that, as Ali, requests every one of Vali's objects. The expected answer: 404.
+- **Logs.** If one account requests `1042`, `1043`, `1044` and hundreds more numbers in a row within a minute, that is not a person but a script.
+
+Scanners find such mistakes poorly: the server answers `200`, and from the outside everything looks normal. Only you know who should see what.
+
+> **A real case.** In May 2019, it came out that about 885 million documents were open on the website of the American company First American Financial. Anyone who changed the number in the link saw other customers' bank and mortgage documents, even without a password.
+
+In the OWASP Top 10 list of 2021, mistakes of exactly this type are in first place.
+
+## Remember and test yourself
+
+- Every request raises two questions: who are you, and are you allowed this particular object?
+- Data about the owner and the role is taken only on the server.
+- Reading, changing and deleting must be checked separately.
+
+```check
+Q: A programmer fixed GET /invoices/1042. Why also check DELETE /invoices/1042?
+A: Usually each method is handled by separate code. A check added for reading will not appear in deletion by itself.
+Q: The profile form has no role field. Why can an attacker still make themselves an administrator?
+A: They will build the request by hand and add role to the JSON. If the server writes all the fields it receives to the database, the rights will grow. The solution: a list of fields that are allowed to be changed.
+```
+
+=== f59d6310cd8facb7
+## Reading a site's headers
+
+Check your own site in the terminal (`-I` requests only the headers):
+
+```bash
+$ curl -sI https://shop.example
+HTTP/2 200
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self'; frame-ancestors 'none'
+x-content-type-options: nosniff
+referrer-policy: strict-origin-when-cross-origin
+```
+
+`max-age=31536000` is one year: for all that time the browser itself changes `http://` to `https://`. `'self'` allows only files from the same site. `'none'` means nobody can put the page in a frame. Each header works at its own stage:
+
+```stack
+title: The browser opens a page: which rule works when
+Connection | Strict-Transport-Security | The browser does not send an HTTP request, and starts with HTTPS right away.
+Reading a file | X-Content-Type-Options: nosniff | A file sent as text will not run as a script.
+Building the page | Content-Security-Policy | A script from a source not on the list will not load.
+Frame | frame-ancestors | A foreign site can't overlay a fake button on your page.
+Leaving the page | Referrer-Policy | The other site receives only the domain, not the full URL.
+```
+
+## How to turn on CSP without breaking the site
+
+```text
+Weak:   script-src * 'unsafe-inline'
+Strong: script-src 'self' 'nonce-k3Jx9Qm2'
+```
+
+`*` allows any source, and `'unsafe-inline'` allows any script written right in the HTML. Such a policy hardly protects against XSS. A **nonce** is a random value, new in every response: the server puts it only in its own `<script>` tags, and the attacker does not know it in advance.
+
+1. First turn on `Content-Security-Policy-Report-Only`. The browser blocks nothing and only reports violations.
+2. For a week or two, collect the reports and add the sources you need.
+3. Then switch to the real `Content-Security-Policy`.
+
+Start HSTS with a small `max-age` too (for example, 300). If HTTPS breaks after the one-year value, users won't be able to open the site.
+
+## What a header can stop
+
+> **A real case.** In 2018, foreign code was added to a JavaScript file on the British Airways website. It sent card data from the payment form to the attackers' domain. More than 400 thousand customers were affected, and in 2020 the company was fined 20 million pounds.
+
+The script lay in the site's own file, so `script-src 'self'` would not have stopped it. But CSP also has `connect-src`: it limits where the page may send data. A strict list could have blocked such sending.
+
+HSTS has a limit too: the browser learns the rule only after the first visit over HTTPS. The very first visit is protected by the **preload** list, built into the browser in advance.
+
+## Remember and test yourself
+
+- A header is an instruction to the browser. It will not close a bug on the server.
+- Start CSP in observation mode, then make it mandatory.
+- `frame-ancestors` is the modern way, and `X-Frame-Options` is kept for old browsers.
+
+```check
+Q: A site has CSP, but it lists 'unsafe-inline'. Can a script tag from a comment run?
+A: Yes, it can. unsafe-inline allows all scripts inside HTML. It must be replaced with a nonce or a hash.
+Q: The site already redirects to HTTPS. What does HSTS add?
+A: Before the redirect, one unprotected HTTP request goes out, and it can be intercepted on open Wi-Fi. With HSTS the browser will not send that request at all.
+```

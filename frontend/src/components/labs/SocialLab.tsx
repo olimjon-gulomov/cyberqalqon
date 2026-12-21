@@ -20,66 +20,66 @@ const shudder = ['0px 0px', '-9px 0px', '8px 0px', '-5px 0px', '3px 0px', '0px 0
 export default function SocialLab({ lang, onSolved }: LabProps) {
   const t = pick(lang);
   const TACTICS: Record<Tactic, { name: string; icon: Icon }> = {
-    urgency: { name: t('Shoshiltirish', 'Спешка'), icon: Timer },
-    authority: { name: t('Mansab obroʻsi', 'Авторитет'), icon: Crown },
-    fear: { name: t('Qoʻrquv', 'Страх'), icon: Warning },
-    reciprocity: { name: t('Qarzdorlik hissi', 'Взаимность'), icon: HandHeart },
-    curiosity: { name: t('Qiziqish', 'Любопытство'), icon: Eye },
-    scarcity: { name: t('Kamyoblik', 'Дефицит'), icon: Hourglass },
+    urgency: { name: t('Shoshiltirish', 'Спешка', 'Urgency'), icon: Timer },
+    authority: { name: t('Mansab obroʻsi', 'Авторитет', 'Authority'), icon: Crown },
+    fear: { name: t('Qoʻrquv', 'Страх', 'Fear'), icon: Warning },
+    reciprocity: { name: t('Qarzdorlik hissi', 'Взаимность', 'Reciprocity'), icon: HandHeart },
+    curiosity: { name: t('Qiziqish', 'Любопытство', 'Curiosity'), icon: Eye },
+    scarcity: { name: t('Kamyoblik', 'Дефицит', 'Scarcity'), icon: Hourglass },
   };
   const scenes: Scene[] = [
     {
-      kind: 'call', icon: PhoneCall, tab: t('Bank', 'Банк'), who: t('MyBank xavfsizlik xizmati', 'Служба безопасности MyBank'), sub: '+998 •• ••• 47 12',
+      kind: 'call', icon: PhoneCall, tab: t('Bank', 'Банк', 'Bank'), who: t('MyBank xavfsizlik xizmati', 'Служба безопасности MyBank', 'MyBank security service'), sub: '+998 •• ••• 47 12',
       msgs: [
-        { text: t('Assalomu alaykum! MyBank xavfsizlik xizmati, katta inspektor Rustam Karimov.', 'Здравствуйте! Служба безопасности MyBank, старший инспектор Рустам Каримов.'), tactic: 'authority', p: 20 },
-        { text: t('Kartangizdan hozir 4 200 000 soʻm yechib olinmoqda!', 'С вашей карты прямо сейчас списывают 4 200 000 сум!'), tactic: 'fear', p: 30 },
-        { text: t('Toʻxtatish uchun SMSdagi 6 xonali kodni ayting. Bir daqiqangiz bor!', 'Чтобы остановить, назовите 6-значный код из SMS. У вас минута!'), tactic: 'urgency', p: 35 },
+        { text: t('Assalomu alaykum! MyBank xavfsizlik xizmati, katta inspektor Rustam Karimov.', 'Здравствуйте! Служба безопасности MyBank, старший инспектор Рустам Каримов.', 'Hello! MyBank security service, senior inspector Rustam Karimov.'), tactic: 'authority', p: 20 },
+        { text: t('Kartangizdan hozir 4 200 000 soʻm yechib olinmoqda!', 'С вашей карты прямо сейчас списывают 4 200 000 сум!', '4,200,000 soum is being taken from your card right now!'), tactic: 'fear', p: 30 },
+        { text: t('Toʻxtatish uchun SMSdagi 6 xonali kodni ayting. Bir daqiqangiz bor!', 'Чтобы остановить, назовите 6-значный код из SMS. У вас минута!', 'To stop it, tell me the 6-digit code from the SMS. You have one minute!'), tactic: 'urgency', p: 35 },
       ],
       choices: [
-        { safe: false, text: t('Kodni aytaman, pul ketmasin', 'Назову код, лишь бы деньги не ушли'), result: t('−4 200 000 soʻm', '−4 200 000 сум'), why: t('Bu kod aynan oʻsha toʻlovni tasdiqlaydi. Bank hech qachon SMS kodni soʻramaydi: soʻragan odam bank emas.', 'Этот код как раз подтверждает списание. Банк никогда не спрашивает код из SMS: кто спрашивает, тот не банк.') },
-        { safe: true, text: t('Goʻshakni qoʻyib, karta orqasidagi raqamga oʻzim qoʻngʻiroq qilaman', 'Положу трубку и сам позвоню по номеру с обратной стороны карты'), result: t('Pul joyida', 'Деньги на месте'), why: t('Siz suhbatni ularning kanalidan oʻzingiz bilgan kanalga oʻtkazdingiz. Haqiqiy bank oʻsha raqamda hammasini aytadi.', 'Вы перевели разговор из их канала в тот, который знаете сами. Настоящий банк по этому номеру всё подтвердит.') },
-        { safe: false, text: t('Avval familiyangiz va lavozimingizni ayting', 'Сначала назовите фамилию и должность'), result: t('U darhol aytdi… va yana kodni soʻradi', 'Он сразу назвал… и снова попросил код'), why: t('Ism va lavozimni oʻylab topish oson, ular bu savolni kutgan. Tekshiruv faqat boshqa kanal orqali ishlaydi.', 'Имя и должность легко выдумать, этот вопрос они ждали. Проверка работает только через другой канал.') },
+        { safe: false, text: t('Kodni aytaman, pul ketmasin', 'Назову код, лишь бы деньги не ушли', 'I\'ll give the code, just so the money doesn\'t go'), result: t('−4 200 000 soʻm', '−4 200 000 сум', '−4,200,000 soum'), why: t('Bu kod aynan oʻsha toʻlovni tasdiqlaydi. Bank hech qachon SMS kodni soʻramaydi: soʻragan odam bank emas.', 'Этот код как раз подтверждает списание. Банк никогда не спрашивает код из SMS: кто спрашивает, тот не банк.', 'That code is exactly what confirms the payment. A bank never asks for an SMS code: whoever asks is not the bank.') },
+        { safe: true, text: t('Goʻshakni qoʻyib, karta orqasidagi raqamga oʻzim qoʻngʻiroq qilaman', 'Положу трубку и сам позвоню по номеру с обратной стороны карты', 'I\'ll hang up and call the number on the back of the card myself'), result: t('Pul joyida', 'Деньги на месте', 'Money is safe'), why: t('Siz suhbatni ularning kanalidan oʻzingiz bilgan kanalga oʻtkazdingiz. Haqiqiy bank oʻsha raqamda hammasini aytadi.', 'Вы перевели разговор из их канала в тот, который знаете сами. Настоящий банк по этому номеру всё подтвердит.', 'You moved the conversation from their channel to one you know yourself. A real bank will confirm everything at that number.') },
+        { safe: false, text: t('Avval familiyangiz va lavozimingizni ayting', 'Сначала назовите фамилию и должность', 'First tell me your surname and position'), result: t('U darhol aytdi… va yana kodni soʻradi', 'Он сразу назвал… и снова попросил код', 'He answered at once… and asked for the code again'), why: t('Ism va lavozimni oʻylab topish oson, ular bu savolni kutgan. Tekshiruv faqat boshqa kanal orqali ishlaydi.', 'Имя и должность легко выдумать, этот вопрос они ждали. Проверка работает только через другой канал.', 'A name and position are easy to invent, and they expected this question. Verification works only through another channel.') },
       ],
     },
     {
-      kind: 'chat', icon: TelegramLogo, tab: 'IT', who: 'Jasur | IT Support', sub: t('onlayn', 'в сети'),
+      kind: 'chat', icon: TelegramLogo, tab: 'IT', who: 'Jasur | IT Support', sub: t('onlayn', 'в сети', 'online'),
       msgs: [
-        { text: t('Salom! IT-boʻlimdan Jasur. Direktor pochta serverini bugun tuzatishni buyurdi.', 'Привет! Это Джасур из IT. Директор велел сегодня починить почтовый сервер.'), tactic: 'authority', p: 25 },
-        { text: t('Kompyuteringizga masofadan ulanishim kerak. AnyHelp dasturini oʻrnating: anyhelp-remote.example', 'Мне нужно удалённо подключиться к вашему компьютеру. Установите AnyHelp: anyhelp-remote.example'), p: 15 },
-        { text: t('15:00 gacha ulgurmasak, hisobingiz bloklanadi va xatlar oʻchadi.', 'Если не успеем до 15:00, аккаунт заблокируют, а письма удалятся.'), tactic: 'fear', p: 30 },
-        { text: t('Iltimos, tezroq: navbatda yana 40 kishi bor.', 'Пожалуйста, быстрее: в очереди ещё 40 человек.'), tactic: 'urgency', p: 20 },
+        { text: t('Salom! IT-boʻlimdan Jasur. Direktor pochta serverini bugun tuzatishni buyurdi.', 'Привет! Это Джасур из IT. Директор велел сегодня починить почтовый сервер.', 'Hi! This is Jasur from IT. The director told us to fix the mail server today.'), tactic: 'authority', p: 25 },
+        { text: t('Kompyuteringizga masofadan ulanishim kerak. AnyHelp dasturini oʻrnating: anyhelp-remote.example', 'Мне нужно удалённо подключиться к вашему компьютеру. Установите AnyHelp: anyhelp-remote.example', 'I need to connect to your computer remotely. Install AnyHelp: anyhelp-remote.example'), p: 15 },
+        { text: t('15:00 gacha ulgurmasak, hisobingiz bloklanadi va xatlar oʻchadi.', 'Если не успеем до 15:00, аккаунт заблокируют, а письма удалятся.', 'If we don\'t finish by 15:00, your account will be blocked and your emails deleted.'), tactic: 'fear', p: 30 },
+        { text: t('Iltimos, tezroq: navbatda yana 40 kishi bor.', 'Пожалуйста, быстрее: в очереди ещё 40 человек.', 'Please hurry: there are 40 more people in the queue.'), tactic: 'urgency', p: 20 },
       ],
       choices: [
-        { safe: false, text: t('Dasturni oʻrnatib, ID raqamni yuboraman', 'Установлю программу и пришлю ID'), result: t('Ekraningiz begona qoʻlda', 'Ваш экран в чужих руках'), why: t('Masofaviy kirish dasturi hujumchiga sichqoncha va klaviaturani beradi: u pochta, parollar va bank sahifalarini koʻradi. Haqiqiy IT buni Telegramda soʻramaydi.', 'Программа удалённого доступа отдаёт атакующему мышь и клавиатуру: он видит почту, пароли и банк. Настоящий IT не просит этого в Telegram.') },
-        { safe: true, text: t('IT-boʻlimning ichki raqamiga qoʻngʻiroq qilib tekshiraman', 'Позвоню на внутренний номер IT-отдела и проверю'), result: t('Soʻrov soxta chiqdi', 'Запрос оказался фальшивым'), why: t('Ikkinchi kanal orqali tekshirdingiz: IT bunday soʻrov yubormagan. Bu akkauntni xavfsizlik boʻlimiga xabar qiling, boshqalarga ham yozgan boʻlishi mumkin.', 'Вы проверили по второму каналу: IT такого не присылал. Сообщите об аккаунте в службу безопасности, он мог написать и другим.') },
-        { safe: false, text: t('Oʻrnatmayman, lekin ekranim rasmini yuboraman', 'Ставить не буду, но пришлю скриншот экрана'), result: t('Skrinshotda xatlar va ismlar', 'На скриншоте письма и имена'), why: t('Ekran rasmi ham maʼlumot: ochiq xatlar, hamkasblar ismi, tizim nomlari. Avval tekshiring, keyin yuboring.', 'Скриншот — тоже данные: открытые письма, имена коллег, названия систем. Сначала проверьте, потом отправляйте.') },
+        { safe: false, text: t('Dasturni oʻrnatib, ID raqamni yuboraman', 'Установлю программу и пришлю ID', 'I\'ll install the program and send the ID'), result: t('Ekraningiz begona qoʻlda', 'Ваш экран в чужих руках', 'Your screen is in someone else\'s hands'), why: t('Masofaviy kirish dasturi hujumchiga sichqoncha va klaviaturani beradi: u pochta, parollar va bank sahifalarini koʻradi. Haqiqiy IT buni Telegramda soʻramaydi.', 'Программа удалённого доступа отдаёт атакующему мышь и клавиатуру: он видит почту, пароли и банк. Настоящий IT не просит этого в Telegram.', 'A remote access program gives the attacker your mouse and keyboard: he sees your email, passwords and bank. Real IT does not ask for this in Telegram.') },
+        { safe: true, text: t('IT-boʻlimning ichki raqamiga qoʻngʻiroq qilib tekshiraman', 'Позвоню на внутренний номер IT-отдела и проверю', 'I\'ll call the IT department\'s internal number and check'), result: t('Soʻrov soxta chiqdi', 'Запрос оказался фальшивым', 'The request was fake'), why: t('Ikkinchi kanal orqali tekshirdingiz: IT bunday soʻrov yubormagan. Bu akkauntni xavfsizlik boʻlimiga xabar qiling, boshqalarga ham yozgan boʻlishi mumkin.', 'Вы проверили по второму каналу: IT такого не присылал. Сообщите об аккаунте в службу безопасности, он мог написать и другим.', 'You checked through a second channel: IT sent nothing like this. Report the account to the security team, because it may have written to others too.') },
+        { safe: false, text: t('Oʻrnatmayman, lekin ekranim rasmini yuboraman', 'Ставить не буду, но пришлю скриншот экрана', 'I won\'t install it, but I\'ll send a screenshot'), result: t('Skrinshotda xatlar va ismlar', 'На скриншоте письма и имена', 'The screenshot shows emails and names'), why: t('Ekran rasmi ham maʼlumot: ochiq xatlar, hamkasblar ismi, tizim nomlari. Avval tekshiring, keyin yuboring.', 'Скриншот — тоже данные: открытые письма, имена коллег, названия систем. Сначала проверьте, потом отправляйте.', 'A screenshot is data too: open emails, colleagues\' names, system names. Check first, send later.') },
       ],
     },
     {
-      kind: 'door', icon: Door, tab: t('Eshik', 'Дверь'), who: t('Kurer', 'Курьер'), sub: t('Kirish eshigi · kamera 2', 'Входная дверь · камера 2'),
+      kind: 'door', icon: Door, tab: t('Eshik', 'Дверь', 'Door'), who: t('Kurer', 'Курьер', 'Courier'), sub: t('Kirish eshigi · kamera 2', 'Входная дверь · камера 2', 'Front door · camera 2'),
       msgs: [
-        { text: t('Salom! Kurerman, Dilnoza opaga gul olib keldim.', 'Здравствуйте! Я курьер, принёс цветы для Дилнозы.'), p: 15 },
-        { text: t('Sizga ham qahva olib keldim, oling!', 'И вам кофе захватил, берите!'), tactic: 'reciprocity', p: 35 },
-        { text: t('Qoʻlim band, eshikni ushlab turing-chi, bir daqiqada chiqaman.', 'Руки заняты, придержите дверь, я на минутку.'), tactic: 'urgency', p: 35 },
+        { text: t('Salom! Kurerman, Dilnoza opaga gul olib keldim.', 'Здравствуйте! Я курьер, принёс цветы для Дилнозы.', 'Hello! I\'m a courier, I brought flowers for Dilnoza.'), p: 15 },
+        { text: t('Sizga ham qahva olib keldim, oling!', 'И вам кофе захватил, берите!', 'I brought you a coffee too, take it!'), tactic: 'reciprocity', p: 35 },
+        { text: t('Qoʻlim band, eshikni ushlab turing-chi, bir daqiqada chiqaman.', 'Руки заняты, придержите дверь, я на минутку.', 'My hands are full, please hold the door, I\'ll be just a minute.'), tactic: 'urgency', p: 35 },
       ],
       choices: [
-        { safe: false, text: t('Eshikni ochib, kirgizib yuboraman', 'Открою и пропущу'), result: t('Begona odam ofisda', 'Чужой человек в офисе'), why: t('Bu «tailgating»: kartasiz odam orqangizdan kiradi. Qahva qarzdorlik hissini uygʻotish uchun edi: yaxshilikka yaxshilik qaytargimiz keladi.', 'Это «tailgating»: человек без пропуска проходит за вами. Кофе был нужен, чтобы вы почувствовали себя обязанным.') },
-        { safe: true, text: t('Qabulxonaga qoʻngʻiroq qilaman: Dilnoza oʻzi tushib oladi', 'Позвоню на ресепшен: Дилноза спустится сама'), result: t('Gul pastda kutadi', 'Цветы подождут внизу'), why: t('Muloyim rad etish ham xavfsizlik. Qabul qiluvchi oʻzi tushsa, kurer kimligi ham tekshiriladi.', 'Вежливый отказ — тоже безопасность. Если получатель спустится сам, заодно проверит, кто курьер.') },
-        { safe: false, text: t('Kirgizaman, lekin orqasidan kuzatib turaman', 'Пропущу, но присмотрю за ним'), result: t('Bir daqiqa yetarli boʻldi', 'Минуты хватило'), why: t('Uni doim kuzata olmaysiz: qoʻngʻiroq yoki hamkasb chalgʻitadi. Kartasiz kirish yoʻq, istisnosiz.', 'Уследить не выйдет: отвлечёт звонок или коллега. Без пропуска не проходит никто, без исключений.') },
+        { safe: false, text: t('Eshikni ochib, kirgizib yuboraman', 'Открою и пропущу', 'I\'ll open the door and let him in'), result: t('Begona odam ofisda', 'Чужой человек в офисе', 'A stranger in the office'), why: t('Bu «tailgating»: kartasiz odam orqangizdan kiradi. Qahva qarzdorlik hissini uygʻotish uchun edi: yaxshilikka yaxshilik qaytargimiz keladi.', 'Это «tailgating»: человек без пропуска проходит за вами. Кофе был нужен, чтобы вы почувствовали себя обязанным.', 'This is "tailgating": a person without a pass walks in behind you. The coffee was there to make you feel obliged.') },
+        { safe: true, text: t('Qabulxonaga qoʻngʻiroq qilaman: Dilnoza oʻzi tushib oladi', 'Позвоню на ресепшен: Дилноза спустится сама', 'I\'ll call reception: Dilnoza will come down herself'), result: t('Gul pastda kutadi', 'Цветы подождут внизу', 'The flowers will wait downstairs'), why: t('Muloyim rad etish ham xavfsizlik. Qabul qiluvchi oʻzi tushsa, kurer kimligi ham tekshiriladi.', 'Вежливый отказ — тоже безопасность. Если получатель спустится сам, заодно проверит, кто курьер.', 'A polite refusal is security too. If the recipient comes down herself, she also checks who the courier is.') },
+        { safe: false, text: t('Kirgizaman, lekin orqasidan kuzatib turaman', 'Пропущу, но присмотрю за ним', 'I\'ll let him in but keep an eye on him'), result: t('Bir daqiqa yetarli boʻldi', 'Минуты хватило', 'One minute was enough'), why: t('Uni doim kuzata olmaysiz: qoʻngʻiroq yoki hamkasb chalgʻitadi. Kartasiz kirish yoʻq, istisnosiz.', 'Уследить не выйдет: отвлечёт звонок или коллега. Без пропуска не проходит никто, без исключений.', 'You cannot watch him all the time: a call or a colleague will distract you. No pass, no entry, no exceptions.') },
       ],
     },
     {
-      kind: 'chat', icon: Gift, tab: t('Sovgʻa', 'Приз'), who: t('TechMarket Sovgʻalar', 'TechMarket Подарки'), sub: t('kanal · 12 400 obunachi', 'канал · 12 400 подписчиков'),
+      kind: 'chat', icon: Gift, tab: t('Sovgʻa', 'Приз', 'Prize'), who: t('TechMarket Sovgʻalar', 'TechMarket Подарки', 'TechMarket Gifts'), sub: t('kanal · 12 400 obunachi', 'канал · 12 400 подписчиков', 'channel · 12,400 subscribers'),
       msgs: [
-        { text: t('Tabriklaymiz, Aziza! Siz yangi smartfon yutdingiz!', 'Поздравляем, Азиза! Вы выиграли новый смартфон!'), p: 15 },
-        { text: t('Sovgʻalar tugayapti: faqat 3 ta qoldi!', 'Призы заканчиваются: осталось всего 3!'), tactic: 'scarcity', p: 30 },
-        { text: t('Yetkazish uchun 25 000 soʻm toʻlang: techmarket-gift.example/olish', 'Оплатите доставку 25 000 сум: techmarket-gift.example/poluchit'), p: 15 },
-        { text: t('Yana bir sirli quti ham bor, ichida nima borligini koʻring…', 'А ещё есть таинственная коробка, посмотрите, что внутри…'), tactic: 'curiosity', p: 20 },
+        { text: t('Tabriklaymiz, Aziza! Siz yangi smartfon yutdingiz!', 'Поздравляем, Азиза! Вы выиграли новый смартфон!', 'Congratulations, Aziza! You won a new smartphone!'), p: 15 },
+        { text: t('Sovgʻalar tugayapti: faqat 3 ta qoldi!', 'Призы заканчиваются: осталось всего 3!', 'Prizes are running out: only 3 left!'), tactic: 'scarcity', p: 30 },
+        { text: t('Yetkazish uchun 25 000 soʻm toʻlang: techmarket-gift.example/olish', 'Оплатите доставку 25 000 сум: techmarket-gift.example/poluchit', 'Pay 25,000 soum for delivery: techmarket-gift.example/poluchit'), p: 15 },
+        { text: t('Yana bir sirli quti ham bor, ichida nima borligini koʻring…', 'А ещё есть таинственная коробка, посмотрите, что внутри…', 'There is also a mystery box, see what is inside…'), tactic: 'curiosity', p: 20 },
       ],
       choices: [
-        { safe: false, text: t('Havola orqali 25 000 soʻm toʻlayman', 'Оплачу 25 000 сум по ссылке'), result: t('Karta maʼlumoti ketdi', 'Данные карты ушли'), why: t('«Sovgʻa uchun toʻlov» klassik firibgarlik: summa kichik, lekin sahifa karta raqami va CVV ni oladi.', '«Оплата за приз» — классика мошенничества: сумма маленькая, но страница забирает номер карты и CVV.') },
-        { safe: true, text: t('Doʻkonning rasmiy saytini oʻzim ochib tekshiraman', 'Сам открою официальный сайт магазина и проверю'), result: t('Bunday aksiya yoʻq', 'Такой акции нет'), why: t('Havolani bosmasdan, manzilni oʻzingiz yozib tekshirdingiz. Haqiqiy yutuq uchun pul soʻralmaydi.', 'Вы не нажали ссылку, а сами ввели адрес. За настоящий выигрыш денег не просят.') },
-        { safe: false, text: t('Faqat sirli qutini ochib koʻraman, toʻlamayman', 'Только открою коробку, платить не буду'), result: t('Yuklandi: gift_box.apk', 'Скачан файл gift_box.apk'), why: t('Qiziqish ham tuzoq: «faqat qarash» uchun bosilgan havola zararli fayl yoki soxta kirish sahifasini ochadi.', 'Любопытство — тоже ловушка: ссылка «просто посмотреть» открывает вредный файл или фальшивый вход.') },
+        { safe: false, text: t('Havola orqali 25 000 soʻm toʻlayman', 'Оплачу 25 000 сум по ссылке', 'I\'ll pay 25,000 soum through the link'), result: t('Karta maʼlumoti ketdi', 'Данные карты ушли', 'Card details were stolen'), why: t('«Sovgʻa uchun toʻlov» klassik firibgarlik: summa kichik, lekin sahifa karta raqami va CVV ni oladi.', '«Оплата за приз» — классика мошенничества: сумма маленькая, но страница забирает номер карты и CVV.', '"Pay for a prize" is a classic scam: the amount is small, but the page takes the card number and CVV.') },
+        { safe: true, text: t('Doʻkonning rasmiy saytini oʻzim ochib tekshiraman', 'Сам открою официальный сайт магазина и проверю', 'I\'ll open the shop\'s official site myself and check'), result: t('Bunday aksiya yoʻq', 'Такой акции нет', 'There is no such promotion'), why: t('Havolani bosmasdan, manzilni oʻzingiz yozib tekshirdingiz. Haqiqiy yutuq uchun pul soʻralmaydi.', 'Вы не нажали ссылку, а сами ввели адрес. За настоящий выигрыш денег не просят.', 'You did not click the link but typed the address yourself. A real prize never asks for money.') },
+        { safe: false, text: t('Faqat sirli qutini ochib koʻraman, toʻlamayman', 'Только открою коробку, платить не буду', 'I\'ll only open the box, I won\'t pay'), result: t('Yuklandi: gift_box.apk', 'Скачан файл gift_box.apk', 'Downloaded file gift_box.apk'), why: t('Qiziqish ham tuzoq: «faqat qarash» uchun bosilgan havola zararli fayl yoki soxta kirish sahifasini ochadi.', 'Любопытство — тоже ловушка: ссылка «просто посмотреть» открывает вредный файл или фальшивый вход.', 'Curiosity is a trap too: a link to "just look" opens a harmful file or a fake sign-in.') },
       ],
     },
   ];
@@ -162,7 +162,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
   return (
     <div ref={rootRef} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="min-w-0">
-        <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t('Vaziyatlar', 'Ситуации')}>
+        <div className="flex gap-2 overflow-x-auto pb-1" aria-label={t('Vaziyatlar', 'Ситуации', 'Scenarios')}>
           {scenes.map((sc, k) => {
             const I = sc.icon;
             return (
@@ -183,7 +183,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
                 <span className="grid h-16 w-16 place-items-center rounded-full bg-cyan-500/15 text-cyan-300"><PhoneCall size={30} weight="duotone" /></span>
               </span>
               <span className="mt-1 font-semibold text-text-primary">{s.who}</span>
-              <span className="num text-sm text-text-muted">{s.sub} · {t('kiruvchi qoʻngʻiroq', 'входящий звонок')}</span>
+              <span className="num text-sm text-text-muted">{s.sub} · {t('kiruvchi qoʻngʻiroq', 'входящий звонок', 'incoming call')}</span>
             </div>
           )}
           {s.kind === 'chat' && (
@@ -191,7 +191,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cyan-500/20 font-bold text-cyan-300"><SceneIcon size={20} weight="duotone" /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-text-primary">{s.who}</span>
-                <span className="block text-xs text-text-muted">{typing ? t('yozmoqda…', 'печатает…') : s.sub}</span>
+                <span className="block text-xs text-text-muted">{typing ? t('yozmoqda…', 'печатает…', 'typing…') : s.sub}</span>
               </span>
               <TelegramLogo size={20} weight="duotone" className="text-cyan-400" />
             </div>
@@ -219,7 +219,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
               );
             })}
             {typing && (
-              <span className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-surface-800 px-3.5 py-3" aria-label={t('yozmoqda', 'печатает')}>
+              <span className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-surface-800 px-3.5 py-3" aria-label={t('yozmoqda', 'печатает', 'typing')}>
                 {[0, 1, 2].map(d => <span key={d} className="typing-dot h-1.5 w-1.5 rounded-full bg-text-muted" style={{ animationDelay: `${d * 0.15}s` }} />)}
               </span>
             )}
@@ -236,7 +236,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
         <div className="mt-4 md:mt-3">
           {!choice && !typing && (
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-text-primary">{t('Nima qilasiz?', 'Что вы сделаете?')}</p>
+              <p className="text-sm font-semibold text-text-primary">{t('Nima qilasiz?', 'Что вы сделаете?', 'What will you do?')}</p>
               {s.choices.map((c, k) => (
                 <button key={k} type="button" onClick={() => choose(k)} className="min-h-11 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-left text-sm text-text-primary transition-colors hover:border-cyan-400 hover:bg-cyan-500/20">{c.text}</button>
               ))}
@@ -244,10 +244,10 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
           )}
           {choice && (
             <div className="flex flex-col items-start gap-3">
-              <Note tone={choice.safe ? 'good' : 'bad'}><strong>{choice.safe ? t('Xavfsiz qaror.', 'Безопасное решение.') : t('Manipulyatsiya ishladi.', 'Манипуляция сработала.')}</strong> {choice.why}</Note>
+              <Note tone={choice.safe ? 'good' : 'bad'}><strong>{choice.safe ? t('Xavfsiz qaror.', 'Безопасное решение.', 'Safe decision.') : t('Manipulyatsiya ishladi.', 'Манипуляция сработала.', 'The manipulation worked.')}</strong> {choice.why}</Note>
               {choice.safe
-                ? i < scenes.length - 1 && <Button size="sm" onClick={() => open(i + 1)}>{t('Keyingi vaziyat', 'Следующая ситуация')}</Button>
-                : <Button size="sm" variant="secondary" onClick={retry}>{t('Qaytadan urinish', 'Попробовать ещё раз')}</Button>}
+                ? i < scenes.length - 1 && <Button size="sm" onClick={() => open(i + 1)}>{t('Keyingi vaziyat', 'Следующая ситуация', 'Next scenario')}</Button>
+                : <Button size="sm" variant="secondary" onClick={retry}>{t('Qaytadan urinish', 'Попробовать ещё раз', 'Try again')}</Button>}
             </div>
           )}
         </div>
@@ -256,7 +256,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
 
       <aside className="flex flex-col gap-5">
         <div className="rounded-lg bg-surface-800 p-4">
-          <p className="text-sm font-semibold text-text-primary">{t('Bosim oʻlchagichi', 'Датчик давления')}</p>
+          <p className="text-sm font-semibold text-text-primary">{t('Bosim oʻlchagichi', 'Датчик давления', 'Pressure gauge')}</p>
           <svg aria-hidden="true" viewBox="0 0 120 70" className="mx-auto mt-2 w-44">
             <path d="M10 62 A50 50 0 0 1 35 18.7" fill="none" strokeWidth="9" className="stroke-success" opacity="0.7" />
             <path d="M35 18.7 A50 50 0 0 1 85 18.7" fill="none" strokeWidth="9" className="stroke-warning" opacity="0.7" />
@@ -266,12 +266,12 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
             </g>
             <circle cx="60" cy="62" r="5" fill="rgb(var(--text-primary))" />
           </svg>
-          <p role="status" className={`num text-center text-sm font-semibold ${gaugeTone}`}>{pressure}% · {pressure > 66 ? t('shoshiltirishyapti', 'на вас давят') : pressure > 33 ? t('bosim oshmoqda', 'давление растёт') : t('xotirjam', 'спокойно')}</p>
-          <p className="mt-1 text-center text-xs text-text-muted">{t('Usulni nomlasangiz, bosim pasayadi.', 'Назовите приём, и давление спадёт.')}</p>
+          <p role="status" className={`num text-center text-sm font-semibold ${gaugeTone}`}>{pressure}% · {pressure > 66 ? t('shoshiltirishyapti', 'на вас давят', 'you are being pressured') : pressure > 33 ? t('bosim oshmoqda', 'давление растёт', 'pressure is rising') : t('xotirjam', 'спокойно', 'calm')}</p>
+          <p className="mt-1 text-center text-xs text-text-muted">{t('Usulni nomlasangiz, bosim pasayadi.', 'Назовите приём, и давление спадёт.', 'Name the tactic and the pressure drops.')}</p>
         </div>
 
         <div>
-          <p className="text-sm font-semibold text-text-primary">{t('Qaysi usullarni sezdingiz?', 'Какие приёмы вы заметили?')} <span className="num font-normal text-text-muted">{named}/{tactics.length}</span></p>
+          <p className="text-sm font-semibold text-text-primary">{t('Qaysi usullarni sezdingiz?', 'Какие приёмы вы заметили?', 'Which tactics did you notice?')} <span className="num font-normal text-text-muted">{named}/{tactics.length}</span></p>
           <div className="mt-2 flex flex-wrap gap-2">
             {ORDER.map(k => {
               const I = TACTICS[k].icon;
@@ -283,17 +283,17 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
               );
             })}
           </div>
-          {miss && <p role="status" className="rise-in mt-2 text-sm text-danger">{t(`«${TACTICS[miss].name}» bu suhbatda yoʻq. Har bir xabarni qayta oʻqing.`, `«${TACTICS[miss].name}» в этом разговоре нет. Перечитайте каждое сообщение.`)}</p>}
+          {miss && <p role="status" className="rise-in mt-2 text-sm text-danger">{t(`«${TACTICS[miss].name}» bu suhbatda yoʻq. Har bir xabarni qayta oʻqing.`, `«${TACTICS[miss].name}» в этом разговоре нет. Перечитайте каждое сообщение.`, `"${TACTICS[miss].name}" is not in this conversation. Re-read each message.`)}</p>}
         </div>
 
-        <Tasks label={t('Topshiriqlar', 'Задания')} items={[
-          { done: allSafe, text: t(`Har bir vaziyatda xavfsiz qaror (${safe.size}/${scenes.length})`, `Безопасное решение в каждой ситуации (${safe.size}/${scenes.length})`) },
-          { done: found.size === total, text: t(`Barcha bosim usullarini nomlang (${found.size}/${total})`, `Назовите все приёмы давления (${found.size}/${total})`) },
+        <Tasks label={t('Topshiriqlar', 'Задания', 'Tasks')} items={[
+          { done: allSafe, text: t(`Har bir vaziyatda xavfsiz qaror (${safe.size}/${scenes.length})`, `Безопасное решение в каждой ситуации (${safe.size}/${scenes.length})`, `A safe decision in every scenario (${safe.size}/${scenes.length})`) },
+          { done: found.size === total, text: t(`Barcha bosim usullarini nomlang (${found.size}/${total})`, `Назовите все приёмы давления (${found.size}/${total})`, `Name all the pressure tactics (${found.size}/${total})`) },
         ]} />
 
         {allSafe && (
           <div ref={sumRef} className="rise-in rounded-lg border border-border p-4">
-            <p className="text-sm font-semibold text-text-primary">{t('Siz tanigan usullar', 'Приёмы, которые вы распознали')}</p>
+            <p className="text-sm font-semibold text-text-primary">{t('Siz tanigan usullar', 'Приёмы, которые вы распознали', 'Tactics you recognized')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {ORDER.map(k => {
                 const c = scenes.filter((_, si) => has(k, si)).length;
@@ -301,7 +301,7 @@ export default function SocialLab({ lang, onSolved }: LabProps) {
                 return c > 0 && <span key={k} data-chip className="inline-flex items-center gap-1.5 rounded-full bg-warning/15 px-2.5 py-1 text-sm font-semibold text-warning"><I size={14} weight="duotone" /> {TACTICS[k].name} <span className="num text-text-muted">×{c}</span></span>;
               })}
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-text-secondary">{t('Hamma vaziyatda bitta qoida ishladi: bosim sezilsa, toʻxtang va oʻzingiz bilgan boshqa kanal orqali tekshiring.', 'Во всех случаях сработало одно правило: почувствовали давление — остановитесь и проверьте через другой, знакомый вам канал.')}</p>
+            <p className="mt-3 text-sm leading-relaxed text-text-secondary">{t('Hamma vaziyatda bitta qoida ishladi: bosim sezilsa, toʻxtang va oʻzingiz bilgan boshqa kanal orqali tekshiring.', 'Во всех случаях сработало одно правило: почувствовали давление — остановитесь и проверьте через другой, знакомый вам канал.', 'One rule worked in every case: if you feel pressure, stop and check through another channel that you know.')}</p>
           </div>
         )}
       </aside>

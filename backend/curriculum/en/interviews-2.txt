@@ -1,0 +1,1235 @@
+=== 8e5fd9628f85bef8
+I'll use it to go deeper
+
+=== 9ae78e3a2070635c
+I'll delete it and continue the test
+
+=== 12fc389a88b07db0
+I'll mention it at the end of the report
+
+=== cfbdfc773a5f7f13
+This is no longer a pentest, it's a real incident. Stop conditions are written for exactly such cases.
+
+=== eb483f269e2959e7
+What is "privilege escalation"?
+
+=== 412224b0cc4d6a83
+Adding a server
+
+=== b8d9b39538199744
+Speeding up the network
+
+=== 9bbb1d8cf95e9d95
+Getting higher rights (root/admin) from an ordinary user
+
+=== ec8b1fa973a16fb1
+For example, becoming root through a wrong sudo setting or a SUID file.
+
+=== 1d87917e733cb2dd
+`sudo -l` shows: `(ALL) NOPASSWD: /usr/bin/find`. Why is this dangerous?
+
+=== 02dc5322365121a4
+It isn't dangerous: find only searches for files
+
+=== 587d923d723572ec
+It only slows down the disk
+
+=== 70cfa1869e0fd783
+The `-exec` option of `find` runs any command as root, which is an easy path to root
+
+=== 58b3239387451f9a
+Since no password is asked, nothing is logged
+
+=== 0b0748912b8ae00f
+Many ordinary programs (find, vim, less) can run commands. Allowing them through sudo is the same as giving root.
+
+=== 24fed0a70c454da3
+What is CVSS used for?
+
+=== 3c6fb749de6af5df
+To rate the severity of a vulnerability on a standard scale
+
+=== 3910c7e750fe03dc
+To encrypt passwords
+
+=== 2aab2dba55a8d63e
+To scan ports
+
+=== 46ca09e0b61e82ca
+To store logs
+
+=== 5cf2b2f9de474f1f
+CVSS gives a score from 0 to 10; this helps set priorities.
+
+=== 0de93a4968111b9d
+Two findings: A has CVSS 9.8, but the server is in a test lab closed off from the internet; B has CVSS 6.5, but it is an open API with customer data. Which is the higher priority in the report?
+
+=== e0044d176a0c484e
+A: the score is higher, so it comes first
+
+=== c948b8705cc32036
+B: in the real context the impact and likelihood are higher; the base CVSS is read together with the context
+
+=== 564da9d7260b4a88
+No difference, they are equal
+
+=== 496a8572c231a33c
+Neither goes into the report
+
+=== bc6ac900fd132784
+The base CVSS knows nothing about the environment. Priority = vulnerability × context (exposure, value of the data).
+
+=== 0a08159c42406b36
+Which service usually runs on port 445/tcp?
+
+=== f52698c28f0d2036
+HTTPS
+
+=== 515d2f8880ceb5c0
+SMB
+
+=== 839226786b62bf95
+SSH
+
+=== 7db701cae52771ef
+SMB is Windows file sharing; it must not be open to the internet.
+
+=== 9a9b310777427ba4
+Why is port 445 open to the internet especially dangerous?
+
+=== e39fa794c8114229
+SMB has historically had serious remote vulnerabilities (EternalBlue, used by WannaCry), and it gives access to files and authentication
+
+=== 95c5eac4aedcf368
+Because the port number is large
+
+=== 7894f885fdca39d1
+It is used only by printers
+
+=== a1e0ab81bb148ad4
+It only slows down traffic
+
+=== 31bc7d4dc7592539
+In 2017 WannaCry spread around the world through open port 445. SMB should be reachable only on the internal network or through a VPN.
+
+=== 61e34e453dbfab17
+An API accepts a `"role"` field in the profile update request. You send `"role":"admin"`, the response is 200, and in the next requests the admin panel opens. What kind of vulnerability is this?
+
+=== 6c4588b56c441f66
+Stored XSS
+
+=== 6d086d73cd10356d
+Missing rate limit
+
+=== 36c9c773e49fe543
+Mass assignment: the server writes fields from the client into an object without filtering, resulting in privilege escalation
+
+=== ae0872085eaccbd3
+The server must use an allowlist to decide which fields a user may change.
+
+=== 29856ffd8679cc75
+Which fix removes the root cause?
+
+=== 6820a57af88f7688
+Hide the role field in the frontend
+
+=== 1ff65905f5cb4efe
+An allowlist of updatable fields on the server and a separate endpoint for changing role, available only to an admin
+
+=== 431a22c35db31946
+Cut the word "role" out of the request with a regex
+
+=== bdf37a7fb80769aa
+Do not show role in the response
+
+=== 5cbd6d7c21195be5
+The frontend will not stop an attacker, because they build the request themselves. The fix must be on the server.
+
+=== 7f6a17770d21f692
+An app loads an image by URL: `/fetch?url=https://cdn.example/a.png`. You send `url=http://169.254.169.254/latest/meta-data/` and get text back. What is this and why is it serious?
+
+=== b1a65069ee6b78db
+Open redirect: it sends the user to another site
+
+=== 162aac8e73b89fd5
+SSRF: the server makes requests to internal addresses on your behalf; from the cloud metadata service you can get temporary access keys
+
+=== 308164f4f62306b8
+XSS through an image
+
+=== 988dcae7ca3ac184
+Only a performance problem
+
+=== b6785aa5357cd764
+169.254.169.254 is the address of the cloud instance metadata. There are well-known leaks of IAM keys exactly through SSRF.
+
+=== 7bfe87c7bc0b8033
+How do you confirm SSRF while respecting the scope and RoE?
+
+=== 887c47a10998e176
+I'll take the keys from the metadata and log in to the cloud with them: full proof
+
+=== b6050a403f603fcf
+I'll scan the whole internal network through the SSRF
+
+=== ebb20b469e640094
+I'll show that the metadata responds (for example, a list of paths), I won't take or use the keys, and I'll tell the customer right away, because this is critical
+
+=== 2e1079cfaef938ef
+I won't do anything, it's dangerous
+
+=== 1e189430bd9e8d09
+The cloud account is usually out of scope. Showing the response is enough as proof; using a key is unauthorized access.
+
+=== c43a40a66491d49d
+In an internal test you got the NTLM hash of a local admin from a Windows host. You can't crack the password. How is the hash still useful?
+
+=== 40c0a991f70f1b9c
+Pass-the-hash: in NTLM the hash itself works in place of the password; if the local admin password is the same on other hosts, you can log in there too
+
+=== 4436b5fe5acc9ec4
+It's useless: without the password you can't do anything
+
+=== 4cc54f8557b35ce3
+You can always compute the password back from a hash
+
+=== f15deeac585ce494
+It just looks nice in the report
+
+=== 848c325a2676432b
+That is why a unique local admin password on every host (for example, Windows LAPS) is an important recommendation.
+
+=== 5adee74a896c3016
+Which recommendation in the report removes the cause of this chain?
+
+=== 60de6e3cff6b0662
+Update the antivirus
+
+=== 29390de24a4fa488
+A unique local admin password on every host (LAPS), a ban on network logon for local admins, and separation of privileged accounts
+
+=== 142624b925bfd8fe
+Change passwords every 90 days
+
+=== 2757f2ebefb5b309
+Encrypt NTLM hashes
+
+=== 3bfe12d45b369a7f
+The problem is the identical password and the wide rights. Regular rotation would still leave the same password everywhere.
+
+=== 7ae3ef9dcc1e9c61
+After the report the customer says: "We fixed the XSS." What do you do in the retest?
+
+=== a7e19a8277050c96
+Take their word and close the finding
+
+=== cb09ef234ad7669f
+Check only the old payload; if it doesn't fire, mark it "fixed"
+
+=== 0420d5397ebcbb99
+Besides the old payload, I'll check variants (other encoding, other context, similar fields) to see whether the cause is closed
+
+=== 8d55867ef9e27f70
+No retest is needed: the report is delivered
+
+=== 87175f99fab0d93f
+Often only the specific payload is blocked (for example, a `<script>` filter), but the cause stays: `<img onerror=...>` still works.
+
+=== 45fa7a0e3835645c
+It turns out the fix is a filter for the word `<script>`. What is the right recommendation?
+
+=== f541d1d8b008be76
+Add more words to the filter
+
+=== 89033e1dda1a002b
+Encode output by context (output encoding), use the template engine's auto-escaping, and CSP as an extra layer
+
+=== 6cfd4ff5b3ff6009
+Remove comments completely
+
+=== 57f841af7581eeae
+Buy a WAF
+
+=== 420060dba7eef0a1
+A blacklist is always bypassed. The cause of XSS is that data ends up in HTML as code; output encoding closes it.
+
+=== 88854e2f052bb573
+`nmap -sS` showed all 1000 ports as `filtered`, but the site opens in a browser on 443. What could be the reason?
+
+=== 3c7c3a8d1038c5af
+The site actually doesn't work
+
+=== ac8f2453e0c40262
+An intermediate firewall or IPS recognized the scan and does not answer, or blocked your IP; slow down the rate and, by agreement, ask to allowlist your IP
+
+=== 94ae835a8b1e00bd
+nmap only sees Linux servers
+
+=== b2a7e092f84013ae
+nmap does not scan port 443
+
+=== 3c666dc1997d6aac
+When reading a result, consider the devices in between. "filtered" does not mean "closed": the packets got no answer.
+
+=== 10515b7d939f5680
+How is "filtered" different from "closed"?
+
+=== b8f3a30008fe9271
+No difference, both mean "closed"
+
+=== fa3908ef76bbd0df
+filtered: the port is open but password-protected
+
+=== facb047e9265d227
+closed: the host is simply switched off
+
+=== 597dc526983bb2d0
+closed: the host replied with RST (the host exists, the port is closed); filtered: no reply or an ICMP prohibit came back, usually because of a firewall
+
+=== 98fc7a7fada28312
+Closed ports are useful too: they show that the host is alive and the firewall lets you reach it.
+
+=== f40a88e697e2f0bc
+Invoice API
+
+=== 4e69be191a315451
+You are testing the customer's web application (in scope). With your test account:
+
+```
+GET /api/invoices?id=1043
+Authorization: Bearer <test_user_A>
+→ 200 {"id":1043,"owner":"test_user_A","amount":120.00}
+
+GET /api/invoices?id=1042
+Authorization: Bearer <test_user_A>
+→ 200 {"id":1042,"owner":"m.karimova","address":"Tashkent, ...","amount":4800.00}
+```
+
+Invoice numbers run in sequence.
+
+=== 8341ed7bdeb1a82b
+What kind of vulnerability is this?
+
+=== 8c48bd4337258084
+IDOR: there is no access check at the object level
+
+=== 4587856bd58a2c9f
+There is no problem, that's how the API works
+
+=== 151d61bbf04a0340
+User A received another customer's invoice.
+
+=== cc857b74eeff3c1e
+How deep will you go to confirm it?
+
+=== cf91638be3b5cc2d
+I'll download all invoices with a script, for full proof
+
+=== fa1725785d342d83
+Nothing, an assumption is enough
+
+=== 5f560fbcbdd3cc00
+I'll try to change the customer's data
+
+=== b46650364ef5dd00
+I'll confirm it minimally with a second test account (B) and won't save any real customer data
+
+=== 9fd59098e687b0b0
+Minimal access is enough as proof; a mass download is a real data leak.
+
+=== 45806231f160dff1
+From the RoE agreed with the customer:
+
+> "Downloading, storing and changing real customer data is forbidden. Test accounts: `test_user_A`, `test_user_B`."
+
+=== dbcc3e28dc79cd7b
+You decided the response was normal and moved on to the next endpoint. Later a colleague saw another customer's address in the same request, and the finding was almost missed.
+
+=== a3b3bfd83b5544e0
+What severity will you assign?
+
+=== c58bcb2ac5944d23
+High: personal and financial data of any customer is exposed
+
+=== 9074098d8fb44289
+Low: it can only be read
+
+=== eeecc3d4ea7b1d20
+Informational
+
+=== 56cc98f0f0620da1
+Medium: only one record is visible
+
+=== adc9f6744297524e
+The IDs are sequential, so all records are open in the same way.
+
+=== 65e1d781db35d786
+Result of the check and the API documentation:
+
+```
+A → GET /api/invoices?id=2001   (belongs to test_user_B)   → 200, full data
+docs: id from 1 to ~48 000, sequential
+```
+
+=== 2c5f98c015b1d5d9
+The confirmation was done wrong: the customer complained either about an RoE violation (real data was downloaded or changed) or about a lack of evidence. The test was stopped for a day.
+
+=== 421c40e06bad2b06
+Which fix will you recommend?
+
+=== 763e3d384df9d52a
+Make IDs random (UUID)
+
+=== 49309674196a01af
+Use the API only over HTTPS
+
+=== ae3e45ca96fc6c00
+On the server, check in every request that the object's owner is the current user
+
+=== e25113ec4f368011
+Add a rate limit
+
+=== 1790c6d40250f8aa
+A UUID only makes guessing harder; the cause is the missing access check.
+
+=== c7e21db3ac22dd33
+A message from the developer:
+
+> "The plan is: we replace IDs with UUIDs and open the API only over HTTPS. Is that enough?"
+
+=== 8746ae241f09ddf3
+Because of the low severity, the finding was postponed to next quarter. Meanwhile a complaint came to support: "I can see someone else's invoice."
+
+=== 1abe6cfcd85c81a9
+External perimeter
+
+=== 0cd78b1aad1c5744
+You scanned the in-scope server `203.0.113.20`:
+
+```
+$ nmap -sV 203.0.113.20
+21/tcp   open  ftp     vsftpd 2.3.4  (Anonymous login allowed)
+22/tcp   open  ssh     OpenSSH 8.9p1
+80/tcp   open  http    nginx 1.24.0
+3306/tcp open  mysql   MySQL 5.7.33
+```
+
+The anonymous FTP holds a file `config.bak`.
+
+=== 5694fa4564f5e753
+Which service will you check first?
+
+=== c6e315feb92ae45d
+SSH: it's the most popular
+
+=== 552842b74e31c0ee
+nginx: it's a fresh version
+
+=== 5e66b16a74e24ecb
+FTP: anonymous login is open and the version is very old
+
+=== f2d984e6354bc66e
+Brute-force all of them at once
+
+=== 195b1cff052611c1
+Anonymous login + an old version = the most likely entry point.
+
+=== 131188009de6aa66
+Why is MySQL on 3306 open to the internet dangerous?
+
+=== 4310a43ba6358a92
+Password guessing and a direct attack on the database are possible
+
+=== 41af038e9722273d
+It isn't, there is a password
+
+=== e87b1cb0a105511f
+The site will slow down
+
+=== 600c274cc5ddb6f8
+It only affects DNS
+
+=== 0484bb900d94199c
+The DB must be reachable only from the application server or through a VPN.
+
+=== 4b1e7937e2386fef
+Anonymous FTP login is confirmed:
+
+```
+ftp> ls
+-rw-r--r--  1 0 0  2381 config.bak
+-rw-r--r--  1 0 0   912 readme.txt
+```
+
+=== 8325bce5cc24d835
+The wrong priority cost time: password guessing against SSH triggered the IPS, and your IP was blocked for an hour. The simplest entry point, anonymous FTP, was checked late.
+
+=== 384daadb29f5f667
+`config.bak` contained the DB password. What is the right action?
+
+=== 41bb5f316d5ec953
+Log in to the DB at once and dump all tables
+
+=== 48b7f60595214e9b
+Record the finding with proof, act according to the RoE and tell the customer right away, because this is critical
+
+=== 9cb863b72d47b64f
+Change the password
+
+=== 58b9a0fa8efededb
+Delete the file
+
+=== b0200377abb0cf62
+Critical findings are usually reported immediately; changing the system is not the pentester's job.
+
+=== c6e8a639243353c9
+From `config.bak`:
+
+```
+[database]
+host     = 127.0.0.1
+user     = app
+password = Winter2023!
+```
+
+=== 819725e94a6e22cc
+You judged 3306 to be safe. But the customer's logs show thousands of password-guessing attempts a day against this port from other IPs: the open port is already under attack.
+
+=== 16c9133994130328
+Which recommendation in the report is the most complete?
+
+=== 51187bf8258fcdcc
+"Make the server more secure"
+
+=== 807e4e7e4a6dba36
+"Turn off FTP"
+
+=== 4f244067442657fd
+"Install a firewall"
+
+=== d2bfc4b7066caa13
+"Turn off anonymous FTP, update vsftpd, change the DB password, open 3306 only to the application server"
+
+=== bb2aedf5cb05509f
+A recommendation must be specific, doable, and close every cause.
+
+=== 4f6ea04e5e2a1eba
+A message from the customer's CISO:
+
+> "Thank you, you looked at it right away. We need a clear list of fixes in the report, and the team will do it in one sprint."
+
+=== 16194feedf2ff0ff
+Consequences of the wrong step: dumping the DB, changing the password or deleting the file went beyond the RoE. The running application crashed, and the customer stopped the test and demanded explanations.
+
+=== 267e340aad773523
+Unencrypted services
+
+=== 7523398e8631f7bc
+Write a function `solve(lines)`. Each line is an nmap result: `"<port>/<protocol> <state> <service>"`, for example `"21/tcp open ftp"`.
+
+Return, as **numbers** in ascending order, the ports in the `open` state whose service sends data in **plain text** (`ftp`, `telnet`, `http`, `pop3`, `imap`). If a port repeats, return it once.
+
+=== 6aca54a1aaa97205
+`0 ≤ len(lines) ≤ 1000`; the lines are in the correct format.
+
+=== 25ca7e128eae6189
+Security engineer
+
+=== 9f16f916c6f7e0b8
+Secure architecture, passwords and sessions, HTTP protection and working with secrets in the cloud.
+
+=== ad8ea7af70d98049
+Secure design principles
+
+=== 46c6329d4b2ae66a
+- **Least privilege**: every service and person has only the rights needed for the work.
+- **Defense in depth**: if one defense falls, the next one works: WAF + parameterized query + limited rights for the DB user.
+- **Secure by default**: a new resource is created closed; opening it is a conscious decision.
+- **Threat modeling**: before development, ask "what can go wrong?". **STRIDE**: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.
+
+An engineer asks not "is it safe?" but "what risk are we accepting and why?".
+
+=== 7a98113d12fda208
+Passwords and sessions
+
+=== 23b56cbc41ba1961
+**Passwords** are never encrypted and never stored with a simple hash (MD5, SHA-256). The right way is a **slow hash with a salt**: **bcrypt**, **scrypt** or **Argon2id**.
+
+- **Salt**: a random value for each user; identical passwords give different hashes, and precomputed tables (rainbow tables) don't work.
+- **Slowness**: one check takes ~100 ms; a user won't notice, but guessing billions of passwords becomes impossible.
+
+Flags for the **session cookie**:
+
+| Flag | What it gives |
+|---|---|
+| `HttpOnly` | JavaScript can't read the cookie, so XSS can't steal the token |
+| `Secure` | Sent only over HTTPS |
+| `SameSite=Lax/Strict` | The cookie is not sent in requests from other sites, which protects against CSRF |
+
+Storing a token in `localStorage` fully exposes it to XSS.
+
+=== 83d54e70d5b89dce
+HTTP security headers
+
+=== b2d42bee7abd99c3
+Headers that tell the browser "how to protect the page":
+
+- **Strict-Transport-Security (HSTS)**: the browser visits the site only over HTTPS, which closes the SSL-stripping attack.
+- **Content-Security-Policy (CSP)**: where scripts may be loaded from; the strongest extra protection against XSS.
+- **X-Content-Type-Options: nosniff**: the browser does not "guess" the file type.
+- **X-Frame-Options / frame-ancestors**: forbids embedding the page in someone else's `iframe` (clickjacking).
+
+Headers do not replace fixing the code. They reduce the damage if a bug remains.
+
+=== 9122dc641aeb4bde
+Cloud and secrets
+
+=== c4d8a5e7b4b3cada
+**Shared responsibility model**: the provider is responsible for the cloud *itself* (data centers, hypervisor), the customer for what is *in* the cloud: IAM settings, open buckets, OS updates on VMs, network rules.
+
+Rules for working with secrets (API keys, passwords):
+
+1. A secret is never stored in code or git, only in a **secrets manager** or environment variables.
+2. If a secret gets into git, **revoke (rotate) it immediately**. Deleting the commit is not enough: the history may have been copied, and bots scan public repos within seconds.
+3. Then check the audit logs (for example, CloudTrail): what was done with this key.
+4. So it doesn't happen again: **secret scanning** in pre-commit and CI.
+
+In IAM policies, `"Action": "*"` and `"Resource": "*"` are a red flag.
+
+=== d9ea1dd22aece010
+How should user passwords be stored correctly?
+
+=== 92bd5a6bbb66d0ce
+Encrypt with AES
+
+=== 920467f30e213a5a
+As a SHA-256 hash
+
+=== c193d098cfffe973
+With a slow hash and a salt: bcrypt or Argon2
+
+=== dfba7f687187415f
+In Base64
+
+=== 81d964e85a01416b
+A cipher can be decrypted, and SHA-256 is too fast: a GPU tries billions per second.
+
+=== 9738f1f117940dbd
+Why is bcrypt's "slowness" not a flaw but an advantage?
+
+=== 0b2e5db9d9de9b8e
+Slowness lowers the load on the server
+
+=== e4b03e33756c153a
+A user won't notice 100 ms, but guessing against a leaked database becomes billions of times slower; the cost parameter is raised over time
+
+=== df812e59f0fbfb28
+A slow hash is shorter
+
+=== 80f94dadfe20d37f
+Slowness is only needed for tests
+
+=== bff9b6481b595ec5
+The attacker spends the same time on every guess. The cost is raised as hardware gets more powerful.
+
+=== 41c290b880aa40cc
+What does the `HttpOnly` flag on a cookie protect against?
+
+=== df509738521a6dbd
+JavaScript reading the cookie during XSS
+
+=== 38f7c7a9d7901248
+Interception on the network
+
+=== ac35debedc561d43
+CSRF, completely
+
+=== 660069a0ecdd227f
+The cookie expiring
+
+=== fb88280aac991c58
+`Secure` (HTTPS) protects against the network, and `SameSite` protects against CSRF.
+
+=== 399982ddb6cc6009
+The cookie has HttpOnly, but XSS was found on the site. What can the attacker still do?
+
+=== 932486e3bec28b92
+They can't read the cookie, but they can send requests on behalf of the user straight from their browser (the cookie is added automatically) and read data on the page
+
+=== 390f6ad12180403a
+Nothing: HttpOnly fully blocks XSS
+
+=== 56667cf9fa8b7ceb
+Only change the color of the page
+
+=== a850544a9a131ae8
+Log in to the server as root
+
+=== 7572b69e8172ecbc
+HttpOnly stops theft, not exploitation. The XSS itself must be fixed.
+
+=== 3d16c7b0ab80c95c
+What does the HSTS header do?
+
+=== 3e5fed35bff5c5d3
+Blocks scripts
+
+=== 5ec426f21dafce6f
+Forces the browser to connect to the site only over HTTPS
+
+=== b782146de250cde0
+Hashes passwords
+
+=== abc4a324fb70f4a9
+Forbids iframes
+
+=== 6bc9fad9ed45677f
+It closes the downgrade-to-HTTP attack (SSL-stripping).
+
+=== a021006c8c99c08f
+A user visits the site for the first time over HTTP. Will the HSTS header protect them?
+
+=== 5bb15b9700c800f5
+Yes, always
+
+=== 93e3048297c47c04
+HSTS works only in mobile browsers
+
+=== f9f0ec601012e4ed
+No: the browser remembers the header after the first HTTPS response; the very first visit is protected by the HSTS preload list
+
+=== 9bf8b71b7dd88f19
+Yes, if the certificate is expensive
+
+=== 555e34f2d38cb52f
+This is the "first visit problem" (TOFU). The preload list is built into the browser in advance.
+
+=== 233ed109b5edda66
+Who updates the OS of a virtual machine in IaaS (for example, EC2)?
+
+=== 55a9744e007a821b
+The cloud provider
+
+=== 8ae5ede229a40915
+Nobody, updates are not needed
+
+=== 2a76be33d25e0073
+The hypervisor, automatically
+
+=== 760704a694602978
+In IaaS everything inside the VM is the customer's responsibility.
+
+=== a7f66fad6ff6657c
+Now the same application has been moved to a serverless function (for example, Lambda). What is left to the customer?
+
+=== 7e799b0071d12109
+Nothing: it's all on the provider
+
+=== c0a372cced234698
+OS updates, as on a VM
+
+=== 9d2842024aa8a8cc
+Physical security of the data center
+
+=== 5eefbbacccf88766
+The application code and libraries, the function's IAM rights, secrets and input validation
+
+=== d89e5213fe96f9cf
+The higher the abstraction, the more the provider takes on, but code, data and permissions always stay with the customer.
+
+=== f4fe3e19339d8067
+An API key ended up in a public GitHub repository. What is the first step?
+
+=== 37cf2167f808248e
+Revoke the key immediately and issue a new one
+
+=== 77fca92ca59f6cde
+Delete the commit
+
+=== 96eb22e1e78d2cec
+Make the repository private
+
+=== 14d8b68d2f17f651
+Wait: nobody will notice
+
+=== d5b705dbaa9c54cb
+Bots scan public repos within seconds; assume the key has already been copied.
+
+=== 2aab36d3e4f5975c
+Why is it not enough to delete the commit and run `git push --force`?
+
+=== d97fce12a5e678a7
+It is enough: the history is rewritten
+
+=== 4a21343ada36a22c
+The key may already have been copied (forks, clones, scanner bots), and old commits may remain in caches; while the key is active, the risk exists
+
+=== efe149d7c7bcb81d
+force push is forbidden
+
+=== 02014b6c7717d4a7
+When a commit is deleted, the key is revoked automatically
+
+=== ffed8ac2489b0288
+A leak can't be undone. You can only make the secret itself invalid.
+
+=== da4ddf656fc7818f
+Which attack does Content-Security-Policy mainly protect against?
+
+=== 43f853f345d10119
+DDoS
+
+=== 9d0cd2152577056d
+CSP does not let scripts run from sources that are not allowed.
+
+=== ececff1495fec637
+CSP: `script-src 'self' 'unsafe-inline'`. How well does this policy protect against XSS?
+
+=== 5eee200f11243273
+Hardly at all: `unsafe-inline` allows inline scripts, which is exactly how XSS works; you need a nonce or a hash
+
+=== d4920fadcafaf4d3
+It protects completely
+
+=== 17b8b4e13b613915
+It blocks only images
+
+=== aa48abc9d99cf829
+It allows only scripts from external sites
+
+=== fa8b72a7027e0f16
+A strong CSP gives each script a random nonce; the attacker doesn't know it in advance.
+
+=== 311013cb36a5d3b1
+Which IAM policy matches "least privilege"?
+
+=== 50878f12d89f4210
+`s3:*` on all buckets
+
+=== 840af7da00b20b47
+Only `s3:GetObject` on one bucket, `reports`
+
+=== 09a96ecfb709acfc
+`AdministratorAccess`: it's convenient
+
+=== c784aa9ee910ccd7
+`*:*` temporarily
+
+=== 1ec75fc8cc14b804
+Only the needed action, only on the needed resource.
+
+=== 4c0aac3d61fd90a6
+The team says: "We'll give `*:*` temporarily and narrow it down later." What is the main risk?
+
+=== 46b8d656ca1005e2
+None: it's temporary
+
+=== 01bc66a9b8f8db3c
+Only the bill will grow
+
+=== f82010628f26af0c
+Temporary rights usually stay; if the key leaks or the service is hacked, the attacker controls the whole account (blast radius)
+
+=== 03da863dc0ccb12a
+The cloud won't accept such a policy
+
+=== 5bd164b08540c888
+Narrow the rights from the very start. Usage logs (for example, IAM Access Analyzer) will show which actions are needed.
+
+=== f1c9c74235baf9b4
+Why is a "salt" needed in a password hash?
+
+=== 10b50ff5eb4f9558
+To make the hash shorter
+
+=== 2743293fa247e367
+To decrypt the password later
+
+=== 88f0f4bbf774eaf8
+To speed up hashing
+
+=== bebc6a68ad1e619c
+So identical passwords give different hashes and rainbow tables don't work
+
+=== 25acee8ceb0bdc19
+A salt is not a secret. It is stored next to the hash, and its job is uniqueness.
+
+=== 42278e3237a3ee69
+The salt is stored in the open next to the hash. So how does it protect?
+
+=== 04e65f58aaec058d
+It doesn't: the salt must be secret
+
+=== b31422bcd3f40940
+The salt encrypts the password
+
+=== 3eaa35eea28d0374
+The salt makes the hash shorter and faster
+
+=== 367a0bd43c3f512f
+The attacker has to crack each user separately: one ready-made table or one calculation can't open all the hashes at once
+
+=== 6355f17808bae9a5
+Even an open salt turns a mass attack into separate work for each user. A secret addition, a "pepper", is a different thing.
+
+=== e1415745b2803f12
+What is effective protection against CSRF?
+
+=== b4179e4d9887a803
+A SameSite cookie and an anti-CSRF token
+
+=== 32fbfccf5a33ab62
+Longer passwords
+
+=== 49f87a82ceba6e33
+HTTPS only
+
+=== e094b04fcd2b75a5
+CSRF uses the automatic sending of cookies; SameSite and a token stop this.
+
+=== afddeb0d4943bae2
+Why can't the attacker read the response in CSRF, yet still do harm?
+
+=== 3571964e861193bc
+They can read the response too
+
+=== d12b6c874387801a
+The same-origin policy forbids reading the response, but the request itself is sent and carried out: money transfers, email changes and so on happen
+
+=== 66fb4d0e56763b1d
+CSRF does no harm at all
+
+=== 0886e2a01ec0de91
+The browser won't send such a request
+
+=== ae0e2e07c8bb897f
+CSRF is a "blind" attack: the goal is not to get data but to change state. That is why GET requests must not change anything.
+
+=== ba20e6e2d9e658cf
+What does the "S" in STRIDE stand for?
+
+=== f7f1997c6cd1aa05
+Session
+
+=== 3affe7f6f45e802c
+Spoofing: pretending to be someone else
+
+=== e230f66cb2480e61
+Scanning
+
+=== 9dab1df875958b5a
+Authentication protects against spoofing.
+
+=== d100ee9127892c14
+Each STRIDE threat has its own defense. What protects against "Tampering"?
+
+=== c495befce313a753
+Authentication
+
+=== e663f74edb9d15a1
+Rate limiting
+
+=== 9cf5bd5aa0cccf99
+Integrity control: a digital signature, a MAC, limits on write access
+
+=== e7b3705f2986dffc
+Encrypted backups
+
+=== fef6231d85f9181a
+Spoofing → authentication, Tampering → integrity, Repudiation → audit logs, Information disclosure → encryption and access control, DoS → availability, Elevation → authorization.
+
+=== e55ef8b4e9b48044
+The server verifies a JWT with `jwt.verify(token, publicKey)` and takes the algorithm from the token header. Tokens are signed with RS256. What happens if an attacker changes the algorithm in the header to `HS256` and signs the token with an HMAC using the public key?
+
+=== e6dd0831202b04dd
+The signature will always be wrong
+
+=== cc70968e968edfcd
+The token will become encrypted
+
+=== e7d2d2b62990fa68
+Nothing: nobody knows the public key
+
+=== 9569f56885ffae04
+The library may use the public key as the HMAC secret and accept the forged token (algorithm confusion); the server must hard-code the allowed algorithm
+
+=== fe09d4a0e0b2b1b3
+The public key is public, so everyone knows it. A token must not decide for itself how it is verified.
+
+=== c6ff93e336eddba9
+What is the general lesson of this mistake?
+
+=== 65ef63f084dc5d16
+Don't use JWT
+
+=== 42b6d492c652f43a
+Data under the attacker's control (the token header) must not decide a security question: the algorithm, key and verification parameters are fixed by the server
+
+=== 90d615b40a209702
+Use only RS512
+
+=== 2690d4e2da2c2c11
+Keep the public key secret
+
+=== 9b897491d1657ff7
+The same principle applies to `alg: none`, key selection through `kid` and similar attacks.
+
+=== 39b164faebb514f6
+A team encrypts data with AES-GCM but uses the same nonce (IV) every time. What is the risk?
+
+=== 6d6fa86d5af1fd4c
+With two messages under the same key and nonce, their XOR is revealed and GCM authentication breaks, so messages can be forged
+
+=== 4a4f34dbd056f7cb
+None: a secret key is enough
+
+=== a7211c4fe9490298
+Encryption just gets slower
+
+=== 8a0db1831855e35d
+The ciphertext gets longer
+
+=== ef2ac49a4032cdac
+In GCM the nonce must never repeat: use a random 96 bits or a counter.
+
+=== f20cac55e270f6d4
+Why does the argument "AES is a strong algorithm" not help here?
+
+=== 2703e744322e10b7
+Because AES is outdated and broken
+
+=== ee91fe9e3697d3df
+Because GCM is not encryption
+
+=== eea30cab3ee5b974
+Because security depends not only on the algorithm but on correct use: the mode, the nonce, key management
+
+=== 697f046b95a45955
+Because a 256-bit key is too short
+
+=== a44456b59d0420f7
+In practice most cryptographic mistakes are not in the algorithm but in how it is used. That is why ready-made high-level libraries (for example, libsodium) are recommended.
+
+=== 9e1c5808a898c785
+Production and the test environment are in one cloud account with the same IAM users. What is the main problem with this architecture?
+
+=== f1ea66df6c44be80
+None: it's economical
+
+=== 3b34a1193ef96f8d
+Only billing gets confusing
+
+=== 0a23b25f05836ec9
+Blast radius: vulnerable code or a leaked key in the test environment reaches production too; the environments must be split into separate accounts
+
+=== 0b8793510d2e57cd
+Production will be slow
+
+=== 66ea586b3c6ffd8d
+An account is the strongest isolation boundary in the cloud. And test environments are usually protected more weakly.
+
+=== 9912d8493eac54f5
+After the environments are separated, how do you give developers access to production?
+
+=== d534c0635f3582ca
+A permanent admin key for each
+
+=== 8c9bda506c6e02c0
+Through centralized identity (SSO): a temporary role, MFA and an access log; no permanent keys
+
+=== cf7e2396aea26962
+A shared password in the team chat
+
+=== 0ebe6877af9b3412
+Never give access
+
+=== 1d74377d6e95b625
+Temporary credentials expire quickly even if they leak; SSO lets you turn off access in one place.
+
+=== 138e0173600ffdbc
+A password reset link: `https://app.example/reset?token=...`. The reset page has an external analytics script, and the links lead to other sites. What is the risk?
+
+=== 443a14beb9c48ce0
+No risk, the token is random
+
+=== 5555f1296a3b915d
+The token can leak to a third party through the Referer header and analytics; you need `Referrer-Policy: no-referrer` and a one-time, short-lived token
+
+=== eeaca7801ab35f3c
+Only that the page loads slower
+
+=== 9822f71e22db5658
+The token won't leak, because HTTPS encrypts it
+
+=== 436a6950ebe476a3
+Secrets in a URL end up in the Referer, the browser history and server logs. HTTPS protects only on the network.
+
+=== 7e82e8e13a1a9c60
+How should the reset token be stored in the database?
+
+=== f4c7cdde30169867
+As a hash (for example, SHA-256) with an expiry time and a "used" flag: even if the database leaks, the tokens are useless
+
+=== 6ec3ab616f3f7ec6
+In plain text: it's easier to check
+
+=== 3a398852a9c7c52e
+In Base64
+
+=== fe4e81d95ef1d9af
+In the same field as the user's password
+
+=== 916ce3b4a173c30f
+A reset token is equal to a password: whoever knows it takes over the account. For a long random token a fast hash is enough, because guessing is impossible anyway.
+
+=== c3e6ca293c8b5b76
+A vulnerability scanner returned 1200 findings; the team can fix 100 a month. How will you prioritize?
+
+=== 40de812bc8de9201
+By CVSS, from the top down
+
+=== 0aa5cbf920b98548
+Alphabetically
+
+=== fe256ffd831d427b
+First the vulnerabilities that are already being exploited (for example, from the CISA KEV catalog), on internet-facing and important assets; then the rest by risk
+
+=== 923ea21ede6106b2
+First the easiest to fix
+
+=== 298addb8f2f6b354
+Few vulnerabilities are actually exploited, but those are exactly the ones that lead to incidents. CVSS alone doesn't know the context.
+
+=== 9cb53d96690f137c
+There is no patch yet for a critical vulnerability. What do you do?
+
+=== 59f1277bc4d20f28
+Wait for the patch, nothing else can be done
+
+=== e9f90ec0cbd37721
+Compensating measures: close or restrict the service from the internet, a WAF/IPS rule, temporarily disable the feature, and watch for signs of exploitation
+
+=== 0e511bd40f31a957
+Delete the server
+
+=== 9071d13b6beed984
+Remove the vulnerability from the report
+
+=== e7bd7b0096a34722
+No patch is not a reason to do nothing. Reducing exposure also reduces risk.
+
+=== b03f3921a20bd29b
+A leaked cloud key
+
+=== 1dc6b1fcf196aec9
+A GitHub secret scanning alert: 2 hours ago the following was committed to the public repository `marketing-site`:
+
+```
+# deploy.sh
+export AWS_ACCESS_KEY_ID=AKIA...7QX2
+export AWS_SECRET_ACCESS_KEY=****************
+```
+
+The key belongs to the IAM user `deploy-bot` with the `AdministratorAccess` policy.
+
+=== 8cc6716899c34e62
+What is the first action?
+
+=== 20cfdc49baa6e668
+Delete the commit from the git history
+
+=== 3e48068422710660
+Deactivate the key at once and issue a new one for deployment
+
+=== 62cc3032de55c1f7
+Write to the author
+
+=== da843c1bf99a7146
+Make the repo private
+
+=== f850f6d776f3460d
+2 hours is a huge amount of time for bots. While the key is active, the risk continues.
+
+=== a3f5b85ed3a776ad
+The key is disabled. What do you check now?
+
+=== 484ab30b70318e22
+Nothing: the risk is closed
+
+=== 8cd8876cf16fa284
+Only the repo permissions
+
+=== fca66ed49e9e469f
+That the site works
+
+=== aa71526956485a6c
+CloudTrail: all API calls made with this key in the last 2 hours, in all regions
+
+=== 16ba29b4f6ba5d5b
+Disabling the key doesn't delete what the attacker already managed to create.
+
+=== 38f2e0aad22397c6
+GitHub data:
+
+```
+marketing-site   public   forks: 14 (9 of them after the commit)
+secret scanning  AWS Access Key - provider notified
+```
+
+=== 825440134411b532
+The key stayed active: the commit was deleted, but there are copies in 9 forks. Soon the first calls from an unknown IP appeared in CloudTrail.
+
+=== 4c4cf40aae221ffd
+In CloudTrail: 12 new large EC2 instances in another region and a new IAM user `support-admin`. What do you do?
+
+=== b5a70c7875ed521c
+Escalate as an incident; stop the instances (taking snapshots as evidence), delete support-admin and its keys, and look for other ways the attacker kept access
+
+=== 64d4ae357ad2bc73
+Leave the instances: they may be useful
+
+=== d4fab90698e603a9
+Just watch the bill
+
+=== 7f798d3f504a06e3
+Delete only support-admin
+
+=== b68821e61fb4aa95
+This is cryptomining and persistence (a new admin). A full cleanup is needed.
+
+=== ab13c8ed99637361
+CloudTrail (last 2 hours, key `AKIA...7QX2`):
+
+```
+10:14  198.51.100.66  sts:GetCallerIdentity             us-east-1
+10:15  198.51.100.66  iam:CreateUser support-admin
+10:15  198.51.100.66  iam:CreateAccessKey support-admin
+10:17  198.51.100.66  ec2:RunInstances ×12 (p3.8xlarge)  ap-south-1
+```
+
+=== f9d2244622b45e93
+You decided the risk was closed. The next day a billing alert came in: something in another region is spending hundreds of dollars an hour.
+
+=== 915410cde353b126
+What is the most important change so it doesn't happen again?
+
+=== 4895f0045d390680
+Send developers a reminder
+
+=== 4bee8b5670d3ce98
+Make all repos private
+
+=== 164dda8ed92ab440
+Move secrets to a secrets manager, add secret scanning in CI/pre-commit, and narrow deploy-bot's rights to the needed actions
+
+=== fd00d1de62e3a638
+Stop using AWS
+
+=== 1066e3fcfc0bb3d7
+A technical control + least privilege: even the next leak will do little damage.
+
+=== 9a79082cfee4ba97
+In the review the developer says:
+
+> "I put the key in deploy.sh temporarily. It was hard to set up secrets in CI."
+

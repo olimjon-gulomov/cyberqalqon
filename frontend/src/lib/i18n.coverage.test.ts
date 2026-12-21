@@ -28,7 +28,7 @@ function walk(dir: string, out: string[] = []): string[] {
     if (statSync(full).isDirectory()) {
       if (name === 'node_modules') continue;
       walk(full, out);
-    } else if (/\.(ts|tsx)$/.test(name) && !name.endsWith('.test.ts') && name !== 'i18n.ts') {
+    } else if (/\.(ts|tsx)$/.test(name) && !name.endsWith('.test.ts') && name !== 'i18n.ts' && name !== 'i18n.en.ts') {
       // i18n.ts is the dictionary itself: `key: 'value'` there would be read
       // as a usage of the value, so it is never scanned.
       out.push(full);

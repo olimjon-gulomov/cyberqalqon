@@ -1,7 +1,7 @@
 {
   "name": "CyberQalqon",
   "short_name": "CyberQalqon",
-  "description": "Kiber xavfsizlikni oʻrganish — oʻzbek va rus tilida",
+  "description": "Kiber xavfsizlikni oʻrganish: oʻzbek, rus va ingliz tilida",
   "id": "./",
   "start_url": "./",
   "scope": "./",

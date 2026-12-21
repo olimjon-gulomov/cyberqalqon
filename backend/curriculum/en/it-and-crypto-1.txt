@@ -1,0 +1,881 @@
+=== 4406016f4b58b9bc
+Hashing and encryption: what is the difference
+
+=== 5694ef33d5986b34
+## Hashing and encryption: what is the difference
+
+Both actions change data, but their goals are completely different:
+
+- **Hash** - one-way: the data produces a short "fingerprint", but the data cannot be recovered from the fingerprint.
+- **Encryption** - reversible: plaintext → ciphertext → the **key** opens it again.
+
+```
+password → [hash]    → 9f86d081…   (not reversible)
+text     → [encrypt] → aGf3Kp…     → [key] → text
+```
+
+> **Rule:** passwords are **hashed**, confidential files and traffic are **encrypted**. Even the server administrator should not have access to a plaintext password.
+
+=== 118fca79fb245fe7
+How should a website store a user's password in the database?
+
+=== 78c737c70a0fa7d5
+As plain text
+
+=== fccf0e9fd035d050
+As a hash
+
+=== 50aee25c0163c6f2
+Written to a file that others can access
+
+=== ee26e7e740f1c034
+Only in the administrator's memory
+
+=== d1a6aab7ff62dddd
+A password is hashed because a hash cannot be reversed: even if the database is stolen, the plaintext password cannot be obtained. At login, the server hashes the password you typed and compares it with the hash in the database.
+
+=== 9f274bd9d3bbb873
+A hash is a reversible process: the original text can be recovered from the result.
+
+=== 1762ca2b051c15d7
+A hash is one-way: getting a hash from text is easy, but getting text from a hash is not. All that is left is guessing, which is why long, complex strings are chosen for passwords.
+
+=== 1d29dcf073c2895a
+Match the concept with its property
+
+=== 873507a022b58de2
+Hash
+
+=== f349bce4a99f6258
+One-way: the data cannot be recovered
+
+=== b9efb723de8cfadc
+Opened with a key
+
+=== 94265955c80e7bd2
+Checking file integrity
+
+=== 235e42db07367012
+It is enough to compare the hashes
+
+=== 07a213030c97c3c1
+A hash cannot be reversed, encryption can be opened, and file integrity is checked by comparing hashes: if one byte changes, the hash is already different.
+
+=== 29cb445198d6a721
+What are hashes used for? (choose several)
+
+=== 3bb16d3ecf867b97
+Storing a password safely in a database
+
+=== cecc3173e61db846
+Verifying that a downloaded program is genuine
+
+=== b1d935a9ebfb3a5d
+Reading a secret letter again later
+
+=== bc37205202a05ce1
+Storage, integrity and download checks are all jobs for a one-way transformation. To read a letter again you need reversible encryption.
+
+=== 40099a5e8232d3c9
+Storing passwords: salt and slowness
+
+=== 5a8cf50b987a8b4d
+## Storing a password: hash, salt and slowness
+
+A password is first **hashed**, and that is right. But an ordinary hash is not enough.
+
+**Problem 1: the same password, the same hash.** If two people have the same password, the hash is the same too. An attacker will notice this immediately.
+
+**Solution: salt.** A random addition is attached to each password. Now even identical passwords produce different hashes.
+
+**Problem 2: a fast hash.** MD5 and SHA are too fast. An attacker tries billions of guesses per second.
+
+**Solution: a slow function.** **bcrypt**, **scrypt** and **Argon2** are deliberately slow. A user logs in once (0.1 seconds does not matter), but an attacker cannot try a million times.
+
+> **Security:** never use plain MD5/SHA for passwords. Salt + a slow function (bcrypt/Argon2) is the industry standard.
+
+=== 12ce3d4aca1d5731
+Which approach to storing passwords in a database is correct?
+
+=== 8a85ae12fa661bd2
+bcrypt/Argon2 (with salt, slow)
+
+=== b8d6260b3360700f
+MD5: fast and convenient
+
+=== 9790336fe5b5046e
+Plain text
+
+=== a5204bca103636fb
+Only SHA1
+
+=== 54fe7d1ca31f84cd
+A password needs salt and a slow function. MD5 and SHA are too fast for passwords: with them, a huge number of guesses can be tried quickly.
+
+=== 5b39e963aaa33a58
+What is the random addition attached to each password called? (in English, 4 letters)
+
+=== 35d7227b17e8bbe6
+It is salt. Without it, identical passwords give identical hashes, and an attacker takes advantage of that match.
+
+=== a2e0873d59cb1b3b
+Match the concept with its job
+
+=== 181414e77ab671af
+Salt
+
+=== 6d3fb5b17bf62a18
+Makes identical passwords different
+
+=== 51813cb2d0a61422
+bcrypt / Argon2
+
+=== 7bff17d8967c179f
+Works deliberately slowly
+
+=== 063ddb170e400dfa
+MD5 / SHA1
+
+=== 05a11ae8c1ccb4f4
+Not suitable for passwords: too fast
+
+=== 964797de54038648
+Rainbow table
+
+=== 6e49b17fd523f778
+Lookup in a ready-made list of hashes
+
+=== d3c481afde7635aa
+Salt removes sameness, a slow function stops mass guessing, MD5/SHA are not suitable for passwords, and ready-made tables become useless because of salt.
+
+=== ad7e4cc1ac98a586
+Salt is kept secret, so it is not stored together with the hash.
+
+=== 598b5f2f217e5343
+Salt is not secret: it is stored openly together with the hash. Its job is not to keep a secret but to tell identical passwords apart. The password itself remains the secret.
+
+=== 01347f267439cb24
+Symmetric and asymmetric encryption
+
+=== 0891935bd583eff5
+## Symmetric and asymmetric encryption
+
+A **key** is a secret that opens a cipher.
+
+- **Symmetric** - one shared key: it both encrypts and decrypts. It is fast, but how to deliver it safely is a separate problem.
+- **Asymmetric** - a pair of keys: the **public key** is known to everyone, the **private key** stays with the owner. What is encrypted with the public key can be opened only with the private key.
+
+**The TLS handshake in one sentence:** the client and server first meet openly, then agree on a secure **symmetric session key**.
+
+> **HTTPS uses both methods:** asymmetric keys are used to exchange the session key safely, and the main data is encrypted with the fast symmetric key.
+
+=== 7c32e23e8b7fe41d
+Why does HTTPS use both methods?
+
+=== f1f520fd8cda5092
+A symmetric key is enough, an asymmetric one only gets in the way
+
+=== 657e121f6c91880e
+Asymmetric for safely exchanging the session key, symmetric for the traffic itself
+
+=== a7c2bcd5632363df
+HTTPS does not encrypt anything
+
+=== 1ce8f81b15f91a6e
+Just tradition
+
+=== 66a3886c4ca45466
+Asymmetric encryption is slower, but it solves the main problem: passing the session key safely. Bulk data is faster to encrypt with a symmetric key, so HTTPS uses both.
+
+=== 4bb54f9e6909266d
+Put the simplified steps of an HTTPS connection in order
+
+=== fc64b8383f508a16
+The server sends its certificate
+
+=== 9395967cff3afcb6
+The client checks the certificate
+
+=== 4312d7cfef739628
+They exchange a session (symmetric) key
+
+=== 122fdef06c32a94a
+Data is sent in encrypted form
+
+=== be4b349371420ec8
+First the server introduces itself (the certificate), the client checks it, then they agree on a secure session key, and only after that does the data go encrypted.
+
+=== 18086866231a0b36
+Symmetric encryption
+
+=== 9e63a0a0f3a30cc2
+One shared key
+
+=== bf8f0de8c64f68d0
+Asymmetric encryption
+
+=== 05c6988f1dde1da3
+A pair of public and private keys
+
+=== 50738ee6978447ae
+Both methods are used
+
+=== c0dc878a376a5765
+Symmetric uses one key, asymmetric uses a pair. HTTPS combines both approaches: first asymmetric, then symmetric.
+
+=== 6eed26eaaa68a86e
+Asymmetric encryption is slower, so large data is usually encrypted with a symmetric key.
+
+=== 11804ab867030a84
+True: asymmetric operations are heavier. So it is kept for exchanging keys, and the rest of the work is given to the fast symmetric key. This is how the hybrid scheme works.
+
+=== f317d78a2b1acd1e
+Digital signatures and certificates
+
+=== faabacc9f1e61792
+## Digital signature and PKI
+
+Encryption provides confidentiality. A **digital signature** does something else: it confirms **who sent** the data and **whether it was changed**.
+
+A signature is created with the **private key** and checked with the **public key**. Nobody else can make a valid signature, because only the owner has the private key.
+
+A **certificate** is the "passport" of a public key: it confirms whose key it is and which **domain** it belongs to.
+
+**The CA (certificate authority) chain:** the browser trusts the CA → the CA issues a certificate to the site → the site proves itself with this certificate.
+
+> **Security:** a signature is not confidentiality, it is **authenticity and integrity**. A signed letter can be read, but if it is changed or the author is forged, the signature will not match.
+
+=== 925a60f99ffcb8b0
+What does a digital signature provide?
+
+=== 3ec454fcfa9145ef
+Sender authenticity and integrity
+
+=== a1ceef1c2851ca8f
+Only confidentiality
+
+=== 8c97b382f51316ee
+File compression
+
+=== 5c2c925e75d61150
+Faster internet
+
+=== d3c3a838c520c54a
+A signature shows who sent the data (authentication) and whether it was changed (integrity). Confidentiality needs encryption, which is a different task.
+
+=== 96239215070c832c
+A digital signature makes a letter unreadable, that is, it provides confidentiality.
+
+=== 3fea6acb010a44af
+No: a signature does not provide confidentiality, it only confirms authenticity and integrity. To make something unreadable, encryption is used.
+
+=== 90f26014438ea13c
+Digital signature
+
+=== 1e63e8b121de3beb
+Confirms who sent it
+
+=== bf262641d2639ea2
+Certificate
+
+=== b77b757f2d3e5931
+The passport of a public key
+
+=== 02eac6edb57e9e0e
+CA (certificate authority)
+
+=== 8373e4b86a56cba4
+A trusted party that issues certificates
+
+=== 0c3b4f5f2c93060d
+Verification with the public key
+
+=== 6decbedd92ea206c
+Confirms the signature
+
+=== e6763150ac912d32
+A signature confirms the sender, a certificate binds the public key to its owner, a CA provides trust, and the public key is used to verify the signature.
+
+=== c78ca6f0db782b93
+What is the "passport" of a website's public key called? (in English)
+
+=== 30d0b00bccfa86d3
+It is a certificate. It binds the domain, the public key and the CA's signature, proving to the browser that the site is genuine.
+
+=== 8dbeb90e4d55a9ad
+Check: Cryptography
+
+=== 04d8b68f6367f177
+## 🏆 Check
+
+Questions that test what you learned in the four lessons. This time the situations are trickier, so answer carefully.
+
+**Topics covered:** hashing and encryption, password storage (salt and a slow function), symmetric and asymmetric keys, HTTPS, digital signatures and certificates.
+
+=== 75c756a2b4d2f863
+In HTTPS, which key encrypts the main content (pages, images, files)?
+
+=== 8376e7bcf28fc7c6
+The symmetric session key
+
+=== d75cc1933f09d860
+The server's private key
+
+=== 39f6ccd7eebb7e4e
+The public key
+
+=== 18e657fbb584281f
+Nothing is encrypted
+
+=== ea9699f35f603122
+Asymmetric keys work only during the handshake, to agree safely on a session key. The main data stream is then encrypted with that symmetric key, because it is faster.
+
+=== dc7cdfcb26041593
+For which data is the right storage method chosen? (choose several)
+
+=== e4129d97cfe54418
+Passwords as a hash
+
+=== d59455e7d1290947
+Private letters in encrypted form
+
+=== 5c2b98c4b379096b
+File integrity by comparing hashes
+
+=== 2ed973a7a1e66365
+All passwords in plain text in a table
+
+=== 4c84ad3efd0c21ba
+A one-way hash for a password, reversible encryption for a secret letter, and comparing hashes for integrity: each task has its own method. Plain text passwords leak first.
+
+=== cc33c88b32eedb75
+Match the situation with the suitable method
+
+=== 0f8a99f1a47709b2
+Storing a password in a database
+
+=== cfa9a81c0ea8274f
+A one-way hash
+
+=== 1b5cfcf82d7d0917
+Sending data over HTTPS
+
+=== b8199c8ee479fbca
+Symmetric and asymmetric together
+
+=== a726796616da642e
+Public key
+
+=== 57405aae3bf8bf4b
+Can be known to everyone
+
+=== 0b06e9c9cbe35002
+Private key
+
+=== ba86ee1606af8af0
+Stays only with the owner
+
+=== 87c089f5a78f6c60
+Each situation has its own answer: a hash for a password, the hybrid scheme for HTTPS, the public key is open to everyone, and the private key stays secret.
+
+=== 82549836b88efae4
+A process that gives the same result for the same input but does not let you recover the input from the result: ______ (one word in English)
+
+=== 151adc7478c8e940
+It is a **hash**. The same input always gives the same result (so you can compare), but the reverse conversion is impossible (so the password is safe).
+
+=== d8b66ad0b892e0ba
+Put the steps of logging in with a hashed password in order
+
+=== 0cb96beeba6ad7d4
+The user enters the password
+
+=== 6bd1c5dbf11b020e
+The server hashes the entered password
+
+=== 5dd15b4628f87c5d
+Compares the hash with the hash in the database
+
+=== b2783faa10faa01c
+It matches: access is allowed
+
+=== 37ac5111a76a2872
+The server never stores the plaintext password: it hashes what was entered and compares only the hashes. If they match, the login is opened.
+
+=== ec2017abaa8f9d58
+Hardware basics: CPU, RAM, disk
+
+=== 589d087c64f0a60b
+## Hardware basics
+
+A computer has three main parts, and their jobs differ:
+
+| Part | Job |
+|---|---|
+| **CPU** | Calculates and executes commands: the "brain" of the computer |
+| **RAM** | Fast but temporary memory for open programs |
+| **Disk (HDD/SSD)** | Long-term storage of files, only slower |
+
+**After you press the power button:** BIOS/UEFI runs a self-check → the operating system loads from the disk → the desktop is ready.
+
+> **Important for forensics:** RAM is volatile: when power is cut, the data disappears. Data on the disk stays. So in an investigation both the live memory and the disk are examined.
+
+=== 5b4b008c2f1c70e4
+Which part of a computer calculates and executes commands?
+
+=== ac698b848e1df138
+RAM
+
+=== ff221d4752ce05f5
+CPU
+
+=== ef9952602860ffff
+Disk
+
+=== ec0f10698082c93d
+Monitor
+
+=== aeba760ecbe2dbde
+The CPU (central processing unit) does all the calculations. RAM stores temporarily, the disk stores long-term, and the monitor only shows the result.
+
+=== 7ddfa45527c4a41e
+Match the part with its job
+
+=== cedf17e4829c168e
+Calculates and executes commands
+
+=== 54804bfa13e7d653
+Fast temporary memory for open programs
+
+=== 08c12fb0bb68b3d4
+Disk (HDD/SSD)
+
+=== ca369b70deb0f086
+Stores files for the long term
+
+=== 9cc76cb97fdbd275
+The CPU does the work, RAM stores quickly but temporarily, and the disk is slower but keeps data for a long time.
+
+=== 91c5931aba4ce483
+Data in RAM stays after the computer is turned off.
+
+=== a5b84fa17709a3bc
+RAM is volatile memory: when power is lost, the data disappears. That is why unsaved work is lost, and a snapshot of the memory of a live system is valuable for forensics.
+
+=== c4ab74c30fa8f3fd
+Put the events when a computer starts in order
+
+=== 24c5fe1adace6fc1
+The power button is pressed
+
+=== c145d8661ecdce45
+BIOS/UEFI runs a self-check
+
+=== 22359a227a94ce50
+The operating system loads from the disk
+
+=== 7eb63fca9e1b6d28
+The desktop is ready
+
+=== b12a59a9ab837339
+First the power, then the hardware self-check (POST), after which the system loads from the disk, and finally the user interface appears.
+
+=== f1ac62c0649df87d
+What is an operating system?
+
+=== ae6d0072a6408d0d
+## What is an operating system?
+
+An **operating system (OS)** is an intermediary between a person and the computer's hardware. It does three things:
+
+- **Kernel** - manages the hardware and grants permissions to programs
+- **Processes** - manages the programs running at the same time
+- **File system** - stores files neatly, in folders
+
+| | Windows | Linux |
+|---|---|---|
+| Interface | Usually a graphical desktop | Both terminal and graphics |
+| License | A paid license is needed | Usually open and free |
+| Where it is used | Desktops, games | Servers, phones, AI |
+
+> **Important for security:** programs request all permissions from the OS. If the permission system is set up wrongly, an attacker gets the same permissions.
+
+=== 38ada22c49aa0d66
+What is the main job of an operating system's kernel?
+
+=== 89e60a6ab7d5d052
+Speed up the internet
+
+=== 09296d6daedc5582
+Act as an intermediary between hardware and programs
+
+=== 3566822a87b73191
+Print files
+
+=== d073e890edf60353
+Scan for viruses
+
+=== dbd9a4c51830cecb
+The kernel is the center of the OS: it manages the hardware and does not let programs access it directly. Printing and scanning are jobs of separate programs.
+
+=== 54bb8b96f9e2e727
+Match the concept with its job
+
+=== 123e4c5e1ede2089
+Kernel
+
+=== bfa029d2669120c1
+Manages the hardware
+
+=== c113dc3029caf4da
+Process
+
+=== f64766d0dcab80a8
+A running program
+
+=== 14f3e9a3844c261f
+File system
+
+=== 555fe832b9ad17df
+Organizes files in folders
+
+=== a4cfd3d5bc096252
+The kernel manages, each running program is a process, and the file system knows where the files are.
+
+=== 971004365579dd9f
+What is true about Windows and Linux? (choose several)
+
+=== ef0ac83d47e9de90
+Linux is used more often on servers
+
+=== f5c205b44e50eb26
+Both Windows and Linux can have a graphical interface
+
+=== 821629549d880adb
+Linux is open source
+
+=== 18ff04657a4b8f77
+Linux is only good for games
+
+=== 03ccda781c03efc5
+Linux is open and dominates on servers, but it also has graphics. Windows is a popular desktop OS. "Only for games" is wrong.
+
+=== 360fb6797db058d9
+Many programs running at once is the result of the OS managing processes.
+
+=== 94ff44e17158198c
+True: there are many more programs than processor cores. The OS quickly switches the cores between processes, and it seems that all programs run at the same time.
+
+=== f43ce0ed8e6c7087
+What is a database?
+
+=== 90a758304e86bf41
+## What is a database?
+
+A **database (DB)** is a data storage system organized so that you can find what you need quickly. It differs from ordinary files in that searching is faster and safer.
+
+Its structure has three levels:
+
+- **Table** - a set of data on one subject. For example, `users`.
+- **Row** - one record: one user.
+- **Column** - one property: `name`, `email`, `password_hash`.
+
+> **Two main protection rules:** regular **backups**, to restore damaged data; **limiting access**, so that no extra person sees anything.
+
+=== cc20c8a376544b35
+What is one record in a table (for example, one user) called?
+
+=== e6958e9f044edc67
+Column
+
+=== 888a59388b184629
+Row
+
+=== a86a52de8e8d642b
+Query
+
+=== e03cc8d0f924a4d0
+Folder
+
+=== ae4a1cbfc1351bba
+A row is one record, that is, one user. A column is its property: name or email. A query is a question to the database.
+
+=== 357b14b3559e9dbb
+Match the concept with an example
+
+=== a38b80a515185684
+Table
+
+=== 8b1e7122a1390446
+A set of data on one subject, for example users
+
+=== 891b61f342967530
+One record, one user
+
+=== e33bebb16e9454ce
+One property, for example email
+
+=== 8ae29aa2e1eea419
+A table is the whole "app", a row is one person, and a column is one of their properties. Remember the three levels exactly this way.
+
+=== aff799f2f15ce2eb
+It is safe to keep an important database in one place, in a single copy.
+
+=== 3859676a1d780f2c
+One copy means one point of failure, or an attack destroys all the data. That is why backups are made regularly and stored separately: it is the most reliable protection against ransomware.
+
+=== 1f3b73ef29c67ea6
+How can a database be protected? (choose several)
+
+=== 890452126f7799bc
+Limit access rights
+
+=== c50160aaa448a2a1
+Give everyone administrator rights
+
+=== 8fd2a3d2f64a4512
+Store passwords as a hash
+
+=== 74d696f2688af8b9
+A backup lets you restore, restrictions hide what is not needed, and a hash protects passwords from leaking. Giving everyone administrator rights means protecting nothing.
+
+=== 833a8f476341e500
+SQL basics: SELECT, INSERT, UPDATE, DELETE
+
+=== 25e1300e6e83f57b
+## SQL: the language of databases
+
+SQL is the language in which you ask questions of a database. The four main queries:
+
+- **SELECT** - reads data
+- **INSERT** - adds a new row
+- **UPDATE** - changes an existing row
+- **DELETE** - deletes a row
+
+The keyword **WHERE** is used for a filter:
+
+```sql
+SELECT name, email FROM users WHERE city = 'Tashkent';
+```
+
+> **A security note:** if a user's text is inserted directly into a query, SQL injection happens. That is why queries are written with parameters.
+
+=== 2bc958922a7f728e
+What does this query do?
+
+=== 94eeebc634c656c5
+Shows users aged 18 and older
+
+=== 13f4958f521b4b6f
+Deletes users
+
+=== 09f958ef1aeb5562
+Adds a new user
+
+=== 33dd8cc3e54954e6
+Creates a table
+
+=== 35f1c0e70edd0237
+SELECT only reads data, and WHERE sets a condition: only adults remain. Nothing is changed, so it is a safe query for viewing.
+
+=== e31a7ddec18bad37
+Match the SQL query with its job
+
+=== a4942c26d0735947
+SELECT
+
+=== c70bd1ca10d41246
+Reads data
+
+=== c20ea07e32d25c07
+INSERT
+
+=== d3ced155e8f92df2
+Adds a new row
+
+=== 52c6c1812015585d
+UPDATE
+
+=== 141f9f2377c2a0f4
+Changes an existing row
+
+=== d6f5636098cd458c
+DELETE
+
+=== 1129aea92d410d27
+Deletes a row
+
+=== 90aa309c3f91009a
+One reads (SELECT), three change data. For security the difference matters: access to SELECT can be given to many, access to the others only to those who need it.
+
+=== 0ccf4a82a817cbf5
+The basic SQL query for reading data: ______ (one word in English)
+
+=== a83c645b7ac6543e
+**SELECT** reads data and changes nothing. INSERT/UPDATE/DELETE act on the data and need care.
+
+=== 40bda6fac4854f34
+Which SQL commands change data? (choose several)
+
+=== 0ff5fd46614d4879
+SELECT only reads, and the other three add, change or delete. That is why SELECT is enough for reports, and write permission is given separately.
+
+=== e1bf31fcd66e6f94
+Git and version control
+
+=== 8653962cda160caf
+## What is Git?
+
+**Git** is a **version control** system that stores the history of a project's files. If you make a mistake, you can return to a previous state.
+
+- **Repository (repo)** - the place where a project's files and their history are stored.
+- **Commit** - a "snapshot" of a moment: what changed and why.
+- **Branch** - a separate line of development (the next lesson).
+
+```bash
+git add fayl.txt
+git commit -m "Security fix added"
+```
+
+> **Why this matters for security:** Git history shows who changed what and when. This is the basis of **auditing**. Losing the history means losing the traces of responsibility.
+
+=== 4b7beb72b6a6575d
+What is Git?
+
+=== 81f97d3c7e329a35
+Antivirus
+
+=== 9ec2fc271a2c3236
+A version control system that stores the history of files
+
+=== 9d6cc91ef6311bab
+An internet browser
+
+=== 855593c39ca5a691
+A database language
+
+=== 66202d2e0361cef0
+Git is version control: it stores every "snapshot" (commit), so you can return to any past state. Antivirus and browsers are other tools.
+
+=== 3e3e951d4deff672
+Match the Git term with its description
+
+=== 16e5a6dd03a2cff6
+Repository
+
+=== 5d7c8049a69660c2
+The place where project files and history are stored
+
+=== 1a1873ab51c74e8b
+Commit
+
+=== 277381711ee92c62
+A snapshot of a moment + a description
+
+=== 1627510b242fdd96
+Branch
+
+=== 335d651dc375d564
+A separate line of development
+
+=== 7bacf994507c8b69
+A repository is the home, a commit is each snapshot, and a branch is a separate line. The more commits, the more accurate the history.
+
+=== ec5417eb5e7d76b1
+Thanks to Git history you can see who changed a file and when, which is useful for a security audit.
+
+=== eec1594cf01e5a11
+Every commit stores the author, the date and a description. When an attack or a mistake is found, the history shows who is responsible. That is what an audit is.
+
+=== 0b3ab28693d58209
+Put the order of saving changes in order (git)
+
+=== d2878d7d5e927191
+Edit the file
+
+=== b517b9879d81e7be
+git add - prepare
+
+=== 9bc06cf9ed9ed432
+git commit - save
+
+=== 399825634bad7455
+First you change things (the working tree), then you prepare the chosen files (add), and finally you save them into the history for good (commit). These three steps are Git's daily rhythm.
+
+=== 74d484d1135baaa8
+Branches, merging and pull requests
+
+=== bb49d1926315f564
+## A branch is a safe line
+
+A **branch** is an independent line of development. Work in it **does not change the main code (main)**.
+
+- **Merge** - combining two lines.
+- **Pull request (PR)** - the team first reviews the change, and only then does it get into main.
+
+```bash
+git checkout -b new-feature   # create a branch
+git merge new-feature         # merge it
+```
+
+> **Why main is protected:** new code is checked in a branch first. If there is a mistake, the branch is deleted, and the working main stays intact.
+
+=== 3ba89ee339ed60ff
+What is a branch in Git?
+
+=== ce93c564774a5e62
+A file type
+
+=== fee6e12b3af4ab7b
+A separate independent line of code
+
+=== e18a72b8a903e5e1
+A Git error
+
+=== 55a2b652100b0b80
+A server name
+
+=== 984d294bd6fba53f
+A branch is a new line of the project: you can change anything in it, but main changes only with your explicit permission.
+
+=== 421c400fbce08168
+A separate line: main is not affected
+
+=== ea8f0d02371e3267
+Merge
+
+=== 70168bcfeec7a117
+Combining two lines
+
+=== 881e7431f9167db9
+Pull request
+
+=== be556c1ae30e0df5
+Reviewing and accepting changes
+
+=== b9f4c4d9cf42a1ea
+A branch works independently, a merge combines, and a PR ensures a human review before merging.
+
+=== 1d64f4c317d80030
+Why is it dangerous to write straight to main? (choose several)
+
+=== 5cb873f9a0e57bd6
+It can affect everyone's working code
+
+=== ef178d123d29d7e8
+A change can get in without review
+
+=== a71c6398e53b1ce6
+The history quickly gets tangled
+
+=== c11a5bb9ca44bfe0
+The disk may run out of space
+
+=== 6d277010c0bccb06
+Main is the code that works for everyone. Writing there without review risks breaking everything, letting in unchecked code and tangling the history. The disk has nothing to do with it.
+
+=== 916b56e1b1ffe640
+Changes in a branch do not change main right away.
+
+=== 5ef43978fd670695
+True: a branch is a separate line. Main changes only after a merge or an accepted PR, so there is room for mistakes.

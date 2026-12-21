@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { bits, parseIp, subnet } from '@/lib/labs/net';
+import { localeOf } from '@/lib/i18n';
 import { inputClass, pick, Tasks, type LabProps } from './parts';
 
 export default function SubnetLab({ lang, onSolved }: LabProps) {
@@ -23,10 +24,10 @@ export default function SubnetLab({ lang, onSolved }: LabProps) {
   }, [half, fifty]);
 
   const rows = s && [
-    [t('Niqob', 'Маска'), s.mask],
-    [t('Tarmoq manzili', 'Адрес сети'), `${s.network}/${prefix}`],
-    [t('Xostlar', 'Хосты'), `${s.first} - ${s.last}`],
-    [t('Broadcast', 'Broadcast'), s.broadcast],
+    [t('Niqob', 'Маска', 'Mask'), s.mask],
+    [t('Tarmoq manzili', 'Адрес сети', 'Network address'), `${s.network}/${prefix}`],
+    [t('Xostlar', 'Хосты', 'Hosts'), `${s.first} - ${s.last}`],
+    [t('Broadcast', 'Broadcast', 'Broadcast'), s.broadcast],
   ];
 
   return (
@@ -34,16 +35,16 @@ export default function SubnetLab({ lang, onSolved }: LabProps) {
       <div className="flex min-w-0 flex-col gap-5">
         <div className="grid gap-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-end">
           <label className="text-sm font-medium text-text-secondary">
-            {t('IP manzil', 'IP-адрес')}
+            {t('IP manzil', 'IP-адрес', 'IP address')}
             <input value={ipText} onChange={e => setIp(e.target.value)} inputMode="decimal" autoComplete="off" aria-invalid={ip === null} className={`${inputClass} mt-1.5`} />
           </label>
           <label className="text-sm font-medium text-text-secondary">
-            <span className="flex justify-between">{t('Prefiks', 'Префикс')} <span className="num text-base font-bold text-text-primary">/{prefix}</span></span>
+            <span className="flex justify-between">{t('Prefiks', 'Префикс', 'Prefix')} <span className="num text-base font-bold text-text-primary">/{prefix}</span></span>
             <input type="range" min={8} max={30} value={prefix} onChange={e => setPrefix(Number(e.target.value))} className="mt-3 h-6 w-full accent-[rgb(var(--cyan-400))]" />
           </label>
         </div>
         {ip === null || !rows || !s ? (
-          <p role="alert" className="text-sm text-danger">{t('Toʻrtta 0-255 oraligʻidagi son kerak, masalan 192.168.10.77', 'Нужны четыре числа от 0 до 255, например 192.168.10.77')}</p>
+          <p role="alert" className="text-sm text-danger">{t('Toʻrtta 0-255 oraligʻidagi son kerak, masalan 192.168.10.77', 'Нужны четыре числа от 0 до 255, например 192.168.10.77', 'Four numbers from 0 to 255 are needed, for example 192.168.10.77')}</p>
         ) : (
           <>
             <div aria-hidden="true">
@@ -58,8 +59,8 @@ export default function SubnetLab({ lang, onSolved }: LabProps) {
                 ))}
               </div>
               <p className="mt-2.5 flex flex-wrap gap-x-5 text-sm text-text-muted">
-                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-xs bg-cyan-400" />{t('tarmoq qismi', 'часть сети')}: {prefix}</span>
-                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-xs bg-surface-700" />{t('xost qismi', 'часть хоста')}: {32 - prefix}</span>
+                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-xs bg-cyan-400" />{t('tarmoq qismi', 'часть сети', 'network part')}: {prefix}</span>
+                <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-xs bg-surface-700" />{t('xost qismi', 'часть хоста', 'host part')}: {32 - prefix}</span>
               </p>
             </div>
             <dl className="divide-y divide-border rounded-md bg-surface-950 px-4">
@@ -70,18 +71,18 @@ export default function SubnetLab({ lang, onSolved }: LabProps) {
                 </div>
               ))}
               <div className="flex flex-wrap justify-between gap-x-4 py-2.5 text-sm">
-                <dt className="text-text-secondary">{t('Qurilmalar uchun manzillar', 'Адресов для устройств')}</dt>
-                <dd className="num font-bold text-cyan-300">2<sup>{32 - prefix}</sup> - 2 = {s.hosts.toLocaleString('ru-RU')}</dd>
+                <dt className="text-text-secondary">{t('Qurilmalar uchun manzillar', 'Адресов для устройств', 'Addresses for devices')}</dt>
+                <dd className="num font-bold text-cyan-300">2<sup>{32 - prefix}</sup> - 2 = {s.hosts.toLocaleString(localeOf(lang))}</dd>
               </div>
             </dl>
           </>
         )}
       </div>
       <Tasks
-        label={t('Topshiriqlar', 'Задания')}
+        label={t('Topshiriqlar', 'Задания', 'Tasks')}
         items={[
-          { done: half, text: t('/24 tarmoqni teng ikkiga boʻling', 'Разделите сеть /24 ровно пополам') },
-          { done: fifty, text: t('50 ta qurilma sigʻadigan eng kichik tarmoqni toping', 'Найдите самую маленькую сеть, куда войдут 50 устройств') },
+          { done: half, text: t('/24 tarmoqni teng ikkiga boʻling', 'Разделите сеть /24 ровно пополам', 'Split the /24 network exactly in half') },
+          { done: fifty, text: t('50 ta qurilma sigʻadigan eng kichik tarmoqni toping', 'Найдите самую маленькую сеть, куда войдут 50 устройств', 'Find the smallest network that fits 50 devices') },
         ]}
       />
     </div>

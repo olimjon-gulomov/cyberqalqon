@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import LeagueStrip from '@/components/home/LeagueStrip';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
@@ -188,6 +189,8 @@ export default function Dashboard() {
             <ChevronRightIcon size={18} className="shrink-0 text-text-muted" />
           </Link>
         )}
+
+        {adult && user && <LeagueStrip lang={lang} userId={user.id} />}
       </div>
 
       {career && (!kits || kits.length > 0) && (

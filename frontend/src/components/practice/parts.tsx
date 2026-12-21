@@ -5,7 +5,7 @@ import type { ExerciseType } from '@/lib/api';
 import { CodeIcon, ManyAnswersIcon, MatchIcon, OneAnswerIcon, OrderIcon, TrueFalseIcon, TypeIcon } from '@/components/icons';
 
 /** Local copy for the practice pages: Uzbek first, Russian second. */
-export const pick = (lang: string) => (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+export const pick = (lang: string) => (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
 
 /**
  * A progress ring that sweeps to its share as it mounts. The label inside is

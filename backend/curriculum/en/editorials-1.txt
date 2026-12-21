@@ -1,0 +1,156 @@
+=== c5a5f6c44a9ce70e
+A number is even if `n % 2 == 0`. The generator inside `sum` takes only the even ones, and on an empty list `sum` itself gives 0, so no separate check is needed. It also works with negatives: `-2 % 2` in Python is 0.
+
+=== cc3b9b5ea62bb0bf
+The slice `s[::-1]` reads the string from the end: the third number is the step. If you write a loop, add each character to the **front** of the result.
+
+=== 8ca290abf7943abe
+First clean the string: remove what the task says to remove and make it one case. Then compare it with its own reverse. Most often people forget the cleanup, and the test fails.
+
+=== 6e4ab0405a30d046
+Keep the vowels as a string like `"aeiou"` and check with `in`. Don't forget the case: use `lower()` before comparing.
+
+=== 985c7d03424a2d17
+The last 4 characters are `s[-4:]`, and the rest are asterisks: `"*" * (len(s) - 4)`. This is how a card is shown on receipts and in logs: a full number in a log is already a leak.
+
+=== 975f104e49b70991
+Check each requirement separately with `any(...)`: `any(c.isdigit() for c in s)`. Join all the conditions with `and`. In practice, length matters more than variety of characters.
+
+=== 86c383146d441c8e
+Turn a letter into a number 0-25, shift it, take `% 26` and turn it back: `(ord(ch) - base + shift) % 26 + base`. `base` is different for capital and small letters. There are only 26 keys, so this cipher can be broken by hand with brute force.
+
+=== 8e3f8b550934293f
+After `split()` the status is second and `user=...` is third. `counts.get(user, 0) + 1` handles the first occurrence by itself. Write to the dictionary only on `FAIL`, so users without errors don't get into it.
+
+=== a67df6d73eeac8ac
+Splitting on dots must give exactly 4 parts. Each one consists only of digits and lies in 0-255. Watch for a leading zero: `"01"` is invalid by the task, and it is easy to catch with `str(int(p)) == p`. Check `isdigit()` before `int()`, otherwise letters cause an error.
+
+=== 632d856685caf59f
+First count in a dictionary, then choose the maximum. What to do on a tie is stated in the task: `min(counts, key=lambda w: (-counts[w], w))` handles both rules at once.
+
+=== d0cb3efa90923783
+You need a stack: push an opening bracket, and on a closing one pop the last and check the pair. Two traps: the stack may be empty when a closing bracket arrives, and it must be empty at the end. Simply counting brackets would fail on `([)]`.
+
+=== b5b55009ede33dcc
+Collect the needed data for each IP into a dictionary, then filter by the condition and sort. Counting in one pass is much faster than re-reading the log for every address.
+
+=== e94744dc1a9738d3
+Remember the previous character and a counter, and when the character changes, write down the group. The main mistake is forgetting to write the last group after the loop. `itertools.groupby` does this by itself.
+
+=== 8061c3f969128ca4
+An f-string puts a variable straight into the text: `f"Salom, {name}!"`. The version `"Salom, " + name + "!"` is also correct. A common mistake is `print` instead of `return`: then the function returns `None`.
+
+=== c8b86e766c13b58a
+If `a > b`, we return `a`. `return` ends the function at once, so `else` is not needed: we reach the next line only when `b` is greater than or equal to `a`.
+
+=== 1ffe950417b1d27b
+First filter out invalid values, then each following condition needs only an upper bound. Mistakes usually hide at the edges: 1023, 1024, 49151, 49152. Test exactly those.
+
+=== b956172c8f36a2f8
+`set(ips)` removes repeats but loses the order. So we keep the seen addresses in a `set` and build the answer as a list. Lookup in a `set` is fast even on a long log. A short version: `list(dict.fromkeys(ips))`.
+
+=== a3c25e21f8e4c48e
+We go from right to left with `reversed`, and `enumerate` gives the position: we double the odd positions (1, 3, 5...). Subtracting 9 is the same as adding the digits of a two-digit number: 14 → 1+4 = 5 = 14-9. The check catches a typo but does not prove the card exists.
+
+=== 75518ef651b923c9
+`split(" ", 3)` cuts only at the first three spaces, so the message stays whole. A plain `split()` would cut it into words too.
+
+=== 07bf029e0af6d72d
+`counts.get(key, 0)` returns 0 if the key isn't there yet, so a separate `if` is not needed. First bring everything to one case with `upper()`, then count.
+
+=== 5ef14d9fe16d05c8
+Two steps: count and sort. The key `(-count, ip)` gives both rules at once: the minus puts counts in descending order, and the ip goes in ascending order.
+
+=== 742cd31314fd9193
+This is the "sliding window" technique. For each IP we keep the latest times and drop from the start those that fell out of the window. If at least `k` remain, the alert fires. Rules in real SIEMs work the same way: "10 failures in 5 minutes". On long logs `collections.deque` is faster.
+
+=== b9ffdcefb7a5980c
+Sort by start, then a new interval only needs to be compared with the last merged one. `max` matters here: a short interval inside a long one must not shorten the incident.
+
+=== 4f3807b5e9bf3cd0
+An IPv4 address has 32 bits. The prefix is the network bits, so `32 - prefix` bits are left for hosts, which is `2 ** (32 - prefix)` addresses. Two of them are taken: the first (the network address) and the last (broadcast).
+
+=== d176c9fa164ab358
+Each part is a digit in a number system with base 256. We multiply what we have by 256 and add the next part. The same with bits: `(number << 8) | int(part)`.
+
+=== 112dfbf13a98e4b4
+We turn the addresses into numbers and shift out the host bits: `>> (32 - prefix)`, leaving only the network part. If they are equal, the network is the same. This is exactly how a computer decides whether to send a packet directly or through a gateway.
+
+=== 39bc0bd90d845569
+The whole point is `break`: after the first matching rule, the rest are not read. The starting value `"deny"` gives the principle "everything not allowed is forbidden". Swap the rules and the result changes: that is the source of many mistakes in practice.
+
+=== d76ed65374b33ef6
+We cut off the first 4 characters and put `hxxp`: this way `https` becomes `hxxps` on its own. But `replace("http", "hxxp")` would replace every `http` in the string, including those in the path.
+
+=== bfe3829c37028acf
+Order matters. First cut off the path, `?` and `#`: an `@` after them does not belong to the host. Then take the part after the last `@` and cut off the port. In a real project use the ready-made `urllib.parse.urlsplit(url).hostname`.
+
+=== bf8949e93ee618fa
+We bring both names to one "simple" form and compare. A trusted domain may also contain digits (`bank1`), so we do the replacement on both sides. We check an exact match first, so we don't call a real domain a fake.
+
+=== 69cc204b25644a5d
+`partition("=")` cuts only at the first `=` and always returns three parts, even if there is no `=`. So both `token=a=b=c` and `debug` are handled without errors. A plain `split("=")` would break here.
+
+=== f0eb75678cf8a1f7
+`&` must be replaced first. Otherwise in an already finished `&lt;` the `&` would be replaced again and you'd get `&amp;lt;`. In a real project use the ready-made `html.escape` or the template engine's auto-escaping.
+
+=== 96a0d00a35cc49b9
+We count the depth: a folder is +1, `..` is -1. If we go below zero, we have left the folder. Checking only the final result is not enough: for `a/../../a/b.txt` it is positive, but along the way the path left the folder. And a check for `".." in path` would also forbid an ordinary file `..hidden`. In working code, resolve the path with `os.path.realpath` and compare it with the base folder.
+
+=== 3e52718c2817a32d
+`roles.get(role, [])` does not fail on an unknown role and allows it nothing: this is the safe default behavior. For the same reason `return False` is at the end: no explicit permission means the answer is "no".
+
+=== a0f3ff7c32ec5b4f
+`range(0, len(code), 2)` steps two characters at a time, `int(pair, 16)` gives a number, and `chr` gives a letter. The ready-made way: `bytes.fromhex(code).decode()`. Remember: hex is encoding, not encryption, and anyone can read it without a key.
+
+=== 1b51b248020c0789
+`i % len(key)` runs the key in a circle. A double XOR cancels itself: `(a ^ k) ^ k == a`. A short repeating key is weak: if you know a piece of the text, it is easy to work out the key. For real protection use a ready-made solution, for example AES-GCM.
+
+=== 7c4e703478f5f6f0
+We hash the passwords from the list **once**, put them in a `set` and quickly check each user. This works only because there is no salt: the same password gives everyone the same hash. With a salt and a slow algorithm (bcrypt, Argon2) such a mass check would not work, and that is what they are for.
+
+=== 2d1467b9174974cd
+For the key we keep a separate counter (`used`) and increase it only on letters: this is where people most often go wrong. `% 26` wraps from the end of the alphabet to the start. For about three centuries this cipher was thought unbreakable, and today it is broken by letter frequency in seconds.
+
+=== 4c216e9adbcc6011
+Each digit is made of three bits: 4 is read, 2 is write, 1 is execute. `n & 4` checks whether the read bit is on. The three digits are the owner, the group and others.
+
+=== 29c8f7ac6c66c1fe
+We cut the line at `:` and take the two needed fields. Be sure to turn `uid` into a number: for strings `"999" > "1000"`. `endswith` accepts several options at once as a tuple. In an audit, an unfamiliar name in this list is the first reason to ask questions.
+
+=== 588b6a6ed94c31ef
+`WHERE` selects rows, `ORDER BY` sorts. Text in SQL is written in **single** quotes: `'admin'`. An audit usually starts with this question: who has extra rights?
+
+=== 5c100685ba9c8ffe
+`ORDER BY role, name` sorts by role, and for the same role by name. The order of columns in `SELECT` and the order in `ORDER BY` do not depend on each other.
+
+=== 12a8250fcdde7ded
+We join both conditions with `AND`. "Not equal" is `<>`. Time is written as `YYYY-MM-DD HH:MM`, so even sorting as text gives the right order.
+
+=== 559ab3a03bb09422
+`DESC` is descending, `LIMIT 3` is only three rows. `LIMIT` works after sorting; without `ORDER BY` nobody promises which three rows you get.
+
+=== 2fa039c5ab67ae19
+`GROUP BY ip` collects rows with the same IP into a group, and `COUNT(*)` counts the rows in it. `WHERE` works **before** grouping, so successful logins are not counted.
+
+=== cb1a90632be570b2
+A condition on a group is written in `HAVING`: at the time of `WHERE` there are no groups yet. In short: `WHERE` selects rows, `HAVING` selects groups. A "more than N failures" rule in a SIEM is exactly this kind of query.
+
+=== b59aa43d2c2745c9
+Alphabetically it would come out as `high, low, medium`. `CASE` gives each level a number, and we sort by it. A level with no open alerts simply won't appear in the result.
+
+=== f00f73c45df4d009
+`JOIN ... ON` links tables by a key: `users.id = logins.user_id`. Short names (`l`, `u`) show whose column it is: `id` exists in both tables.
+
+=== 6324d826e5c6a7d9
+`LEFT JOIN` keeps all users, and where no match was found the `logins` columns are `NULL`. Write the condition `ok = 1` in `ON`: in `WHERE` it would throw out the rows with `NULL`. Another way is `NOT EXISTS`.
+
+=== 96b3f37425434f22
+`JOIN` gives a row for each alert, and `GROUP BY` collects them by user. It is important to group by `u.id`: otherwise two people with the same name would merge into one.
+
+=== bce1ef4612282517
+For each successful login the subquery counts the failures **before** it: the same user, the same IP. This is a correlated subquery: it takes values from the outer row (`ok`). If such a query returned anything, the account is considered hacked: close the sessions and change the password.
+
+=== ffed8ba79c48efa1
+The day is given by `substr(at, 1, 10)` or `date(at)`. `COUNT(DISTINCT country)` counts different countries, not rows. This sign is called "impossible travel". A VPN looks the same, so this is a reason to check, not a verdict.
+

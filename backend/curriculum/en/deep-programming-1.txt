@@ -1,0 +1,793 @@
+=== 7ef26bb9a4a7450a
+## One job: a person and a script
+
+Suppose a server wrote 1,000,000 lines to its log in one day. If you spend a second on each line, reading will take more than 11 days without sleep or breaks. A script divides this work differently.
+
+```flow
+title: How a script checks a log
+actors: Specialist, Script, Log file
+1->2: Rule: count FAIL lines | The person decides what to look for and where to look.
+2->3: Give me the next line | The script reads the file from start to end and does not skip a single line.
+3->2: FAIL admin | The same rule is applied to every line. If it matches, the counter goes up by one.
+2->1: Result: 2 FAIL lines | The person reads not a million lines but one output, and decides what to do next.
+```
+
+A script does not replace the specialist. It takes the boring part, and you still do the thinking.
+
+## The first script: six lines
+
+You do not have to understand everything yet. Just read the code from top to bottom:
+
+```python
+log = ["OK ali", "FAIL admin", "FAIL admin", "OK zarina"]
+fails = 0
+for row in log:
+    if row.startswith("FAIL"):
+        fails += 1
+print("Failed logins:", fails, "of", len(log))
+```
+
+Result:
+
+```text
+Failed logins: 2 of 4
+```
+
+- `log` is a list of four records. In real work it is read from a file.
+- `fails = 0` - the counter starts at zero.
+- `for row in log` - takes the records one by one.
+- `row.startswith("FAIL")` - does the record start with the word FAIL?
+- `fails += 1` - if so, adds one.
+
+We grew this list to a million records and measured the time: on our computer the loop finished in about 0.1 seconds. Your number will be a little different, but the gap will still be between days and seconds.
+
+## When a script makes a mistake
+
+A script does not do what you **meant**, but what you **wrote**. There are two kinds of errors.
+
+**A loud error.** If you make a typo in a name, Python stops and shows the place:
+
+```python
+fails = 2
+print(fail)
+```
+
+```text
+Traceback (most recent call last):
+  File "check.py", line 2, in <module>
+    print(fail)
+          ^^^^
+NameError: name 'fail' is not defined. Did you mean: 'fails'?
+```
+
+Start reading from the last line: there is no name `fail`, maybe you meant to write `fails`. The fix: `print(fails)`.
+
+**A silent error.** It is more dangerous because there is no message at all:
+
+```python
+print("FAIL" in "Login failed for admin")
+```
+
+```text
+False
+```
+
+For Python, `FAIL` and `fail` are different text. The script will report "0 errors", and the attack will go unnoticed. So always test a script first on a small example whose answer you know in advance.
+
+## What to hand to a script
+
+| Task | Who does it | Why |
+|---|---|---|
+| Compare the hashes of 500 files every day | The script | The rule is clear, the volume is big |
+| Judge one strange email | A person | You need to understand the situation |
+| Block a suspicious account | The script suggests, a person confirms | A wrong block will stop work |
+
+A simple measure: if a task repeats and its rule can be said in one sentence, you can trust it to a script.
+
+```check
+Q: The script reported "0 errors", but people complain that they cannot log in. What do you check first?
+A: The search rule. Maybe the log says not FAIL but failed or DENIED. Take one real line and see whether the script finds it.
+Q: A record "fail root" was added to the end of the list from the first script. What will now appear on the screen?
+A: Failed logins: 2 of 5. There are more records, but lowercase fail does not match the rule.
+```
+
+=== 40c3c6b76244c0fb
+## How Python runs code
+
+Python goes through a file from top to bottom, line by line. An example of four lines:
+
+```python
+user = "admin"
+fails = 3
+fails = fails + 1
+print(f"{user}: {fails}")
+```
+
+```text
+admin: 4
+```
+
+```stack
+title: Four lines, four steps
+Line 1 | user = "admin" | Python puts the text into memory and gives it the name user. Nothing is on the screen yet.
+Line 2 | fails = 3 | A second name appears. There are no quotes, so this is a number.
+Line 3 | fails = fails + 1 | First the right side is calculated: 3 + 1 = 4. Then the result is stored in place of the old value.
+Line 4 | print(...) | The f-string puts values in place of the names in curly braces, and admin: 4 appears on the screen.
+```
+
+The `=` sign here is not the math "equals". It means "store the result on the right under the name on the left". So there is no contradiction in `fails = fails + 1`.
+
+## The type changes the result
+
+```python
+print(22 + 1)
+print("22" + "1")
+print(int("22") + 1)
+print(5 >= 5)
+```
+
+```text
+23
+221
+23
+True
+```
+
+Numbers are added, and strings are joined. Everything that comes from the keyboard through `input()` is always a **string**, even if the person typed digits. Before calculating, turn it into a number with `int()`. The last line is a comparison, and its answer is always `True` or `False`.
+
+## Hiding a card number
+
+In logs and receipts, a card number must not be visible in full. A string slice (*slice*) solves this in one line of code. The number is made up:
+
+```python
+card = "1111222233334444"
+masked = "*" * (len(card) - 4) + card[-4:]
+print(len(card))
+print(masked)
+```
+
+```text
+16
+************4444
+```
+
+- `len(card)` - the number of characters, which is 16.
+- `"*" * 12` - repeats the asterisk 12 times.
+- `card[-4:]` - the last four characters.
+
+Why is the number in quotes? You do not calculate with a card or phone number. Also, converting it to a number would drop the leading zeros: `int("0071")` gives `71`.
+
+## The first traceback
+
+Almost every beginner meets this error:
+
+```python
+port = 22
+print("Port: " + port)
+```
+
+```text
+Traceback (most recent call last):
+  File "check.py", line 2, in <module>
+    print("Port: " + port)
+          ~~~~~~~~~^~~~~~
+TypeError: can only concatenate str (not "int") to str
+```
+
+Read it **from the bottom up**:
+
+1. The last line names the cause: you can only attach a string to a string, and you passed an `int`.
+2. The `^` mark shows which operation failed (in versions older than Python 3.11 this line is absent).
+3. `line 2` is the line number in the file.
+
+The fix: `print(f"Port: {port}")`. The f-string turns the number into text by itself.
+
+## Remember and test yourself
+
+- Code runs from top to bottom, and `=` calculates the right side first.
+- Use `int` for calculations and `str` for a sequence of characters.
+- The traceback helps you: it names the line and the cause.
+
+```check
+Q: a = "10", b = 5. What do print(a * 2) and print(b * 2) print?
+A: 1010 and 10. The string is repeated two times, and the number is multiplied by two.
+Q: x = 7, then y = x, then x = 9. What does print(y) print?
+A: 7. The name y got the value that existed at that moment. The new value of x no longer affects y.
+```
+
+=== 3030a9d1cfc8d488
+## What a loop does on each turn
+
+Let's count the failed login attempts in a list:
+
+```python
+attempts = ["ok", "fail", "fail"]
+fails = 0
+for result in attempts:
+    if result == "fail":
+        fails += 1
+print("Fails:", fails)
+```
+
+```text
+Fails: 2
+```
+
+```stack
+title: Three turns (iterations) and the finish
+Turn 1 | result = "ok" | The condition is false. The inner line is skipped, fails stays 0.
+Turn 2 | result = "fail" | The condition is true, fails becomes 1.
+Turn 3 | result = "fail" | The condition is true again, fails becomes 2. The list is finished.
+After the loop | print("Fails:", fails) | This line has no indent, so it is not part of the loop. That is why it runs once.
+```
+
+## Locking an account: continue and break
+
+After three errors in a row, let's lock the account. A correct password resets the counter:
+
+```python
+attempts = ["fail", "fail", "ok", "fail", "fail", "fail", "ok"]
+fails = 0
+for result in attempts:
+    if result == "ok":
+        fails = 0
+        continue
+    fails += 1
+    print("Fails in a row:", fails)
+    if fails == 3:
+        print("Account locked")
+        break
+```
+
+```text
+Fails in a row: 1
+Fails in a row: 2
+Fails in a row: 1
+Fails in a row: 2
+Fails in a row: 3
+Account locked
+```
+
+- `continue` skips the remaining lines and goes straight to the next attempt.
+- `break` stops the loop completely. It never even reaches the last `"ok"`.
+
+> In real systems an account is usually locked **for a while**. Otherwise an attacker could deliberately enter a wrong password and cut a person off from their own account.
+
+## The order of conditions matters
+
+This code has an error that Python will not report:
+
+```python
+fails = 120
+if fails > 5:
+    print("warning")
+elif fails > 100:
+    print("critical")
+```
+
+```text
+warning
+```
+
+Python stops at the first true condition, so even 120 attempts did not become `critical`. Put the stricter condition higher:
+
+```python
+fails = 120
+is_admin = True
+if fails > 100 and is_admin:
+    print("critical")
+elif fails > 5:
+    print("warning")
+else:
+    print("normal")
+```
+
+```text
+critical
+```
+
+| Operation | When it is true | Example |
+|---|---|---|
+| `and` | Both conditions are true | `fails > 5 and is_admin` |
+| `or` | At least one is true | `hour < 6 or hour > 22` |
+| `not` | The condition is false | `not is_admin` |
+
+## An indentation error
+
+```python
+for port in [22, 80]:
+print(port)
+```
+
+```text
+  File "check.py", line 2
+    print(port)
+    ^^^^^
+IndentationError: expected an indented block after 'for' statement on line 1
+```
+
+Python says: after `for` on line 1, an indented block was expected. Put four spaces before `print(port)`. With this error, not a single line of the program runs, because Python first reads the whole file.
+
+## Remember and test yourself
+
+- Indented lines belong to the loop, and a line without an indent runs after it.
+- In an `if / elif` chain, the strictest condition goes first.
+
+```check
+Q: A loop goes through the ports 22, 80, 443. Inside, first comes if port == 80: break, then print(port). What appears on the screen?
+A: Only 22. At 80 the break fires, the loop stops, and print never gets its turn.
+Q: hour = 23. Is the condition hour < 6 or hour > 22 true? And what if you write and instead of or?
+A: With or it is true, because 23 > 22. With and it will never be true: an hour cannot be both less than 6 and greater than 22.
+```
+
+=== 1b9dbad9c4dcfcc4
+## A list: blocked addresses
+
+```python
+blocked = ["203.0.113.5", "198.51.100.7"]
+blocked.append("203.0.113.9")
+print(len(blocked))
+print("203.0.113.5" in blocked)
+print(blocked[-1])
+```
+
+```text
+3
+True
+203.0.113.9
+```
+
+- `append` adds a value **to the end** of the list.
+- `len` returns the number of elements.
+- `in` asks: is this address in the list?
+- `blocked[-1]` takes the last element. A negative index counts from the end.
+
+## A dictionary counts: who tried more often
+
+The most useful trick in log analysis: the dictionary key is an IP address, the value is the number of attempts.
+
+```python
+ips = ["203.0.113.5", "10.0.0.8", "203.0.113.5"]
+counts = {}
+for ip in ips:
+    counts[ip] = counts.get(ip, 0) + 1
+print(counts)
+print(max(counts, key=counts.get))
+```
+
+```text
+{'203.0.113.5': 2, '10.0.0.8': 1}
+203.0.113.5
+```
+
+```stack
+title: How the counts dictionary fills up
+At the start | counts = {} | The dictionary is empty, no IP has appeared yet.
+Turn 1 | 203.0.113.5 | There is no key, so get returns 0. 0 + 1 = 1 is stored.
+Turn 2 | 10.0.0.8 | This is also a new key, and 1 is stored for it.
+Turn 3 | 203.0.113.5 | The key already exists, get returns 1. The old value is replaced with 1 + 1 = 2.
+```
+
+`max(counts, key=counts.get)` finds the **key** with the largest value, that is, the most active address.
+
+## A table of events: dictionaries inside a list
+
+Each event is a separate dictionary, and together they sit in a list. Let's find the accounts that were targeted by failed login attempts:
+
+```python
+events = [
+    {"user": "admin", "result": "fail"},
+    {"user": "zarina", "result": "ok"},
+    {"user": "admin", "result": "fail"},
+    {"user": "root", "result": "fail"},
+]
+targets = set()
+for event in events:
+    if event["result"] == "fail":
+        targets.add(event["user"])
+print(sorted(targets))
+```
+
+```text
+['admin', 'root']
+```
+
+`admin` appeared twice, but in the result there is only one: a `set` does not keep repeats.
+
+| Structure | When to choose it | Example |
+|---|---|---|
+| `list` | Order matters, repeats are allowed | A sequence of attempts |
+| `dict` | You need fast lookup by key | An IP and its number of attempts |
+| `set` | You need only unique values | The accounts being attacked |
+
+## KeyError: there is no such key
+
+```python
+event = {"user": "admin", "result": "fail"}
+print(event["ip"])
+```
+
+```text
+Traceback (most recent call last):
+  File "check.py", line 2, in <module>
+    print(event["ip"])
+          ~~~~~^^^^^^
+KeyError: 'ip'
+```
+
+The last line names the missing key. There are two solutions:
+
+- If a missing field is a **normal** situation: `event.get("ip", "unknown")`.
+- If the field is **required**, do not hide the error. It may be telling you that the log format has changed.
+
+## Remember and test yourself
+
+- The counting trick: `counts[x] = counts.get(x, 0) + 1`.
+- `{}` creates an empty dictionary. An empty set is written as `set()`.
+
+```check
+Q: nums = [5, 8], then nums.append(3). What are nums[-1] and len(nums)?
+A: Both are 3. The last element is the number 3, and the list now has three elements.
+Q: If counts = {}, what will counts["admin"] += 1 do?
+A: It raises a KeyError. The += operator first reads the old value, and the key does not exist yet. Use get.
+```
+
+=== 01a83bd1b7518af6
+## What happens on a call
+
+Let's move the card masking into a function, so we do not write the same code in every place:
+
+```python
+def mask_card(number):
+    hidden = "*" * (len(number) - 4)
+    return hidden + number[-4:]
+
+safe = mask_card("1111222233334444")
+print(safe)
+```
+
+```text
+************4444
+```
+
+```flow
+title: The mask_card call step by step
+actors: Main code, mask_card, Screen
+1->2: mask_card("1111222233334444") | The main code waits, and Python goes inside the function. The passed value gets the name number.
+2->1: return "************4444" | The result goes back to the place of the call and is stored in safe. The variable hidden disappears here.
+1->3: print(safe) | The main code continues from where it stopped.
+```
+
+The `def` line itself calculates nothing, it only remembers an instruction. The names `number` and `hidden` live inside the function: if you write `print(hidden)` outside, you get a `NameError`.
+
+## A parameter with a default value
+
+```python
+def is_suspicious(fails, limit=5):
+    return fails >= limit
+
+print(is_suspicious(4))
+print(is_suspicious(4, limit=3))
+```
+
+```text
+False
+True
+```
+
+`limit=5` is the default value. If you do not pass it, 5 is used. When an administrator needs a stricter threshold, you do not have to change the function: just call it with `limit=3`.
+
+## If you forget return
+
+The most common mistake: the function prints the result instead of returning it.
+
+```python
+def count_fails(rows):
+    total = rows.count("FAIL")
+    print(total)
+
+if count_fails(["FAIL", "OK", "FAIL"]) > 1:
+    print("Alert")
+```
+
+```text
+2
+Traceback (most recent call last):
+  File "check.py", line 5, in <module>
+    if count_fails(["FAIL", "OK", "FAIL"]) > 1:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '>' not supported between instances of 'NoneType' and 'int'
+```
+
+2 appeared on the screen, so the count is right. But there is no `return`, so the function returned `None` ("nothing"), and the comparison `None > 1` makes no sense. The fix: instead of `print(total)` write `return total`, and `Alert` will appear on the screen.
+
+## Check the edge cases
+
+How will our code behave with a very short value?
+
+```python
+def mask_card(number):
+    hidden = "*" * (len(number) - 4)
+    return hidden + number[-4:]
+
+print(mask_card("1234"))
+```
+
+```text
+1234
+```
+
+Nothing is hidden! There is no error message either, and the data got out. Let's mask a short value completely and check the result with `assert`:
+
+```python
+def mask_card(number):
+    if len(number) < 12:
+        return "*" * len(number)
+    return "*" * (len(number) - 4) + number[-4:]
+
+assert mask_card("1234") == "****"
+assert mask_card("1111222233334444") == "************4444"
+print("All checks passed")
+```
+
+```text
+All checks passed
+```
+
+If the condition is false, `assert` stops the program with an `AssertionError`. Use it for tests, but not for checking a user's permissions: in `python3 -O` mode, lines with `assert` are not run.
+
+## Remember and test yourself
+
+- `return` gives the result to the code, `print` only shows it to a person.
+- Test a function on a normal, an empty and a too-short value.
+
+```check
+Q: def add(a, b=10): return a + b. What do add(5) and add(5, 1) return?
+A: 15 and 6. In the first call b takes the default value 10, in the second 1 is passed.
+Q: Inside a function, return "ok" comes first, and the next line is print("done"). Will done appear on the screen?
+A: No. return ends the function at once, and the line after it does not run.
+```
+
+=== 2086de123d4f0164
+## Write to a file and read it back
+
+```python
+with open("access.log", "w") as f:
+    f.write("OK ali\n")
+    f.write("FAIL admin\n")
+
+with open("access.log") as f:
+    for number, line in enumerate(f, start=1):
+        print(number, line.strip())
+```
+
+```text
+1 OK ali
+2 FAIL admin
+```
+
+- `\n` is the newline character. `write` does not add it by itself.
+- `enumerate(f, start=1)` gives each line a sequence number.
+- `strip()` removes the `\n` at the end. Without it, empty lines would appear between the lines.
+
+The second argument of `open` is the mode. Mixing it up is costly:
+
+| Mode | What it does | Be careful |
+|---|---|---|
+| `"r"` | Reads (the default mode) | If the file does not exist, you get an error |
+| `"w"` | Writes from scratch | The old content is erased immediately |
+| `"a"` | Appends to the end | Good for keeping a log |
+| `"rb"` | Reads bytes | Needed for computing a hash |
+
+## A hash shows that a file has changed
+
+```python
+import hashlib
+
+def file_hash(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+with open("config.txt", "w") as f:
+    f.write("port=22")
+saved = file_hash("config.txt")
+
+with open("config.txt", "a") as f:
+    f.write(" root=yes")
+print(saved[:12])
+print(file_hash("config.txt")[:12])
+print("Changed:", saved != file_hash("config.txt"))
+```
+
+```text
+e3dbf556f415
+99454b9b3f0d
+Changed: True
+```
+
+We saved a SHA-256 hash, and then someone changed a setting. The hash came out completely different (the screen shows the first 12 characters). Do not keep the saved hash next to the file: whoever could change the file will replace the hash too.
+
+Change one letter in the second text and watch how the hash changes:
+
+```lab
+hash
+```
+
+## FileNotFoundError
+
+```python
+with open("acces.log") as f:
+    print(f.read())
+```
+
+```text
+Traceback (most recent call last):
+  File "check.py", line 1, in <module>
+    with open("acces.log") as f:
+         ^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'acces.log'
+```
+
+One letter `s` was lost in the name. If the name is right, check which folder the script is run from: Python looks for a relative name exactly there.
+
+## One bad line must not stop everything
+
+```python
+rows = ["22", "80", "abc", "443"]
+ports = []
+bad = 0
+for row in rows:
+    try:
+        ports.append(int(row))
+    except ValueError:
+        bad += 1
+print(ports, "bad rows:", bad)
+```
+
+```text
+[22, 80, 443] bad rows: 1
+```
+
+```stack
+title: What happens on the line "abc"
+try | int("abc") runs | Python cannot turn this text into a number and raises a ValueError. It never gets to append.
+except ValueError | The error type matched | bad goes up by one. An error of a different type will not be caught by this block.
+Next | The next turn | The script does not stop and moves on to "443".
+```
+
+Do not write a bare `except:` with `pass` inside. Such a block hides any error: the script may not even be able to read the log, yet it will report that there are no attacks.
+
+## Remember and test yourself
+
+- `"w"` erases and writes, `"a"` appends.
+- Catch a specific error type and count the skipped lines.
+
+```check
+Q: A file was opened twice in "w" mode: first "A" was written, then "B". What is inside?
+A: Only B. The second opening erased the old content. In "a" mode you would get AB.
+Q: What do int("80 ") and int("80a") give?
+A: The first gives 80, because int ignores spaces at the edges. The second raises a ValueError.
+```
+
+=== 55d1cfcff4e93388
+## First, look at the log
+
+Before writing code, read a few lines with your own eyes. Here is our `access.log` file:
+
+```text
+2026-03-02 09:14:03 OK ali 10.0.0.8
+2026-03-02 09:15:11 FAIL admin 203.0.113.5
+2026-03-02 09:15:12 FAIL admin 203.0.113.5
+2026-03-02 09:15:14 FAIL root 203.0.113.5
+2026-03-02 09:20:40 FAIL zarina 10.0.0.21
+2026-03-02 09:20:52 OK zarina 10.0.0.21
+```
+
+The fields are separated by spaces, so `line.split()` will cut each line into five parts:
+
+| Part | What is in it | Example |
+|---|---|---|
+| `parts[0]`, `parts[1]` | Date and time | `2026-03-02`, `09:15:11` |
+| `parts[2]` | The result | `FAIL` |
+| `parts[3]` | The user | `admin` |
+| `parts[4]` | The IP address | `203.0.113.5` |
+
+## Which IP tried more often
+
+```python
+from collections import Counter
+
+fails = Counter()
+with open("access.log") as f:
+    for line in f:
+        parts = line.split()
+        if parts[2] == "FAIL":
+            fails[parts[4]] += 1
+
+for ip, total in fails.most_common():
+    mark = "ALERT" if total >= 3 else "ok"
+    print(ip, total, mark)
+```
+
+```text
+203.0.113.5 3 ALERT
+10.0.0.21 1 ok
+```
+
+- `Counter` is a ready-made dictionary for counting. A new key in it starts at 0 by itself.
+- `parts[2] == "FAIL"` checks only the result field, not the whole line. The check `"FAIL" in line` would also count a successful login by a user named `FAILOVER`.
+- `most_common()` sorts the result from largest to smallest.
+
+## One empty line crashes the script
+
+```python
+lines = ["FAIL admin 203.0.113.5", "", "OK ali 10.0.0.8"]
+for line in lines:
+    parts = line.split()
+    print(parts[2])
+```
+
+```text
+203.0.113.5
+Traceback (most recent call last):
+  File "check.py", line 4, in <module>
+    print(parts[2])
+          ~~~~~^^^
+IndexError: list index out of range
+```
+
+From an empty line, `split()` makes an empty list, and there is no `parts[2]` in it. Check the length first:
+
+```python
+lines = ["FAIL admin 203.0.113.5", "", "OK ali 10.0.0.8"]
+skipped = 0
+for line in lines:
+    parts = line.split()
+    if len(parts) != 3:
+        skipped += 1
+        continue
+    print(parts[2])
+print("skipped:", skipped)
+```
+
+```text
+203.0.113.5
+10.0.0.8
+skipped: 1
+```
+
+Always print `skipped`. If the number suddenly grows, the log format has changed, and the script is missing a lot.
+
+## From a number to a decision
+
+```flow
+title: What happens after the signal
+actors: Log file, Script, Analyst, Firewall
+1->2: Six lines of records | The script sees only what is in the log.
+2->3: 203.0.113.5: 3 FAIL, ALERT | This is not a verdict but a suspicion. A person checks it.
+3->1: Is there an OK from this IP? | The main question: did anyone manage to log in after these attempts?
+1->3: No, only FAIL | If there had been a login, you would have to lock the account and change the password at once.
+3=>4: Block 203.0.113.5 | The decision, its reason and its time are recorded.
+```
+
+| What the log shows | Another explanation | How to tell |
+|---|---|---|
+| One IP, many FAIL | The whole office reaches the internet through one IP | How many different users are there? |
+| FAIL, then OK | The person simply mistyped a password | One or two attempts, a familiar address |
+| Many IPs, 1 FAIL from each | The password is being guessed from many addresses | Also count by `parts[3]` |
+
+Now analyze a log yourself. The format here is different, but the questions are the same: which IP, and did it manage to log in?
+
+```lab
+logs
+```
+
+## Test yourself
+
+```check
+Q: What changes if you write total > 3 instead of total >= 3?
+A: Next to 203.0.113.5 you will see ok instead of ALERT, because 3 is not greater than 3. One character, and the signal is lost.
+Q: One FAIL for the admin account came from each of a hundred different IPs. Will the script warn you?
+A: No, each IP has only one error. Count by user too: then admin stands out with 100 FAIL.
+```
+

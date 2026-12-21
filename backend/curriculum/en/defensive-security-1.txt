@@ -1,0 +1,651 @@
+=== a1991b1902b84930
+Defense in depth
+
+=== 2af0e4faee7afbdf
+## Defense in depth
+
+One defense is not enough: if it breaks, everything opens up. That is why we build **several layers**.
+
+**Examples of layers:**
+- **Network**: firewall, segmentation
+- **System**: patches, least privilege, encryption
+- **Application**: secure code, access checks
+- **People**: training, MFA, awareness
+
+**Why it works:** even if an attacker breaks through one layer, they run into the next. This buys time and leaves traces, which gives you a chance to detect the attack.
+
+> **Security:** a defense where "nothing ever breaks" does not exist. The goal is to make it hard to get through and to notice when someone does. That is exactly what layers give you.
+
+=== ce71d4dc56bbb6ce
+What does defense in depth mean?
+
+=== 74a651e150a0b2d7
+Using several independent layers of protection
+
+=== 062f785957e72aef
+One very strong password
+
+=== 21a1b3b1fc6dc7de
+Antivirus only
+
+=== 82b68bb7e8867ac3
+Firewall only
+
+=== 0be940625a81a794
+Defense in depth means several layers: if one breaks, the others hold the attacker back. This is more reliable than depending on a single defense.
+
+=== 9fcd4307cba604c0
+If you have one very strong layer of defense, you don't need the others.
+
+=== d7e724d929b4cb73
+No. Any single defense can be broken one day. Layers complement each other and get in the attacker's way.
+
+=== 5a2c9a95bffb8e5c
+What belongs to the layers of defense? (choose several)
+
+=== 0f432ceb0049c056
+Network protection (firewall, segmentation)
+
+=== 83eb5409ff59c4c5
+System patches and least privilege
+
+=== 6f4ae366c926bc0e
+Employee training and MFA
+
+=== 2979103a26d9f9bb
+Just one strong password
+
+=== 9e07bc84843ccb94
+Network, system and people layers work together. Betting on a single password is not a layer, it is a single point of failure.
+
+=== 59265b63610c99e8
+Match each term with its meaning
+
+=== d70e54c2b01fc8df
+Layered defense
+
+=== d9358aae47f63432
+Several independent barriers
+
+=== a05c169799ed9d8c
+Detection
+
+=== c40b6e6c69d11efa
+Noticing a breach
+
+=== 3e51aad267e7cb24
+A single defense
+
+=== c378d5be8d7f408c
+Breaks in one place and everything opens up
+
+=== c733c6dbf279a4f6
+Layers create several barriers, detection notices a breach, least privilege reduces damage, and a single defense breaks at one point.
+
+=== 902725a6e5e775cc
+Logs and monitoring
+
+=== 242ad7c51a52909a
+## Logs and monitoring
+
+A **log** is a record of what happened in a system. Without watching, defense is hard: what you can't see, you don't know about.
+
+**What gets logged:**
+- Logins (successful and failed)
+- Permission changes (a new admin, a new permission)
+- Errors and warnings
+- Important configuration changes
+
+**Log levels:** INFO (normal), WARNING (suspicious), ERROR (an error), CRITICAL (serious).
+
+**Centralization:** when logs are collected in one place (a central store), they are easier to analyze, and an attacker cannot delete them all at once.
+
+> **Security:** the first thing an attacker tries to do is delete the logs. So keep them **separately**, in a way that makes them hard to change.
+
+=== 1ffa91411a9255dd
+Why are logs important?
+
+=== 6b48cc72b93f58d0
+They show what happened in the system and are the basis for detection
+
+=== 5e847c962f7064a9
+They compress files
+
+=== abd36a572ccffe45
+They store passwords
+
+=== fe12d2a20fa6c1e3
+A log records what happened in the system. Without it, noticing and investigating a breach is very hard.
+
+=== 98902988c2226045
+If logs are stored centrally, analysis is easier and they are harder to delete.
+
+=== ec588839ff3c7ee7
+Correct. Central storage makes analysis easier, and an attacker cannot delete every copy at once.
+
+=== 0a7ffbd60c789936
+Which events should be logged? (choose several)
+
+=== 1296e8b0de1651c1
+Permission changes (a new admin)
+
+=== e0c5e9e685df966e
+Important configuration changes
+
+=== 92080e0baddddd62
+Only a nice design
+
+=== 1a839e745ed4f9a4
+Logins, permission changes and configuration changes are the most important events for security. They become the basis for later audits.
+
+=== b28786d54fe2b37a
+Match each level with its meaning
+
+=== 9c9cf99982919389
+INFO
+
+=== fd1ecf8df3ff9499
+A normal event
+
+=== fd3edc641024a335
+WARNING
+
+=== f9cac001196cc26e
+A suspicious condition
+
+=== 0b99cebe565822c6
+ERROR
+
+=== b05792687cd2aff3
+An error occurred
+
+=== 8868e19a3e822821
+Central log
+
+=== 7b6c392966090f91
+All records in one place
+
+=== eaff3b8576f84c2d
+Log levels show severity, from INFO to CRITICAL. Central storage gathers the records in one place.
+
+=== a9389a0da1da2689
+SIEM and alerts
+
+=== 3f0c1b966ed7383b
+## SIEM and alerts
+
+A **SIEM** is a system that **collects** logs from different sources, **links** them together (correlation) and **alerts you about anything suspicious**.
+
+**Why link them:** a single record looks harmless. But "many wrong passwords" + "then a successful login" together form a suspicious pattern.
+
+**The problem is noise:** if there are many false alarms (false positives), the team gets used to them and misses the real one.
+
+**The solution:** tune the alerts (tuning), sort them by severity, and check every alert (triage).
+
+> **Security:** a SIEM is not a magic box. It has to be set up properly, and you need a team that can read its output. Otherwise it turns into a source of noise.
+
+=== 58deaa1c7d3817de
+What does a SIEM mainly do?
+
+=== c1b607142397867e
+Collects logs, links them and alerts about anything suspicious
+
+=== 2e40fdda01eeb0c9
+Changes passwords
+
+=== a2255342f6117730
+Improves a website's design
+
+=== 204a957e5806e8a9
+A SIEM centralizes logs, links them, finds patterns and alerts about anything suspicious. It is the central tool of the blue team.
+
+=== d1812630fddb38da
+A single log record does not show the "wrong password + then successful login" pattern. For that you need to link several sources.
+
+=== 62bd2deb23cf2e00
+Correct. Individual records look harmless, but when they are linked (correlation), the attack pattern appears. That is exactly what a SIEM is for.
+
+=== 66a2ff48d7eb1c44
+What helps reduce SIEM noise? (choose several)
+
+=== 80ab77023c6324c1
+Tuning the alert rules (tuning)
+
+=== 9bef574eb2a4e01c
+Sorting by severity
+
+=== b9ba74553d4af422
+Checking every alert (triage)
+
+=== fe0c89d09e408324
+Turning off all alerts
+
+=== 69a42b58fb7c6058
+Tuning, sorting and checking reduce noise. Turning off all alerts also hides a real attack, and that is a mistake.
+
+=== d9ca08b4cabc7e29
+Match each term with its job
+
+=== 9bd91395b7b84642
+SIEM
+
+=== 725e8a3517f4ddf7
+Collects and links logs
+
+=== 2b6a8b85da6426d3
+Correlation
+
+=== fa1c2b98e047ecff
+Linking separate records into a pattern
+
+=== 1bf74b7da4192094
+False positive
+
+=== 7005823fe2870087
+A false alarm
+
+=== 013ec284eed0cb93
+Triage
+
+=== 8882e521ea03cbdb
+Checking and sorting alerts
+
+=== c0fa4b7d00ef3c52
+A SIEM is a platform, correlation finds a pattern, a false positive is noise, and triage checks and sorts alerts.
+
+=== 5e9cdbd8596b487e
+Protecting the network and devices
+
+=== 025064c67387437e
+## Protecting the network and devices
+
+A **firewall** allows or blocks traffic according to rules. The safer approach is "block everything, open only what is needed".
+
+**Segmentation** means dividing the network into parts. If an attacker gets into one segment, it is hard for them to reach the others.
+
+**IDS / IPS:**
+- **IDS** **detects** suspicious traffic and sends an alert.
+- **IPS** detects it and **stops** it (blocks it).
+
+**Endpoint protection** works at the level of a computer or server: antivirus/EDR, host firewall, patches, least privilege.
+
+> **Security:** network protection and device protection work together. Don't rely on the perimeter alone. The idea that "everything inside is trusted" is wrong (the zero trust principle).
+
+=== d337ce37a4647d12
+What is the difference between IDS and IPS?
+
+=== a509d6c4108b97c1
+An IDS detects and alerts, while an IPS stops
+
+=== 569d91cbc6f27dc1
+They are the same thing
+
+=== ba8fcef0b988b8f9
+An IDS is just an antivirus
+
+=== 9acb69118f55fbc6
+An IPS only writes logs
+
+=== 2c921e24741f5315
+An IDS detects and alerts; an IPS detects and blocks (prevents). An IPS is often the next step after an IDS.
+
+=== 0b3d0fb6ffa949f6
+The idea that "everyone inside the network is trusted" is correct.
+
+=== 38c458e87e420bc8
+No. An attacker can get around the outer perimeter and end up inside. The zero trust principle: verify every request, and don't trust blindly even the internal network.
+
+=== 1b819242619bc29e
+What does network segmentation give you? (choose several)
+
+=== 6da7a8445783bf00
+Limits an attacker's spread
+
+=== 832b1583d782c14e
+Isolates critical systems
+
+=== 43ebf0229abf95f2
+Reduces the attack surface
+
+=== 22f8d320e6fc3bb0
+Changes passwords automatically
+
+=== b64d761255fc8540
+Segmentation limits what an attacker can do, isolates critical systems and reduces the attack surface. It does not manage passwords.
+
+=== 499a2d45e5f0e304
+Firewall
+
+=== 8889828d33537ead
+Filters traffic by rules
+
+=== c2741ac6e2ce3a7a
+IDS
+
+=== d88dbf8946ecf2d7
+Detects suspicious traffic
+
+=== d5c8985199ee3d58
+IPS
+
+=== 9dca9b90f0678d21
+Blocks suspicious traffic
+
+=== e82ac22126c0b853
+EDR
+
+=== f3fb3ca854b8d0af
+Tracks threats on the device
+
+=== 146efec19b858dbc
+A firewall filters by rules, an IDS detects, an IPS blocks, and EDR tracks threats at the device level.
+
+=== d4b383aa518f46b1
+Hardening systems and patches
+
+=== 73ed7d123e88600c
+## Hardening and patches
+
+**Hardening** means removing everything unnecessary from a system to reduce the attack surface.
+
+**Main steps:**
+- **Patching**: closing known vulnerabilities. This is the cheapest and most effective measure.
+- **Turning off unneeded services and ports**: if something is not used, don't let it become a source of risk.
+- **Changing default settings**: default passwords and settings are known to everyone.
+- **Least privilege**: give each person only the rights they need.
+- **MFA and strong authentication.**
+
+> **Security:** an unpatched system is the most common target. Closing a known vulnerability is much easier than finding a new one.
+
+=== 7255fe99665c8f5d
+What is hardening mainly aimed at?
+
+=== 6ae6d9f66d89a072
+Reducing the attack surface
+
+=== 1dc5329edbed4a37
+Compressing files
+
+=== 4d3b8e6e8aa90cc6
+Speeding up the internet
+
+=== c966c2edb90a1e8a
+Changing colors
+
+=== 6a1f563607adc1fb
+Hardening removes everything unnecessary, so the surface open to attack gets smaller. This is one of the main principles of defense.
+
+=== df51a88ec23dd922
+Patching closes known vulnerabilities and is one of the most effective protective measures.
+
+=== d7df9b10d433f4b0
+Correct. If a known vulnerability is closed, an attacker cannot use it. That is why regular patching is very important.
+
+=== c6e4abfb2eb27029
+What are the steps of hardening? (choose several)
+
+=== a39dbdf38d216234
+Turning off unneeded services and ports
+
+=== bc9a99fbbdb4df5f
+Changing the default password
+
+=== dc35dd1c93bfaf6d
+Turning on all services
+
+=== 8789cf3fde72014a
+Turning off what you don't need, changing default settings and least privilege reduce the attack surface. Turning everything on does the opposite.
+
+=== ba860d37fe2437cf
+Put the patching process in order
+
+=== 864eebdea753ee38
+A vulnerability is discovered
+
+=== 026b3959fc9d240e
+The patch is assessed (severity, impact)
+
+=== d7ebc1db036ce07c
+It is checked in a test environment
+
+=== 2713a5543aaca1fc
+It is applied in the production environment and confirmed
+
+=== 49dd397a1f05c785
+First the vulnerability is discovered, then assessed, checked in a test and applied in production. That way the system does not break.
+
+=== 169613880f86841f
+Incident response
+
+=== fcf0d3ff619f3131
+## Incident response
+
+An **incident** is an event that affected security. Without a plan, the response happens in panic.
+
+**Stages:**
+1. **Preparation**: the plan, communication and tools are ready in advance.
+2. **Detection**: notice the incident and confirm it.
+3. **Containment**: stop it from spreading (for example, disconnect the system from the network).
+4. **Eradication**: remove the cause (a malicious file, a vulnerability).
+5. **Recovery**: bring the service back from a clean state.
+6. **Lessons learned**: what happened and what to improve.
+
+> **Security:** speed matters, but **preserving evidence** is a must. Before you turn a system off, make a copy and save the logs. Otherwise you cannot establish the cause.
+
+=== 319f977b0601c7df
+Put the stages of incident response in order
+
+=== 34bc7d79c3769ee7
+Preparation
+
+=== 893f71293aa49df6
+Containment
+
+=== 905e464d9f1f30a6
+Eradication
+
+=== 1880fb4fd69e7b73
+Recovery
+
+=== e8a9d8998d4d0151
+Lessons learned
+
+=== cabc8003b6a0daad
+Preparation → detection → containment → eradication → recovery → lessons learned. The order matters: eradication without containment lets the attack come back.
+
+=== ab4dd6362a1b01d5
+What does the containment stage do?
+
+=== 09c732ff4fb348d3
+Stops the spread
+
+=== 405fcf343f189315
+Removes the cause
+
+=== b5dae5dcbe49df19
+Restores the service
+
+=== 873a8250defb2cee
+Writes a report
+
+=== 674bd045a3d6293f
+Containment means stopping the attack from spreading (for example, disconnecting the system from the network). Removing the cause comes later.
+
+=== a08a8f3294816b2c
+During an incident, the right move is to turn the system off immediately without saving the logs and a copy.
+
+=== 0daad9d3a9b5e964
+No. Without evidence you cannot establish the cause. First save the logs and a copy, then contain and recover.
+
+=== 58fd61a6677ddaaa
+Match each stage with its job
+
+=== 4b88f9ed594c59c4
+Notice and confirm the incident
+
+=== bdea648e7768038c
+Stop the spread
+
+=== 7581b10fe3f1c6c9
+Bring the service back from a clean state
+
+=== a149e0612903d68d
+Lessons learned
+
+=== 8a86fb851d9671ac
+Improve for next time
+
+=== bfe2ed9010af2681
+Detection finds the incident, containment stops the spread, recovery brings the service back, and lessons learned improve the future.
+
+=== 0b0dbbf2c5bf0849
+Vulnerability management
+
+=== 84d58f23d14360c4
+## Vulnerability management
+
+A **vulnerability** is a flaw in a system that an attacker can take advantage of.
+
+**The process:**
+1. **Find**: look for vulnerabilities with a scanner and an audit.
+2. **Assess**: which of them is serious and really matters?
+3. **Fix**: a patch, a settings change or another measure.
+4. **Verify**: check again that the problem is closed.
+
+**An important point:** you can't close all vulnerabilities at once. Set priorities **by risk**, starting with the most serious and the most exposed.
+
+> **Security:** what a scanner finds is only a list. It is not yet an attack. But an unclosed vulnerability is a ready-made door. That is why the process must be continuous.
+
+=== b52921a6c88f7d81
+What is the first step in vulnerability management?
+
+=== 12fdaf68e709bedb
+Finding vulnerabilities (scan, audit)
+
+=== 43b4bb80a733d012
+Fix everything in one day
+
+=== 8219ce82e7df9964
+Turn off the scanner
+
+=== 770c25b5e56a65be
+Store a password in the open
+
+=== b46f9f88f56756f2
+Management starts with "finding": a scan and an audit reveal vulnerabilities. Assessment and fixing come next.
+
+=== eca67711a9ad4c6d
+"The scanner found a vulnerability" means the system has already been hacked.
+
+=== 349f7848905ef502
+No. A scanner only gives a list: there is a vulnerability here. It may not have been exploited yet. But if you don't close it, it is a real risk.
+
+=== fa8dcbf6dcb99d54
+Put the vulnerability management cycle in order
+
+=== 08499c4ebc81c736
+Find the vulnerability
+
+=== 0c803ec91d332129
+Assess the risk
+
+=== 86427249ab8ad21d
+Fix it (patch/measure)
+
+=== 14871bd582ec0197
+Verify that it is fixed
+
+=== 0e078aa7e7f99fb3
+Find → assess → fix → verify. Without verification you can't be sure it is fixed.
+
+=== d8214dcaa759912e
+What do you look at when prioritizing vulnerabilities? (choose several)
+
+=== b45f0b27e4405308
+Severity level
+
+=== c817238255875021
+How important the system is (criticality)
+
+=== 42aaeec025bf18cb
+Whether the vulnerability is exposed to the internet
+
+=== 2e130e967684ab07
+The color of the file
+
+=== d41fd532cbc631b4
+Severity, system criticality and exposure determine the risk. They decide what to fix first.
+
+=== ea5d8b9879e976aa
+Check: Defense
+
+=== 3be8b7643408b1d0
+## 🏆 Check
+
+Test your knowledge of defensive security: layers, logs, SIEM, network and device protection, hardening, incident response and vulnerability management. Think before you answer.
+
+=== a73742cd05444aa1
+What is the main job of the blue team?
+
+=== d204e80993cd240c
+To defend the system, monitor it and respond to incidents
+
+=== 692d7d2dd959cda2
+To sell vulnerabilities
+
+=== 35d06cbe1c205029
+Only to change passwords
+
+=== fb940942e5784470
+Website design
+
+=== a9afede9400f4d04
+The blue team handles defense, monitoring and incident response (IR). This is the practical side of defense in depth.
+
+=== 1973311fe5602305
+Put the stages of incident response in order
+
+=== 2a0457a802b41fe8
+Detection → containment → eradication → recovery. If the order is broken, the attack will return or spread.
+
+=== 31b28de533572dc4
+IDS and IPS are the same thing.
+
+=== 3639fb658000703a
+No. An IDS detects suspicious traffic and alerts, while an IPS stops (blocks) it.
+
+=== 8bf95ea372568c7a
+Log
+
+=== a0f9c5b9aac51fdb
+A record of system events
+
+=== 2143dbf9ed123c51
+Collects and links logs, sends alerts
+
+=== 4b4c902a6749c3e3
+Patching
+
+=== cc02d4aa255e283d
+Closes a known vulnerability
+
+=== 1fc633b88af4ae15
+Divides the network into parts
+
+=== 66119895f5e7aeb3
+A log is a record, a SIEM is a platform, patching closes a vulnerability, and segmentation divides the network. All of these are layers of defense.
+
+=== b9e51d92934cdffc
+What helps strengthen defense? (choose several)
+
+=== e264d970d7e38c7f
+Regular patching
+
+=== defcf0053d5bd6eb
+Centralized logs and monitoring
+
+=== 5f99c0d37c12c53e
+Leave all services open
+
+=== 9cc3bf70218bc1ad
+Patching, monitoring and least privilege strengthen defense. Leaving all services open increases the attack surface.

@@ -1,0 +1,275 @@
+=== 68e6f2ec9438055e
+## One letter changes everything
+
+Give SHA-256 one word, then make the first letter a capital:
+
+```bash
+$ printf 'salom' | shasum -a 256
+038f270ca678c66f5bf393f958e8eebcf98b049e5a0d32a69cabf46b576cabbf  -
+$ printf 'Salom' | shasum -a 256
+441f71d48aacacdc18293201da2bfda40a421c4f93d8e509fcd2d0440b007b46  -
+```
+
+- The result is always 64 characters (256 bits). One word and a 4 GB movie give a fingerprint of the same length.
+- One letter changed in the input, and in the output **125 bits out of 256** changed. This is the **avalanche effect**.
+- The same word gives the same hash on any computer. There is no key here.
+
+Now try it yourself: change one letter in the second text and see how many bits differ. The "stolen database" part at the bottom prepares you for the next lesson.
+
+```lab
+hash
+```
+
+## Encryption, hashing and encoding
+
+Now let's **encrypt** the same word with a key and open it back:
+
+```bash
+$ printf 'salom' | openssl enc -aes-256-cbc -pbkdf2 -base64 -pass pass:kalit
+U2FsdGVkX190JDTWkuWpy2WjzvaQnA3kfXc1v8Z6vS8=
+$ echo 'U2FsdGVkX190JDTWkuWpy2WjzvaQnA3kfXc1v8Z6vS8=' | openssl enc -d -aes-256-cbc -pbkdf2 -base64 -pass pass:kalit
+salom
+```
+
+Run the command again and you get a different text: the program adds a random value every time. With the wrong key you get the error `bad decrypt`. In real work, don't type the password directly in the command, because it stays in the terminal history.
+
+| | Encoding (Base64) | Hash (SHA-256) | Encryption (AES) |
+|---|---|---|---|
+| Can it be reversed? | Yes, by anyone | No | Only with the key |
+| Result for `salom` | `c2Fsb20=` | `038f270c…` | different every time |
+| Purpose | Send data as text | Compare fingerprints | Confidentiality |
+
+**Base64 is not protection.** If a file holds an "encrypted" password like `c2Fsb20=`, anyone can open it with a single command.
+
+## Checking a downloaded file
+
+```flow
+title: A program downloaded from a mirror
+actors: Official site, Mirror server, You
+1=>3: SHA-256 value | You take the hash from the program's own site, over HTTPS.
+2x>3: A modified file | The mirror was hacked and malicious code was added to the file.
+3->3: shasum -a 256 file | You calculate the hash of the downloaded file on your own computer.
+3=>1: The values did not match | This is not the official copy. You delete the file without opening it.
+```
+
+This method has a limit: if an attacker takes over the official site itself, they will swap the hash too. Then you need a **digital signature**.
+
+## What a wrong choice costs
+
+> **A real case.** In 2013, about 150 million records leaked from Adobe. The passwords were not hashed but encrypted with a single key. Identical passwords gave identical ciphertext, and password hints lay right next to them in plain text. Many passwords could be found out even without the key.
+
+Old hashes are also unreliable: in February 2017, Google and the CWI institute created two different PDFs with the same SHA-1 hash. MD5 was broken even earlier. To check integrity, use SHA-256 or newer.
+
+```check
+Q: A developer says they "encrypted" the passwords in the database with Base64. What do you tell them?
+A: That is not encryption, it is encoding. There is no key, so whoever gets the database can read all the passwords right away.
+Q: A file and its hash sit on the same hacked site, and they match. Is the file safe?
+A: You can't rely on that. Whoever swapped the file could have swapped the hash too. Take the hash from another trusted source or check the signature.
+```
+
+=== a2f208d31f1599f7
+## Sign-up and login
+
+```flow
+title: How a server checks a password without storing it
+actors: User, Server, Database
+1=>2: New password (over HTTPS) | On the way the password is encrypted, but the server sees it in plain form for a moment. It must not get into the log.
+2->2: Salt and slow hash | The server creates a random salt and runs bcrypt or Argon2.
+2->3: Salt and hash | The password itself is never written to the database.
+1=>2: The next day: login and password | The user wants to log in again.
+3->2: The stored salt and hash | The server takes the record for this login from the database.
+2=>2: Recalculate and compare | The entered password is hashed with the same salt. If the result matches, the password is correct.
+2=>1: Login granted | The server cannot answer the question "what was my password?" Only "correct" or "incorrect".
+```
+
+## How to read a database record
+
+Ali and Lola chose the same password: `qwerty123`. With SHA-256 and no salt, both get the same string:
+
+```
+daaad6e5604e8e17bd9f108d91e26afe6281dac8fda0091040a7a6d7bd9b43b5
+```
+
+Such a hash is found instantly in pre-built tables. But here are the bcrypt records for the same password:
+
+```
+ali:$2y$12$iSLqDQeBXNtbY9qboa0j2erxrv3cXYIExdhxPi.eLfGZ0l7jr/72G
+lola:$2y$12$k0LM5sPbJ4TiA2cgXFe6RuGrrNlZSQEFOeQbvgHAKjsLmtJqUn4f6
+```
+
+| Part | Meaning |
+|---|---|
+| `$2y$` | The bcrypt algorithm and its version |
+| `12` | Cost: 2¹² = 4096 repetitions. At 13 it is twice as slow |
+| `iSLqDQeBXNtbY9qboa0j2e` | The salt, 22 characters |
+| `rxrv3cXYIExdhxPi.eLfGZ0l7jr/72G` | The hash itself, 31 characters |
+
+In the lab, type `qwerty123` in the first text, and in the second the same with a salt: `7f3aqwerty123`. The hashes will be completely different. Then, at the bottom, look for a password from the stolen database in a ready-made table: first without a salt, then with a salt.
+
+```lab
+hash
+```
+
+## Speed decides everything
+
+A password of 8 random lowercase letters has 209 billion possibilities. For the calculation, let's take some hypothetical speeds:
+
+| Hash | Attempts per second | Full brute force |
+|---|---|---|
+| Fast (SHA-1) | 10 billion | 21 seconds |
+| Slow (bcrypt) | 10 thousand | 242 days |
+
+The password is the same, and only the function differs: there is a million times more work. But `123456` will not be saved even by bcrypt: it is one of the first to be tried.
+
+> **A real case.** In 2012, 6.5 million LinkedIn password hashes got onto the internet. They were unsalted SHA-1, and most were cracked within days. In 2016 it came out that 117 million logins and hashes from the same leak were being offered for sale.
+
+## How this is done in practice
+
+- If you are a developer: use a ready-made library for **Argon2id** or bcrypt (cost of at least 10). It creates the salt itself and stores it inside the record.
+- If the database still has old MD5: the next time the user logs in, rehash their password with the new method.
+- If you are a user: a site that sends you **your old password** after "Forgot password?" stores it in reversible form. Don't use that password anywhere else.
+
+```check
+Q: The salt lies in every record in plain sight. So how does it get in an attacker's way?
+A: Ready-made tables become useless, and each account has to be cracked separately. One calculation can no longer check a password for a thousand people at once.
+Q: Why raise the bcrypt cost from time to time?
+A: Computers get faster. What is slow today becomes cheap in a few years, and adding one to the cost doubles the amount of work.
+```
+
+=== 79211584c0af716f
+## The key delivery problem
+
+For a symmetric cipher, two people need one shared key. If three people write to each other in pairs, 3 keys are enough. But for 100 people you need 100 × 99 / 2 = **4950 keys**, and each must first be passed on safely. With the asymmetric method each person needs just one pair: 100 pairs in all, and public keys don't need to be hidden.
+
+So why not encrypt everything asymmetrically?
+
+| | Symmetric (AES-256) | Asymmetric (RSA-2048) |
+|---|---|---|
+| Key | 256 bits | 2048 bits |
+| Speed | Gigabytes per second | Thousands of times slower |
+| At one time | Any amount | 190 bytes (with OAEP and SHA-256) |
+| Where it is used | Disks, files, traffic | Key exchange, signatures |
+
+Key lengths can't be compared directly: an AES-256 key is shorter, but it is far stronger than RSA-2048.
+
+## Hybrid encryption step by step
+
+Ali wants to send Lola a 2 GB video. The solution combines both methods:
+
+```flow
+title: A big file and two kinds of keys
+actors: Ali, Observer, Lola
+3->1: Lola's public key | Anyone can see it. It is good only for encryption.
+1->1: A random AES key | Ali creates a one-time 256-bit key just for this file.
+1=>1: Encrypting the file with AES | The 2 GB are encrypted with the fast symmetric key.
+1=>3: AES key encrypted with RSA | The key, only 32 bytes, is "wrapped" in Lola's public key and goes along with the file.
+2x>2: Intercepted but not opened | The observer sees both parts but does not have the private key.
+3=>3: Private key, then AES | Lola first opens the AES key, and then the file with it.
+```
+
+## How this works in HTTPS today
+
+Modern **TLS 1.3** goes further: the session key is not sent over the network at all. The two sides exchange temporary public keys, and each calculates the **same** shared key itself (ECDHE). The key in the certificate only confirms with a signature that the server is real. Connection parameters (example):
+
+```
+Protocol:     TLSv1.3
+Cipher:       TLS_AES_256_GCM_SHA384
+Key exchange: X25519
+Certificate:  ECDSA P-256
+```
+
+- `X25519`: agreeing on a shared key through temporary keys (the asymmetric part).
+- `ECDSA P-256`: the server proves its authenticity with a signature (the asymmetric part).
+- `AES_256_GCM`: this encrypts the page, the password and the images (the symmetric part).
+
+Open F12 → Security in Chrome (Privacy and security in newer versions), and you will see the same data for any site. If it says `X25519MLKEM768`, it is the same method, strengthened against quantum computers.
+
+## What happens if the key is stolen
+
+> **A real case.** In April 2014, the Heartbleed vulnerability (CVE-2014-0160) was disclosed in the OpenSSL library. Through it, pieces of a server's memory could be read, including the private key. Thousands of sites had to replace their certificates and keys.
+
+This is where temporary keys help: even if the private key is stolen later, traffic recorded **earlier** cannot be decrypted. This property is called *forward secrecy*.
+
+There is also another danger: instead of Lola's public key, an attacker can slip in **their own**. A certificate confirms whose key it really is, and the next lesson is about that.
+
+## Encryption with your own eyes
+
+Letters turn into cipher, and the key turns them back. At the end, see how the public and private keys work.
+
+```lab
+cipher
+```
+
+```check
+Q: Lola lost her private key and has no copy. Can she open the file from Ali?
+A: No. The AES key can be opened only by that private key. Lola will create a new pair, and Ali will encrypt and send the file again.
+Q: A colleague encrypted an archive with a password and wrote the password in the same email. What is wrong?
+A: The key and the encrypted data went the same way. Whoever read the email got both. The password should be sent through another channel, for example by phone.
+```
+
+=== b628f1ba743eac6a
+## How a signature is made and checked
+
+Not the whole document is signed, but its **hash**. That is why both a 1 GB file and one line of text get a signature of the same length.
+
+```flow
+title: Ali signs a contract, Lola checks it
+actors: Ali, Attacker, Lola
+1->1: SHA-256 hash of the contract | We get a short fingerprint of the document.
+1=>1: Signing the hash with the private key | Only Ali can do this, because only he has the key.
+1->3: Contract and signature | The document goes as plain text. The signature does not hide it.
+3=>3: Checking with the public key | Lola calculates the hash herself and checks whether the signature fits it. It fits: the document is from Ali and unchanged.
+2x>3: Amount changed, old signature | The attacker edited the text but cannot create a new signature.
+3=>3: The signature did not match | The hash is now different, so the document is rejected.
+```
+
+## Try it in the terminal
+
+```bash
+$ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem
+$ openssl pkey -in private.pem -pubout -out public.pem
+$ openssl dgst -sha256 -sign private.pem -out shartnoma.sig shartnoma.txt
+$ openssl dgst -sha256 -verify public.pem -signature shartnoma.sig shartnoma.txt
+Verified OK
+```
+
+Now replace 5 000 000 with 9 000 000 in `shartnoma.txt` and repeat the last command. The answer: `Verification failure`. Give the `public.pem` file to everyone, and `private.pem` to no one.
+
+The **E-IMZO** key, used to sign electronic documents, works on the same principle. The key file together with its password is your signature. Don't forward it in Telegram and don't leave it on a shared computer: another person could sign documents in your name.
+
+## The certificate and the chain of trust
+
+A website's certificate can also be read (example):
+
+```
+subject=CN=maktab.example.com
+issuer=O=Example Trust, CN=Example Intermediate CA
+notBefore=Dec 17 06:36:04 2026 GMT
+notAfter=Mar 17 06:36:04 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:maktab.example.com, DNS:www.maktab.example.com
+```
+
+`Subject Alternative Name` is the list of names the certificate is valid for. The browser compares exactly this list with the address bar. `issuer` is who signed it, and `notAfter` is the date until which it is valid.
+
+```stack
+title: Whom the browser trusts
+Root CA | Built into the system or browser in advance | Signed itself. Its private key is kept on an offline device and rarely used.
+Intermediate CA | Signed by the root CA | It issues the everyday certificates. If there is a problem, only it can be revoked, without touching the root.
+Site certificate | Signed by the intermediate CA | Links the domain and a public key. Its lifetime is short, so it is renewed automatically.
+```
+
+## When the chain breaks
+
+> **A real case.** In 2011, attackers hacked the Dutch authority DigiNotar and issued a fake certificate for google.com. It was used to read the traffic of users in Iran. Browsers removed DigiNotar from the trusted list, and a few weeks later the company went bankrupt.
+
+After this, certificates began to be recorded in public logs (*Certificate Transparency*), and a forgery can now be detected faster.
+
+Important: the padlock in the browser **does not mean the site owner is honest**. It says only one thing: "you have an encrypted connection with exactly this domain". A scammer can also get a free certificate for their own domain.
+
+```check
+Q: The site kirish-tasdiq.example.net has a padlock, and the certificate is real. Does this prove the page belongs to the bank?
+A: No. The certificate only confirms the connection to the domain example.net. Whose page it is, you check by the domain name itself.
+Q: An accountant keeps the director's E-IMZO key and its password. What is the risk?
+A: The signature will be in the director's name, and it is no longer possible to tell who really signed. Everyone should work with their own key and their own authority.
+```

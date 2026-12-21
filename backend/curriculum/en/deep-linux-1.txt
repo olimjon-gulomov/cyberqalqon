@@ -1,0 +1,513 @@
+=== 6c7574ed298b37de
+## From a program to the disk: the layers of the system
+
+A Linux system is made of layers that lie on top of each other. Open them one by one.
+
+```stack
+title: The layers of a Linux system
+Programs | nginx, Python, a browser | A program does not touch the disk or the network by itself. It asks the kernel to do it.
+Shell | bash or zsh | It reads your line, finds the right program and starts it. The shell itself is also an ordinary program.
+System calls | The door between a program and the kernel | Opening a file, creating a process, connecting to the network: everything passes through here. This is where the kernel checks permissions.
+Kernel | Linux itself | It manages memory, processor time, files and the network. If the kernel is hacked, the protection above it can no longer be trusted.
+Hardware | Processor, memory, disk | The kernel reaches it through drivers.
+```
+
+Distributions differ not only in looks but also in **support period**. Ubuntu LTS gets security updates for 5 years by default, while a Fedora release gets them for about 13 months. For a server this difference is decisive.
+
+## Getting to know someone else's server
+
+On a new server, first find out three things: which system, which kernel, and how long it has been running.
+
+```bash
+$ head -3 /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+$ uname -r
+6.8.0-45-generic
+$ uptime
+ 14:02:11 up 412 days,  5:17,  2 users,  load average: 0.15, 0.10, 0.09
+```
+
+- `24.04`: this version came out in April 2024. LTS means long support.
+- `6.8.0-45`: the kernel version. When news of a vulnerability appears, this is the number you compare.
+- `up 412 days`: the server has not been rebooted for 412 days. There is nothing to be proud of here: a new kernel starts working only after a reboot. If *livepatch* is not turned on, the kernel fixes of all these 412 days are not yet in effect.
+
+## Open source is not a guarantee
+
+Anyone can check open source code. But that does not mean someone has actually checked it.
+
+> **A real case.** In March 2024 a hidden backdoor (*backdoor*, CVE-2024-3094) was found in versions 5.6.0 and 5.6.1 of the `xz` compression tool. It was added by a contributor who had spent a long time earning trust in the project. The developer Andres Freund noticed that SSH login had become slower by about half a second, and dug down to the cause. The malicious code managed to get into the testing versions of Debian and Fedora, but it did not reach stable Debian.
+
+What this means in practice:
+
+- Put a stable or LTS version on a server, not a testing one.
+- Take programs from the distribution's official repository.
+- Do not install anything extra: every package adds risk.
+
+## Remember and test yourself
+
+- A program asks the kernel for everything, and the kernel also checks the permissions.
+- When choosing a system for a server, look first at the support period.
+- Updating the kernel is not enough: it starts working only after a reboot.
+
+```check
+Q: A colleague brags that his server has not been turned off for 3 years. What will you ask him about?
+A: About how kernel updates were installed. Without reboots and without livepatch, the server runs on an old kernel whose vulnerabilities have long been known to everyone.
+Q: Why is Ubuntu LTS or Debian more often chosen for a web server than Fedora?
+A: Security updates for them come out for several years. A Fedora release becomes outdated in a little over a year, and the server would have to be moved to a new one often.
+```
+
+=== cadd03cdd5dc97d4
+## What happens after Enter
+
+A command line has three parts: the **command** (`ls`), the **option** (`-l`) and the **argument** (`/etc`). They are separated by spaces.
+
+```flow
+title: The path of the command ls -l /etc
+actors: You, Shell, Kernel, ls program
+1->2: ls -l /etc | The shell splits the line into parts at the spaces.
+2->3: Run /usr/bin/ls | The shell looks for the program in the folders listed in the PATH variable.
+3->4: A new process | The program works with your rights and no more.
+4->3: What is in /etc? | The kernel checks permissions first. If you have none, the answer is Permission denied.
+3->4: A list of files | ls sorts the list and lays it out in columns.
+4->1: The result on the screen | Exit code 0 means everything is fine. Any other number is an error.
+```
+
+The current folder is usually not in PATH, so you run your own script as `./script.sh`. This is a protection: otherwise someone could put a malicious file named `ls` in a folder, and you would run it yourself.
+
+## How to read the output and connect commands
+
+```bash
+ali@web1:~$ ls -l
+total 8
+-rw-r--r-- 1 ali ali 2310 Nov 12 09:40 auth.log
+drwxr-xr-x 2 ali ali 4096 Nov 10 18:02 backup
+ali@web1:~$ grep "Failed" auth.log | wc -l
+14
+```
+
+- `ali@web1:~$`: the user, the server name and the current folder. `~` is your home folder. The `$` sign at the end means you are an ordinary user, `#` means you are root.
+- A line starting with `d` is a folder, with `-` an ordinary file. `2310` is the size in bytes.
+- `|` (*pipe*) passes the output of the left command to the right one. `grep` picks the needed lines, `wc -l` counts them: 14 failed attempts.
+
+Now try it yourself. This is a practice terminal, and nothing in it can be broken.
+
+```lab
+terminal
+```
+
+## When one line is expensive
+
+There is no recycle bin in the terminal: a file deleted with `rm` usually cannot be brought back.
+
+> **A real case.** On January 31, 2017, a GitLab engineer wanted to clear the database folder on a backup server, but by mistake ran the command on the main one. About 300 GB of data disappeared, and the backups did not work as expected. The service lost about six hours of data.
+
+These habits help:
+
+- Before `rm`, type `hostname` and `pwd`: is this the right server and the right folder?
+- Put a name with a space in quotes: `rm "old report.txt"`. Otherwise `rm` will see two different names.
+- Do not write a password right in the command. It will stay in the `~/.bash_history` file.
+- Download a script from a website and read it first, and only then run it. Someone else's script under `sudo` gets the whole system.
+
+## Remember and test yourself
+
+- A command works with your rights, and the kernel checks them.
+- `|` builds a big tool out of small commands.
+- The sign at the start of the line tells you who you are: `$` or `#`.
+
+```check
+Q: You wanted to delete the folder backup/old, but accidentally typed rm -rf backup/ old. What will be deleted?
+A: Because of the space, rm got two arguments. The whole backup folder will be deleted, and also old in the current folder. So reread the line before pressing Enter.
+Q: The line starts with root@web1:/#. What will you pay attention to?
+A: You are working as root and standing in the root folder, so any mistake will hit the whole system. It is better to leave with exit and run the needed command with sudo.
+```
+
+=== 2724ded72169e64f
+## Places a defender knows
+
+Both an attacker and a defender on a server look first at almost the same places. Open each one.
+
+```stack
+title: Important places in the tree
+/etc/passwd | The list of users | Everyone can read it. Despite its name, there are no passwords in it: only the login, the UID and the home folder.
+/etc/shadow | Password hashes | Closed to an ordinary user. If this file leaks, the attacker will guess the passwords on their own computer.
+/home/ali/.ssh | SSH keys | An unfamiliar key in the authorized_keys file is a permanent door for a stranger.
+/tmp | Temporary files | Everyone can write here, so malicious programs often end up exactly here.
+/proc | Kernel data as files | They are not on the disk. The folder /proc/1234 tells you everything about the process with number 1234.
+```
+
+## How to move along paths
+
+A file whose name starts with a dot is considered hidden: it is shown not by `ls` but by `ls -a`.
+
+```bash
+$ pwd
+/home/ali
+$ ls -a
+.  ..  .bash_history  .ssh  otchet.txt
+$ cd ../../var/log
+$ pwd
+/var/log
+$ sudo find /etc -name "*.conf" -mtime -1
+/etc/nginx/nginx.conf
+```
+
+- `.` is the current folder, `..` is one level up, `~` is your home folder.
+- The path `../../var/log`: `/home/ali` → `/home` → `/` → `/var/log`.
+- `-mtime -1` finds files changed in the last 24 hours. If the list has a config you did not touch, find out who changed it and why.
+
+In the practice terminal, find a hidden file, and then go to the logs with the command `cd ../../var/log`.
+
+```lab
+terminal
+```
+
+## When two dots become an attack
+
+If a website takes a file name from the user and inserts it into a path without checking, `..` can be used to get out of the allowed folder. This attack is called **path traversal**.
+
+```flow
+title: A path traversal attack
+actors: Attacker, Web application, File system
+1x>2: file=../../../etc/passwd | The application expected an ordinary name like otchet.pdf.
+2->3: /var/www/files/../../../etc/passwd | Three .. lift the path up to the root. In the end /etc/passwd is opened.
+3->2: The text of the file | Everyone can read this file, so the system does not refuse.
+2->1: A list of logins | Next, passwords are guessed for these logins or other files are requested.
+```
+
+> **A real case.** In October 2021 such a vulnerability was found in Apache HTTP Server 2.4.49 (CVE-2021-41773). With some configurations, a request could read files outside the website folder.
+
+Protection: first turn the path into its full form (`realpath`), and then check that it stayed inside the allowed folder. If the application runs as a restricted user, then even with such a bug `/etc/shadow` will not open.
+
+## Remember and test yourself
+
+- `/etc/passwd` is open to everyone, and the password hashes are in `/etc/shadow`.
+- Also check files with a dot at the start of the name: `ls -a`.
+- Never trust a file name sent by a user.
+
+```check
+Q: An attacker read the file /etc/passwd through a website. Are the passwords exposed?
+A: No, the hashes are in /etc/shadow. But the logins are now known. Something else is worse: through the same vulnerability other files can be read too, for example the database connection settings.
+Q: You are in the folder /home/ali/project and typed cd ../../vali. Where will you end up?
+A: In /home/vali. The first .. takes you to /home/ali, the second to /home, and from there the path goes into the folder vali. If you have no rights, Permission denied appears.
+```
+
+=== 91ee402125d6b490
+## How to read one line
+
+```bash
+$ ls -l app.conf deploy.sh
+-rw-r--r-- 1 ali dev 1843 Nov 12 10:21 app.conf
+-rwxrwx--- 1 ali dev  512 Nov 12 10:25 deploy.sh
+```
+
+The ten characters in the first column split into four parts. Let us take apart `app.conf`:
+
+```stack
+title: What -rw-r--r-- means
+- | File type | A hyphen is an ordinary file, d is a folder, l is a link (symlink).
+rw- owner | ali | Reads and writes: 4+2 = 6.
+r-- group | dev | Only reads: 4.
+r-- others | Everyone else | Only read: 4. All together it is 644.
+```
+
+`deploy.sh` has permissions 770: the owner and the `dev` group can change and run the file, and for everyone else it is completely closed.
+
+The kernel checks the parts in exactly this order and **stops at the first one that fits**. If you are the owner of the file, only the owner's permissions count, even when the group has more. For root this check does not apply when reading and writing.
+
+Switch permissions on and off and watch how the number changes.
+
+```lab
+permissions
+```
+
+## Folders and special bits
+
+For a folder the letters mean something different: `r` is seeing the list of names, `x` is going inside, `w` (together with `x`) is creating and deleting files. So someone who can write to a folder **can delete someone else's file in it**, even if they cannot read it.
+
+| Number | Looks like | Where you meet it |
+|---|---|---|
+| 644 | `rw-r--r--` | Ordinary files and configs |
+| 700 | `rwx------` | The `~/.ssh` folder |
+| 1777 | `rwxrwxrwt` | `/tmp`. *Sticky bit*: everyone can write, but cannot delete someone else's file |
+| 4755 | `rwsr-xr-x` | `/usr/bin/passwd`. *Setuid*: whoever runs it, the program works with the rights of its owner (root) |
+
+## Why 777 is not a solution
+
+"It does not work? Set 777" is common advice on the internet. After that, any process on the server, including a hacked service, can replace your file. Files that everyone can write to are found like this:
+
+```bash
+$ find /var/www -type f -perm -002
+/var/www/html/config.php
+$ sudo chmod o-w /var/www/html/config.php
+```
+
+`-002` means "the `w` bit is on for others", and `o-w` removes exactly this permission.
+
+> **A real case.** In January 2022 the PwnKit vulnerability (CVE-2021-4034) was disclosed in `pkexec`, a program that works with setuid. Through it an ordinary user could become root, and the bug had lived in the code since 2009. Until the update is installed, a temporary measure was to remove the setuid bit: `chmod 0755 /usr/bin/pkexec`.
+
+## Remember and test yourself
+
+- The kernel checks the owner, the group, the others and stops at the first match.
+- Whether a file can be deleted is decided by the permissions of its folder, not of the file itself.
+- There should be few setuid programs, and all of them must be updated.
+
+```check
+Q: After chmod -R 644 project, the folder can no longer be entered. Why?
+A: The -R option affected the folders too, and they lost x. Without x you cannot enter a folder. Files need 644, and folders need 755.
+Q: SSH rejected your key with the message 0644 are too open. What does it not like?
+A: The private key can be read by the group and others. Such a key could have been stolen, so SSH will not use it. Only the owner should have access.
+```
+
+=== bc9f0b5683f89f92
+## One line from /etc/passwd
+
+Every account is a line in the file `/etc/passwd`, with fields separated by colons: `ali:x:1000:1000:Ali Valiyev:/home/ali:/bin/bash`.
+
+```stack
+title: ali:x:1000:1000:Ali Valiyev:/home/ali:/bin/bash
+ali | Login | People need the name. The kernel works with the number (UID).
+x | There is no password here | The hash is stored in /etc/shadow, and an ordinary user cannot read it.
+1000 (UID) | User number | In Debian and Ubuntu, people start at 1000, and smaller numbers go to services. And 0 is always root, whatever it is called.
+1000 (GID) | Primary group | New files you create usually belong to this group.
+Ali Valiyev | Comment | Usually the full name. It does not affect permissions.
+/home/ali | Home folder | You land in it after logging in.
+/bin/bash | Login shell | For service accounts this is usually /usr/sbin/nologin: they cannot log in to a terminal.
+```
+
+## How to add to a group correctly
+
+Ali joined the `dev` team. Instead of changing the permissions of every file, we add him to the group:
+
+```bash
+$ sudo groupadd dev
+$ sudo usermod -aG dev ali
+$ id ali
+uid=1000(ali) gid=1000(ali) groups=1000(ali),27(sudo),1001(dev)
+```
+
+The `-a` option (*append*) is very important here. Without it, `usermod -G dev ali` **replaces** the whole list of additional groups, and Ali drops out of the `sudo` group. The new group starts working after logging in again.
+
+Some groups are almost equal to root. With `sudo` this is clear, but `docker` is the same: its member can reach the server's whole disk through a container.
+
+## Where the hacking of a service stops
+
+```flow
+title: The web server runs as www-data
+actors: Attacker, Web server, Kernel
+1x>2: A command through a vulnerability | It runs inside the web server process, that is, with www-data rights.
+2x>3: Open /etc/shadow | The attacker wants to take the password hashes.
+3->2: Permission denied | www-data cannot read this file. If the server ran as root, the file would open.
+2x>3: Change the site code | The attacker wants to add malicious code to the page.
+3->2: Permission denied | Because the code is owned by another user. If www-data were the owner, the attempt would succeed.
+```
+
+The second danger is forgotten accounts.
+
+> **A real case.** In May 2021 attackers entered the Colonial Pipeline network through a VPN account that was no longer used. It had not been disabled, the password leaked, and there was no two-factor check. The company shut down a major fuel pipeline in the US for several days.
+
+When an employee leaves, close their account the same day: `sudo usermod -L -e 1 ali`. `-L` blocks only the password, and login with an SSH key may remain. `-e 1` makes the account expired.
+
+## Remember and test yourself
+
+- Permissions are decided not by the name but by the UID: any account with UID 0 is root.
+- When adding to a group, always write `-aG`.
+- A service must not be able to change its own code.
+
+```check
+Q: After usermod -G dev ali, Ali logged in again and sudo stopped working. Why?
+A: The -a option was not given, so only dev is left instead of the previous groups. Another administrator will fix it with usermod -aG sudo ali.
+Q: /etc/passwd has an unfamiliar line backup2:x:0:0::/root:/bin/bash. What does it mean?
+A: The UID is 0, so this is root under another name. An attacker often leaves such an account as a spare entrance. Check the logs to see who created it and when.
+```
+
+=== bd0c4d2907e8e04f
+## The process tree
+
+Every process is started by some other process. When you log in over SSH and type `ps`, the chain looks like this:
+
+```stack
+title: Who starts whom
+systemd (PID 1) | The first process | The kernel starts it at boot. All ordinary programs descend from it.
+sshd | The SSH service | It waits on port 22 and creates a separate process for each connection.
+bash | Your shell | It works with your rights.
+ps | The command you typed | It does its job and exits. The number of the parent that started it is called the PPID.
+```
+
+`kill 1234` actually sends the process a **signal**. Usually it is `SIGTERM`: the program closes its files and exits cleanly. `kill -9` (`SIGKILL`) lets it save nothing, so it is a last resort.
+
+## What is running and who listens on ports
+
+```bash
+$ ps -C nginx -o user,pid,ppid,cmd
+USER         PID    PPID CMD
+root         812       1 nginx: master process /usr/sbin/nginx
+www-data     813     812 nginx: worker process
+$ sudo ss -tlnp        # some columns removed
+State   Local Address:Port  Process
+LISTEN  0.0.0.0:22          users:(("sshd",pid=701,fd=3))
+LISTEN  127.0.0.1:3306      users:(("mysqld",pid=954,fd=21))
+```
+
+- The main nginx process opens port 80 as root, and the restricted `www-data` answers the requests. Its PPID is 812, so it is a child of the main process.
+- `0.0.0.0:22`: SSH listens on all network interfaces.
+- `127.0.0.1:3306`: MySQL can be reached only from the server itself. For a database this is right.
+
+If you find an extra service in the list, for example `vsftpd`, run `sudo systemctl disable --now vsftpd`. The command stops it now and removes it from autostart. If you write only `stop`, the service may come up again after a reboot.
+
+## Checking a suspicious process
+
+Example: the server is slow, and in `top` the process `kworkerds` uses 396% of the processor, that is, almost four cores.
+
+```bash
+$ sudo ls -l /proc/4127/exe
+lrwxrwxrwx 1 www-data www-data 0 Nov 12 03:20 /proc/4127/exe -> /tmp/.x/kworkerds
+```
+
+There are three signs here: the name is faked to look like the kernel threads `[kworker]`, the program sits in a hidden folder inside `/tmp`, and the owner is `www-data`, so the attacker may have come in through the website. First disconnect the server from the network and save the evidence (the output of `ps` and `ss`, a copy of the file), and only then stop the process.
+
+> **A real case.** In February 2018 the company RedLock reported that a cryptocurrency miner was running in Tesla's cloud. The Kubernetes control panel had been left open without a password. So that it would not be noticed, the miner deliberately put only a light load on the processor.
+
+## Remember and test yourself
+
+- First an ordinary `kill`, and `-9` only as a last resort.
+- `ss -tlnp` shows which program waits on which port.
+- Low processor load does not yet mean the server is clean.
+
+```check
+Q: You stopped a suspicious process with kill, and a minute later it came back with a new PID. Why?
+A: Something else starts it: a cron job, a systemd service or a second process. Until you find and remove the source, it will keep coming back.
+Q: ss showed 0.0.0.0:3306, and the database is used only by the website on the same server. What will you do?
+A: MySQL listens on all interfaces. Set bind-address 127.0.0.1 in the settings, restart the service, and also close the port with the firewall.
+```
+
+=== 97e53b71e76d952b
+## How apt knows a package is genuine
+
+The repository is on the internet, and someone may try to replace a file along the way. So `apt` checks the signature and the hashes.
+
+```flow
+title: How apt checks a package
+actors: You, apt, Repository
+1->2: sudo apt update | Nothing is installed, only the list is refreshed.
+3=>2: Signed list (InRelease) | apt checks the signature with a trusted key from your disk. If it does not match, the list is not accepted.
+1->2: sudo apt install nginx | apt also works out which other packages nginx needs.
+3=>2: The nginx .deb file | The SHA256 hash of the file is compared with the hash from the signed list.
+2->1: Installed | In Debian and Ubuntu the service often starts right away, which means a port opens too.
+```
+
+This protection works only for a repository you trust. If you add the key of someone else's repository, its owner will be able to put programs on your server with root rights.
+
+## How to find an attack in the logs
+
+```bash
+$ sudo journalctl -u ssh --since today | grep "Failed password" | wc -l
+1482
+$ sudo journalctl -u ssh --since today | grep "Accepted"
+Nov 12 03:41:55 web1 sshd[2391]: Accepted password for backup from 203.0.113.50 port 51877 ssh2
+```
+
+- `-u ssh` takes the records of only one service, `--since today` only those from today.
+- 1482 wrong passwords. For a server open to the internet this is normal: bots guess passwords non-stop.
+- The second result is far more serious: at 03:41 someone logged in to the `backup` account **with a password**. `2391` is the process number, and `203.0.113.50` is where the connection came from.
+
+The next step is to look for this IP among the `Failed password` lines. If it is there, the password was guessed: close the account, cut the session and check what the attacker managed to do.
+
+| File | What it will tell you |
+|---|---|
+| `/var/log/auth.log` | Logins and use of `sudo` |
+| `/var/log/apt/history.log` | Which package was installed and when |
+| `/var/log/nginx/access.log` | Requests to the site |
+
+## The price of a late update
+
+> **A real case.** In March 2017 a fix for the vulnerability CVE-2017-5638 in Apache Struts was released. At Equifax it was not installed on one of the systems, and in May attackers got in through exactly this vulnerability. The data of about 147 million people leaked.
+
+Do not keep updates in your head, automate them: the `unattended-upgrades` package installs security updates by itself. And send the logs to another server too. An attacker with root rights will wipe the local log, but cannot reach the remote copy.
+
+## Remember and test yourself
+
+- `apt` checks the signature and the hash, but which repository to trust is up to you.
+- Many `Failed` lines are ordinary background noise, but one `Accepted` from an unfamiliar IP is an alarm.
+- A copy of the logs should live on another server.
+
+```check
+Q: A website asks you to add its repository and key to install a program. What will you think about?
+A: After the key is added, its owner will be able to deliver any package to the server with root rights. First check whether the program is in the official repository, and if not, trust only a reliable developer.
+Q: The auth.log file is completely empty, although the server has been running for a year. Is that a good sign?
+A: No, it is suspicious. Maybe logrotate recently replaced the file, and then auth.log.1 lies next to it. If not even that exists, someone may have covered their tracks: compare with journalctl and the remote copy.
+```
+
+=== 034325eeb779f35a
+## How login with an SSH key works
+
+```flow
+title: Login without a password, but safe
+actors: Your computer, Server
+1->2: Connect to port 22 | The sides agree on the way to encrypt.
+2=>1: The server key and its signature | The computer compares it with ~/.ssh/known_hosts. If the key has changed, a warning appears: do not continue until you know the reason.
+1=>2: Public key and a signature | The signature is made with the private key on your computer. The key's password does not go to the server either.
+2=>1: Login allowed | The server checked the signature with the public key from ~/.ssh/authorized_keys.
+```
+
+Bots can guess a password, but a signature cannot be forged without the private key. Even if the server is hacked, only the public key will be found there.
+
+## Lock the server and not stay outside
+
+The order is very important: first make sure the new way works, and only then close the old one.
+
+```bash
+$ ssh-keygen -t ed25519                 # on your own computer
+$ ssh-copy-id ali@203.0.113.10          # add the public key to the server
+$ ssh ali@203.0.113.10                  # check login with the key
+```
+
+On the server, create the file `/etc/ssh/sshd_config.d/00-zashita.conf`:
+
+```
+PermitRootLogin no
+PasswordAuthentication no
+```
+
+```bash
+$ sudo sshd -t                          # empty output means no errors
+$ sudo systemctl reload ssh
+$ sudo sshd -T | grep -E "^(permitroot|passwordauth)"
+permitrootlogin no
+passwordauthentication no
+$ sudo ufw allow OpenSSH
+$ sudo ufw enable
+```
+
+- `sshd -T` shows the final settings that really apply. This matters: if one parameter is set in several files, the **one read first** wins.
+- `ufw allow` always comes before `enable`. If you do it the other way round, you may never get into the server again.
+- Do not close the old SSH window, test login in a new one. If something is wrong, you will fix it from the old one.
+
+## When sudo is granted wrongly
+
+`sudo -l` shows what a user is allowed to do:
+
+```bash
+$ sudo -l
+User deploy may run the following commands on web1:
+    (root) NOPASSWD: /usr/bin/systemctl restart nginx
+    (root) NOPASSWD: /usr/bin/vim
+```
+
+The first line is good: one specific task. The second equals full root, because `vim` can change any file and run other commands right from inside. Edit the settings only through `sudo visudo`: it will find a mistake before saving.
+
+> **A real case.** In January 2021 the Baron Samedit vulnerability was found in `sudo` itself (CVE-2021-3156). The bug had existed since 2011 and let an ordinary user become root. So the protection tools themselves must be updated too.
+
+## Remember and test yourself
+
+- Key → check → disable the password → firewall. Exactly in this order.
+- Judge the settings not by the file but by the output of `sshd -T`.
+- In `sudo`, give one exact command for one task.
+
+```check
+Q: You wrote PasswordAuthentication no, but the server still asks for a password. What will you check?
+A: The output of sshd -T. Most likely, another file that is read earlier says yes, or the service was not reloaded after the edit.
+Q: REMOTE HOST IDENTIFICATION HAS CHANGED appeared when connecting. What will you do?
+A: I will stop. Maybe the server was reinstalled, but maybe someone stands in the middle. I will ask the administrator for the fingerprint of the new key through another channel and compare.
+```

@@ -5,8 +5,10 @@ import { fencedBlocks, isLabId, parseCheck, parseFlow, parseStack } from './bloc
 import { splitLesson } from './lesson.ts';
 
 const require = createRequire(import.meta.url);
+// English lives beside the curriculum (backend/curriculum/en); attach it first.
+require('../../../backend/curriculum/english').install();
 const { modules } = require('../../../backend/curriculum').seedData() as {
-  modules: { slug: string; title: Record<'uz' | 'ru', string>; content: Record<'uz' | 'ru', string> }[];
+  modules: { slug: string; title: Record<'uz' | 'ru' | 'en', string>; content: Record<'uz' | 'ru' | 'en', string> }[];
 };
 
 test('parseFlow reads actors, tones and notes', () => {
@@ -24,7 +26,7 @@ test('parseStack and parseCheck reject incomplete input', () => {
   assert.throws(() => parseCheck('Q: 1?'));
 });
 
-test('every interactive block in the curriculum parses, with the same blocks in both languages', () => {
+test('every interactive block in the curriculum parses, with the same blocks in every language', () => {
   const bad: string[] = [];
   // Names double as React keys, and a repeated one would confuse the reader too.
   const unique = (slug: string, lang: string, names: string[]) => {
@@ -32,7 +34,7 @@ test('every interactive block in the curriculum parses, with the same blocks in 
   };
   for (const m of modules) {
     const shape: Record<string, string> = {};
-    for (const lang of ['uz', 'ru'] as const) {
+    for (const lang of ['uz', 'ru', 'en'] as const) {
       const blocks = fencedBlocks(m.content[lang]);
       const parts: string[] = [];
       for (const b of blocks) {
@@ -66,19 +68,22 @@ test('every interactive block in the curriculum parses, with the same blocks in 
       shape[lang] = parts.join(' ');
     }
     if (shape.uz !== shape.ru) bad.push(`${m.slug}: uz has [${shape.uz}], ru has [${shape.ru}]`);
+    if (shape.en !== shape.ru) bad.push(`${m.slug}: en has [${shape.en}], ru has [${shape.ru}]`);
   }
   assert.deepEqual(bad, [], bad.join('\n'));
 });
 
-test('deep lessons have matching sections and enough substance in both languages', () => {
+test('deep lessons have matching sections and enough substance in every language', () => {
   const bad: string[] = [];
   for (const m of modules) {
     const uz = splitLesson(m.content.uz, m.title.uz);
     const ru = splitLesson(m.content.ru, m.title.ru);
+    const en = splitLesson(m.content.en, m.title.en);
     if (uz.length !== ru.length) bad.push(`${m.slug}: ${uz.length} uz sections, ${ru.length} ru`);
+    if (en.length !== ru.length) bad.push(`${m.slug}: ${en.length} en sections, ${ru.length} ru`);
     if (uz.length === 1) continue;
     if (uz.length < 4 || uz.length > 6) bad.push(`${m.slug}: ${uz.length - 1} deep sections, use 3-5`);
-    for (const [lang, parts] of [['uz', uz], ['ru', ru]] as const) {
+    for (const [lang, parts] of [['uz', uz], ['ru', ru], ['en', en]] as const) {
       for (const p of parts) if (!p.title.trim() || !p.body.trim()) bad.push(`${m.slug} (${lang}): empty section`);
       const words = parts.slice(1).map(p => p.body).join(' ').split(/\s+/).length;
       if (words < 180) bad.push(`${m.slug} (${lang}): only ${words} words`);

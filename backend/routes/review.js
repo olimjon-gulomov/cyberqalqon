@@ -22,7 +22,7 @@ const { anyLockedByAssessment, LOCK_RESPONSE } = require('../lib/assessmentLock'
 
 const router = Router();
 const reviewLimiter = rateLimit({ windowMs: 60_000, max: 20, standardHeaders: true });
-const pickLang = q => (['uz', 'ru'].includes(q.lang) ? q.lang : 'uz');
+const { pickLang } = require('../lib/lang');
 
 const localize = localizeExercise;
 
@@ -48,7 +48,7 @@ router.get('/', requireAuth, async (req, res, next) => {
            JOIN modules mod ON mod.id = m.module_id
            JOIN domains d ON d.id = mod.domain_id
           WHERE m.user_id = $1
-          GROUP BY d.slug, d.icon, d.title_uz, d.title_ru
+          GROUP BY d.slug, d.icon, d.title_uz, d.title_ru, d.title_en
           HAVING SUM(m.wrong_count) > 0
           ORDER BY SUM(m.wrong_count) DESC
           LIMIT 5`,

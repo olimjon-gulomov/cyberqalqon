@@ -1,0 +1,575 @@
+=== f5da174f3b5fed5b
+Cloud basics
+
+=== 70382cb483358828
+## What is the cloud
+
+The **cloud** means renting computing resources (servers, storage, network) over the internet. Instead of having your own server room, you take what you need, when you need it.
+
+**Service models:**
+- **IaaS**: renting infrastructure (a virtual server, a network).
+- **PaaS**: a ready platform (an environment to host an application).
+- **SaaS**: a ready application (email, documents, CRM).
+
+**Deployment:** public (a shared provider), private (only inside one organization), hybrid (both together).
+
+> **Security:** the cloud is neither "safe" nor "dangerous". It is a matter of management. Security depends to a large degree on **your settings**.
+
+=== cd52dc2e5943d825
+IaaS, PaaS, SaaS: which model means a ready-made application?
+
+=== 5c278c2e4b2b72dd
+SaaS
+
+=== 176058cc24e2e978
+IaaS
+
+=== dec7615f742b218d
+PaaS
+
+=== 3ddc21b1eaa5ad6e
+DNS
+
+=== f2e76c59be2a746e
+SaaS (Software as a Service) is a ready-made application delivered over the internet. The user does not manage the infrastructure.
+
+=== f8e911ee61a6e0ce
+You can trust the cloud completely and not check your own settings.
+
+=== 33325e4cde886bb0
+No. Part of the security stays with you (shared responsibility). Misconfiguration is the most common problem in the cloud.
+
+=== ef4f85926a6b868a
+Which service models exist? (choose several)
+
+=== 67c75feb7eb83aae
+Only a personal server
+
+=== 3ffe2dccce72cda1
+There are three main models: IaaS (infrastructure), PaaS (platform), SaaS (application). They differ in the level of control.
+
+=== 5e18cab81dd2af6a
+Match the model with its meaning
+
+=== af4908bb64e5b80d
+Renting infrastructure
+
+=== 4808aa603a0fae8b
+A ready platform
+
+=== 88d0ecf0fc39afe4
+A ready application
+
+=== f403e897bc30d477
+Public cloud
+
+=== 39cbcc3ec8a63d7f
+Infrastructure of a shared provider
+
+=== a928c7a6cb9b4e1c
+The models differ in the level of control: in IaaS you do a lot yourself, in SaaS the provider takes on much of the work.
+
+=== e12733c25b82c516
+Shared responsibility
+
+=== 875575267b336656
+## Shared responsibility
+
+In the cloud, security is divided between two sides:
+
+- **The provider**: the cloud itself (physical security, hosts, network infrastructure).
+- **You (the customer)**: what is *in* the cloud (data, settings, identity, the application).
+
+**Example:** the provider keeps the server safe, but **you** decide who may sign in, whether the storage is open, and how to install patches.
+
+> **Security:** thinking "that is the provider's job" is the biggest mistake. Most cloud incidents happen because of misconfiguration **on the customer's side**.
+
+=== 8d9ec39563b30b01
+Who is responsible for data and settings in the cloud under the shared responsibility model?
+
+=== 02ced852f2dd0591
+The customer (you)
+
+=== 10dd3dbe0ee105ec
+Only the provider
+
+=== 58f6b7448f269f82
+No one
+
+=== bd5a5b31386cf1f7
+The internet provider
+
+=== 0fc2f9739ccfeede
+The provider protects the infrastructure, and the customer protects data, identity and settings. Responsibility for the data lies with the customer.
+
+=== e2e3a2d211f10528
+Thinking "that is the provider's job" is the cause of many cloud incidents.
+
+=== 24689e7837064396
+Correct. Most incidents happen because of misconfiguration and poor management on the customer's side.
+
+=== ff3cf146c1f682b9
+What is part of the customer's responsibility? (choose several)
+
+=== e9e21a8d4f84245e
+Managing who signs in (identity)
+
+=== 159f2ec7e6452359
+Configuring how open the storage is
+
+=== 7f64202b1ec2ac5c
+Protecting data
+
+=== 2912da1179375c65
+Guarding the physical hardware
+
+=== 04dcf84e8131d889
+Identity, settings and data belong to the customer. The physical hardware and hosts belong to the provider.
+
+=== 2b9326f67d687132
+Match the side with its task
+
+=== 9236d999cc2e06a4
+Provider
+
+=== 5ce7629791ed23c1
+Protects the infrastructure
+
+=== add593692d08ba53
+Customer
+
+=== 40112da16fa26eca
+Protects data and settings
+
+=== f932e300f7180b24
+Misconfiguration
+
+=== 5d44bb4f2e0f8f0d
+The most common cloud mistake
+
+=== c27a87e8ced9c963
+Shared responsibility
+
+=== 22ce8649701e217b
+Division of responsibility
+
+=== bccc0495a10b8c48
+The provider protects the infrastructure, the customer protects data and settings. And misconfiguration is the most common mistake.
+
+=== 3d72960a25adc5c4
+Access management (IAM)
+
+=== 98ed071b8475414c
+## Access management in the cloud (IAM)
+
+**IAM** (Identity and Access Management) controls "who has access to what".
+
+**Main principles:**
+- **Least privilege**: give each user or service only the rights it needs.
+- **Roles**: give rights not to a person but to a task (roles).
+- **MFA**: strong authentication, especially for admin accounts.
+- **Key management**: store API keys and passwords safely, not in code (secrets).
+
+**Mistake:** using a root/admin account for everyday tasks. Its rights are unlimited, so if it is compromised, everything is lost.
+
+> **Security:** the biggest blow in the cloud is a **compromised identity**. One carelessly exposed key or admin password opens the whole environment.
+
+=== b611f08cfcc20985
+What does IAM manage?
+
+=== 9e36ce4a339da960
+Who has access to what
+
+=== c4271d3db23cc562
+Internet speed
+
+=== 1048a0f528d8c570
+The color of files
+
+=== 6c5b0e7db6796695
+Screen brightness
+
+=== eca709f53410515f
+IAM (Identity and Access Management) manages identity and permissions.
+
+=== 9c5ebb5ef60d271e
+Working from an admin account for everyday tasks is safer because it is strong.
+
+=== 51ba6c41013948a1
+No. An admin has unlimited rights, and if the account is compromised the damage is huge. For everyday tasks, use an account with the least privilege.
+
+=== f579cc1df2a49412
+What are IAM principles? (choose several)
+
+=== b98bda2ffcee8c4b
+Least privilege
+
+=== 7309485ab6942477
+Granting rights through roles
+
+=== 40faba9689030be8
+MFA
+
+=== 758dff1d41ba33bb
+Keeping all passwords under one admin
+
+=== 8319089b15a5f1ab
+Least privilege, roles and MFA strengthen protection. A single "super admin" is a single point of failure.
+
+=== 68422e4e1f2417ca
+Match the term with its task
+
+=== d4ade53b8fb081c2
+IAM
+
+=== 3acccd232c0b8747
+An access management system
+
+=== da68b46ff2b9f325
+Only the necessary rights
+
+=== 21912af597208875
+Confirmation with a second factor
+
+=== 1e3732aec487906e
+Secrets
+
+=== 83b4643e10416fea
+Safe storage of keys and passwords
+
+=== d3d8aa68d1ff13cb
+IAM manages access, least privilege limits rights, MFA adds a second factor, and secrets protect keys.
+
+=== 247a55c7d6815864
+Network security in the cloud
+
+=== 825caf179f611a88
+## Network security in the cloud
+
+In the cloud, the network is **virtual**: it is configured with software.
+
+**Concepts:**
+- **Virtual network (VPC/VNet)**: a dedicated network that belongs to you.
+- **Public and private subnet**: a part open to the outside and a part that is internal only.
+- **Security group / firewall**: rules for traffic in and out (who, and on which port).
+- **Segmentation**: placing critical resources separately.
+
+**Mistake:** opening an unneeded port to `0.0.0.0/0` (the whole internet). For example, a management port then starts accepting everyone.
+
+> **Security:** "block everything, open only what is needed" is the main rule in the cloud too. A single port left open is behind many incidents.
+
+=== 0d4c15dbc24b091c
+What does "0.0.0.0/0" mean in the cloud?
+
+=== d39f677bf31a2316
+Access from the whole internet
+
+=== 72167c092405561b
+Only the local network
+
+=== 46e0ef938190dcdb
+Only the administrator
+
+=== 19fd429d9bd69a60
+0.0.0.0/0 means all addresses, that is, the whole internet. Opening a management port to it is a big risk.
+
+=== 3657fb47fce5d75c
+A private subnet is meant for access only from the internal network.
+
+=== 99da39f18d4b5e25
+Correct. A private subnet is not open directly to the outside, and critical resources are kept there.
+
+=== f97df7087a898269
+What is part of cloud network protection? (choose several)
+
+=== 594a0a0eb5256bd7
+Security group rules
+
+=== 93e327afa90c0380
+Segmentation
+
+=== fa24e216290aefd3
+Closing unneeded ports
+
+=== d58d0bedf9001e1e
+Leaving all ports open
+
+=== 4eb65d329abc9ff5
+Rules, segmentation and closing unneeded ports strengthen protection. Opening everything increases the attack surface.
+
+=== a50cd97715cb25f0
+Match the concept with its meaning
+
+=== c28b69d39ff16045
+VPC
+
+=== f0e8b2e918684564
+A dedicated virtual network
+
+=== 447b2987b185b7d2
+Private subnet
+
+=== ee35c6c1e6d88071
+Internal network only
+
+=== 313d2db4327c6a34
+Security group
+
+=== 5164ccc3c4c2f684
+Rules for traffic in and out
+
+=== 33e78d9a389621f5
+0.0.0.0/0
+
+=== 64dbf0d4af826d09
+The whole internet
+
+=== ccec12c94e27c59b
+A VPC is a virtual network, a private subnet is internal only, a security group holds the rules, and 0.0.0.0/0 means the whole internet.
+
+=== c5dfe191721243a8
+Cloud storage security
+
+=== 0b99a4e4301db596
+## Cloud storage security
+
+In the cloud, storage exists as **buckets / blobs**. If it is misconfigured, the whole world can see it.
+
+**Main rules:**
+- **Public access**: it should be closed by default. Every opening is a conscious decision.
+- **Least privilege**: limit who can read or delete.
+- **Encryption**: both at rest (in storage) and in transit (while being sent).
+- **Versioning and backups**: recover data that was deleted by accident.
+
+**Mistake:** secret data (keys, personal data) left in open storage. This is the most common cloud leak.
+
+> **Security:** checking storage is simple and cheap: regularly ask "who can see this?".
+
+=== b73970cbbf6bc3fb
+What is the most common cause of a leak in cloud storage?
+
+=== 0af4d68bcc3f833e
+Open (public) storage
+
+=== e90e4ae73120a774
+Too much encryption
+
+=== 634a197518c51513
+An open bucket is the most common cloud leak. The data becomes visible to everyone.
+
+=== f42cce37df360a66
+Cloud storage should be open by default, for convenience.
+
+=== 3cbb5d71bf4945e4
+No. By default it should be closed. Every opening is a conscious and justified decision.
+
+=== 5ef552de249c2fe6
+What is part of protecting cloud storage? (choose several)
+
+=== 42412fc7fe334636
+Encryption (at rest and in transit)
+
+=== b426b9f406634f72
+Versioning and backups
+
+=== 5e03f14a35a12045
+Making all files public
+
+=== 040bac220be3a659
+Encryption, least privilege and backups strengthen protection. Making all files public leads to a leak.
+
+=== af404015a7ed9a79
+Match the term with its meaning
+
+=== d133471507048607
+At rest
+
+=== 34a057bdd1c772ea
+Encryption in storage
+
+=== 63b0b575c4f87fe7
+In transit
+
+=== 23f63481d4e4e6a3
+Encryption while being sent
+
+=== 4cbb02695213ebc1
+Public bucket
+
+=== eef6c360248718ad
+Storage open to everyone
+
+=== f7dc137149c3a2c3
+Only the necessary access
+
+=== 58e434610a72fd1f
+At rest and in transit are two states of encryption, a public bucket is open storage, and least privilege limits access.
+
+=== 1f1fb8e76b384fc3
+Monitoring and hardening
+
+=== a9cf19cd89e06eec
+## Monitoring and hardening in the cloud
+
+**Monitoring:**
+- **Audit log**: who did what in the cloud (who created or deleted a resource).
+- **Config monitoring**: noticing a change in a setting.
+- **Anomaly**: a sign-in from an unexpected place or unusual use of resources.
+
+**Hardening:**
+- Use patches and updated images.
+- Change default settings (a default password, an open port).
+- Delete unneeded resources: anything unused becomes a source of risk.
+
+**Mistake:** not turning on the audit log. During an incident there will be no answer to the question "who did this?".
+
+> **Security:** the cloud changes fast, so monitoring must be constant. Setting it up once and forgetting it is not enough.
+
+=== f3b04e8a9b523acf
+What does an audit log give you in the cloud?
+
+=== 4df4e37dbc8bdaf9
+It shows who did what
+
+=== eb041690d0bccc83
+It speeds up the internet
+
+=== e852e892b1fd4453
+It compresses files
+
+=== 0956db533bf3aac5
+It improves the design
+
+=== d7972c69aa7772af
+An audit log records actions: who created or deleted a resource. It is the main tool for investigating an incident.
+
+=== 15315999b0936dfe
+Once you have set up the cloud, you don't need to check it again.
+
+=== 2b38c52de261cea8
+No. The cloud changes all the time. A new resource and a new setting bring new risk, so monitoring must be constant.
+
+=== 0417facb375ecc64
+What is part of cloud hardening? (choose several)
+
+=== fcc7440731a93fe6
+Patches and updated images
+
+=== 576554a2fe7ee6c8
+Changing default settings
+
+=== c4ad9c86bc2df37d
+Deleting unneeded resources
+
+=== 1f0df5deb525e55f
+Turning off the audit log
+
+=== f9f3c071691a2471
+Patches, changing settings and deleting what is unneeded reduce the attack surface. Turning off the audit log destroys the ability to investigate.
+
+=== b6e9c9049c42277a
+Match the tool with its task
+
+=== 3cfc5f1cc987f398
+Audit log
+
+=== fa95447f9fdab096
+Who did what
+
+=== 1d894d5bc8fe30a4
+Config monitoring
+
+=== 97d49fa6a815177a
+Notice a change in a setting
+
+=== 7fa84135d6485745
+Anomaly
+
+=== bf60c93d6449d7ae
+An unexpected action
+
+=== efd0345a099e232b
+Unneeded resource
+
+=== 6e5efdbdb0f9acac
+Should be deleted
+
+=== 3d38ac301bc515a2
+An audit log records actions, config monitoring notices changes, an anomaly is an unexpected event, and an unneeded resource should be deleted.
+
+=== 5ea3dcce6337f432
+Check: The cloud
+
+=== 25fb8876e3eb47b6
+## 🏆 Check
+
+Test your knowledge of cloud security: service models, shared responsibility, IAM, network, storage and monitoring. Think before you answer.
+
+=== ceff4a5a8aaa0c09
+Who is usually responsible for security in the cloud?
+
+=== cbb9833d1f517602
+The provider and the customer together (shared responsibility)
+
+=== 9acef66fa5747ab2
+Only the government
+
+=== 2419d5dc33b19eae
+Responsibility is shared: the provider for the infrastructure, the customer for data and settings.
+
+=== 54a5a22230952390
+Storage (a bucket) left open is a common cloud leak.
+
+=== 20cf1311172eab36
+Correct. A public bucket is one of the most common causes. By default it should be closed.
+
+=== 7807fecd1d106466
+What helps protect the cloud? (choose several)
+
+=== 33d1c310ec1a4d41
+Least privilege and MFA
+
+=== 59bc3e6b80c6ae06
+Audit log and monitoring
+
+=== dab047fed81f196a
+Encryption
+
+=== 41bf02e4376636a7
+Least privilege, monitoring and encryption strengthen protection. Open ports increase the attack surface.
+
+=== 83497456845540fd
+Match the concept with its task
+
+=== 78bcd769571be4a7
+Manages access
+
+=== 7fcfe18f4a370273
+Network rules
+
+=== 6e046d1509c06640
+Makes data unreadable
+
+=== b1ebeef56017c568
+History of actions
+
+=== 7754c3d3861be839
+IAM protects access, a security group protects the network, encryption protects data, and an audit log keeps the history of actions.
+
+=== e1d0ea187fc03ba5
+Put the steps for safely launching a cloud resource in order
+
+=== 757113b5881df03c
+Create a role with the least privilege
+
+=== 42d41ce47096f016
+Set up storage and network as closed (private)
+
+=== 4c65745798457a52
+Open only the needed ports
+
+=== 28c4c95703efabf8
+Turn on the audit log and monitoring
+
+=== fb0bdf4487889e49
+First limit the rights, then configure everything as closed, open only what is needed, and turn on monitoring. This way the resource is safe from the start.

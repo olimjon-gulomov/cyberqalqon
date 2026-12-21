@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://cyber-qalqon.uz'),
   title: { default: TITLE, template: '%s · CyberQalqon' },
   description:
-    'Qisqa darslar va savollar orqali kiber xavfsizlikni oʻzbek va rus tilida oʻrganing. XP toʻplang, reytingda koʻrinishing.',
+    'Kiber xavfsizlikni qisqa darslar, jonli laboratoriyalar va haftalik reyting bilan oʻrganing: oʻzbek, rus va ingliz tilida. Learn cybersecurity by doing.',
   applicationName: 'CyberQalqon',
   manifest: `${BASE_PATH}/manifest.json`,
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'CyberQalqon' },
@@ -51,16 +51,16 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'CyberQalqon',
     title: TITLE,
-    description: 'Kiber xavfsizlikni qisqa darslar bilan oʻrganing.',
+    description: 'Qisqa darslar, jonli laboratoriyalar va haftalik reyting. Учите кибербезопасность на практике. Learn cybersecurity by doing.',
     locale: 'uz_UZ',
-    alternateLocale: 'ru_RU',
-    images: [{ url: '/icons/icon-512.png', width: 512, height: 512, alt: 'CyberQalqon' }],
+    alternateLocale: ['ru_RU', 'en_US'],
+    images: [{ url: `${BASE_PATH}/og.png`, width: 1200, height: 630, alt: 'CyberQalqon: kiber xavfsizlikni amalda oʻrganing' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
-    description: 'Kiber xavfsizlikni oʻrganish.',
-    images: ['/icons/icon-512.png'],
+    description: 'Qisqa darslar, jonli laboratoriyalar va haftalik reyting. Learn cybersecurity by doing.',
+    images: [`${BASE_PATH}/og.png`],
   },
   // Both cards declared a large image card but shipped no image, so shares
   // rendered with no preview at all.

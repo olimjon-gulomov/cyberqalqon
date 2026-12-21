@@ -70,18 +70,18 @@ export default function IncidentBoard({ session, lang }: { session: AdaptiveSess
   const stepNo = session.current?.kind === 'step' ? session.current.index + 1 : session.progress.scenario_done;
 
   return (
-    <section aria-label={t('Hodisa paneli', 'Панель инцидента')} className="overflow-hidden rounded-xl border border-border bg-surface-900 shadow-card">
+    <section aria-label={t('Hodisa paneli', 'Панель инцидента', 'Incident board')} className="overflow-hidden rounded-xl border border-border bg-surface-900 shadow-card">
       <header className="flex items-center gap-3 border-b border-border bg-surface-950/60 px-4 py-3">
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span className="absolute inset-0 animate-ping rounded-full bg-danger/60" />
           <span className="relative h-2.5 w-2.5 rounded-full bg-danger" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-danger">{t('Faol hodisa', 'Активный инцидент')}</p>
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-danger">{t('Faol hodisa', 'Активный инцидент', 'Active incident')}</p>
           <h2 className="truncate text-sm font-bold text-text-primary">{sc.title}</h2>
         </div>
         <span className="num shrink-0 rounded-md border border-border px-2 py-1 text-xs font-semibold text-text-secondary">
-          {t('Qadam', 'Шаг')} {Math.min(stepNo, sc.total)}/{sc.total}
+          {t('Qadam', 'Шаг', 'Step')} {Math.min(stepNo, sc.total)}/{sc.total}
         </span>
       </header>
 
@@ -89,7 +89,7 @@ export default function IncidentBoard({ session, lang }: { session: AdaptiveSess
         <div className="border-b border-border px-4 py-3">
           <button type="button" onClick={() => setShowCtx(v => !v)} aria-expanded={showCtx} className="flex min-h-10 w-full items-center gap-2 text-left text-xs font-bold uppercase tracking-[0.1em] text-text-secondary hover:text-text-primary">
             <SearchIcon size={14} className="text-cyan-300" />
-            <span className="flex-1">{t('Holat materiallari', 'Материалы дела')}</span>
+            <span className="flex-1">{t('Holat materiallari', 'Материалы дела', 'Case files')}</span>
             <ChevronRightIcon size={14} className={`transition-transform ${showCtx ? 'rotate-90' : ''}`} />
           </button>
           {showCtx && (
@@ -101,7 +101,7 @@ export default function IncidentBoard({ session, lang }: { session: AdaptiveSess
 
         <ol ref={feed} className="relative flex flex-col gap-3 px-4 py-4 before:absolute before:bottom-4 before:left-[1.6rem] before:top-4 before:w-px before:bg-border">
           {entries.length === 0 && (
-            <li className="pl-8 text-xs text-text-muted">{t('Dalillar shu yerda paydo boʻladi.', 'Улики будут появляться здесь.')}</li>
+            <li className="pl-8 text-xs text-text-muted">{t('Dalillar shu yerda paydo boʻladi.', 'Улики будут появляться здесь.', 'Evidence will appear here.')}</li>
           )}
           {entries.map(e => {
             if (e.kind === 'decision') {
@@ -111,8 +111,8 @@ export default function IncidentBoard({ session, lang }: { session: AdaptiveSess
                     {e.verdict === 'right' ? <CheckIcon size={11} /> : e.verdict === 'wrong' ? <CloseIcon size={11} /> : <span className="text-[0.625rem] font-bold">-</span>}
                   </span>
                   <p className="min-w-0 text-xs leading-relaxed text-text-muted">
-                    <span className="font-semibold text-text-secondary">{t('Sizning qaroringiz', 'Ваше решение')} · {t('qadam', 'шаг')} {e.step + 1}:</span>{' '}
-                    {e.text || t('oʻtkazildi', 'пропущено')}
+                    <span className="font-semibold text-text-secondary">{t('Sizning qaroringiz', 'Ваше решение', 'Your decision')} · {t('qadam', 'шаг', 'step')} {e.step + 1}:</span>{' '}
+                    {e.text || t('oʻtkazildi', 'пропущено', 'skipped')}
                   </p>
                 </li>
               );
@@ -128,8 +128,8 @@ export default function IncidentBoard({ session, lang }: { session: AdaptiveSess
                   className={`min-w-0 flex-1 rounded-lg border px-3.5 py-2.5 text-sm leading-relaxed ${bad ? 'border-danger/50 bg-danger/[0.08]' : 'border-cyan-400/30 bg-surface-950/70'} ${e.fresh ? '' : 'opacity-90'}`}
                 >
                   <p className={`flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.1em] ${bad ? 'text-danger' : 'text-cyan-300'}`}>
-                    {bad ? t('Nima boʻldi', 'Что произошло') : t('Yangi dalil', 'Новая улика')}
-                    {e.fresh && <span className={`rounded-full px-1.5 text-[0.625rem] normal-case tracking-normal ${bad ? 'bg-danger/15' : 'bg-cyan-400/15'}`}>{t('hozirgina', 'только что')}</span>}
+                    {bad ? t('Nima boʻldi', 'Что произошло', 'What happened') : t('Yangi dalil', 'Новая улика', 'New evidence')}
+                    {e.fresh && <span className={`rounded-full px-1.5 text-[0.625rem] normal-case tracking-normal ${bad ? 'bg-danger/15' : 'bg-cyan-400/15'}`}>{t('hozirgina', 'только что', 'just now')}</span>}
                   </p>
                   <div className={`lesson mt-1 text-text-primary ${LOG}`}>
                     <Markdown>{e.body}</Markdown>

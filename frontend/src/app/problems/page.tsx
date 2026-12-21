@@ -65,7 +65,7 @@ export default function PracticePage() {
         kind="offline"
         role="alert"
         title={tr('networkError')}
-        body={t('Masalalar roʻyxati yuklanmadi. Internetni tekshirib, qayta urinib koʻring.', 'Список задач не загрузился. Проверьте интернет и попробуйте ещё раз.')}
+        body={t('Masalalar roʻyxati yuklanmadi. Internetni tekshirib, qayta urinib koʻring.', 'Список задач не загрузился. Проверьте интернет и попробуйте ещё раз.', 'The task list did not load. Check your internet and try again.')}
         action={<Button variant="secondary" onClick={() => setReload(n => n + 1)}><RefreshIcon size={16} /> {tr('retry')}</Button>}
       />
     );
@@ -112,7 +112,7 @@ export default function PracticePage() {
           <section aria-labelledby="code-h" className="mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h2 id="code-h" className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">{tr('prCode')}</h2>
-              <p className="text-sm text-text-muted">{t('Kod yozing, testlar darhol tekshiradi.', 'Пишите код: тесты проверят сразу.')}</p>
+              <p className="text-sm text-text-muted">{t('Kod yozing, testlar darhol tekshiradi.', 'Пишите код: тесты проверят сразу.', 'Write code and the tests check it right away.')}</p>
             </div>
             <ul className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
               {code.map(s => <CodeCard key={s.slug} skill={s} />)}
@@ -123,7 +123,7 @@ export default function PracticePage() {
         <section aria-labelledby="topics-h" className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h2 id="topics-h" className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">{tr('prTopics')}</h2>
-            <p className="text-sm text-text-muted">{t('Koʻnikmalar xaritasi: har bir mavzu, yulduz va natija.', 'Карта навыков: каждая тема, звёзды и прогресс.')}</p>
+            <p className="text-sm text-text-muted">{t('Koʻnikmalar xaritasi: har bir mavzu, yulduz va natija.', 'Карта навыков: каждая тема, звёзды и прогресс.', 'Skill map: every topic, stars and progress.')}</p>
           </div>
           {topics.length ? (
             <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -131,7 +131,7 @@ export default function PracticePage() {
             </ul>
           ) : (
             <div className="mt-4">
-              <StatePanel kind="empty" title={t('Hozircha mavzu yoʻq', 'Пока нет тем')} body={t('Bu yosh guruhi uchun masalalar tez orada qoʻshiladi.', 'Задачи для этой возрастной группы скоро появятся.')} />
+              <StatePanel kind="empty" title={t('Hozircha mavzu yoʻq', 'Пока нет тем', 'No topics yet')} body={t('Bu yosh guruhi uchun masalalar tez orada qoʻshiladi.', 'Задачи для этой возрастной группы скоро появятся.', 'Tasks for this age group are coming soon.')} />
             </div>
           )}
         </section>
@@ -139,8 +139,8 @@ export default function PracticePage() {
 
       <nav aria-label={tr('prMore')} className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {[
-          { href: '/labs', label: tr('labsTitle'), body: t('Interaktiv laboratoriyalar: fishing, parollar, tarmoq, shifrlash.', 'Интерактивные лаборатории: фишинг, пароли, сеть, шифрование.'), Icon: TerminalIcon },
-          { href: '/review', label: tr('reviewSession'), body: t('Xato qilingan masalalarni qayta yechib, mustahkamlang.', 'Решите заново задачи с ошибками и закрепите их.'), Icon: RefreshIcon },
+          { href: '/labs', label: tr('labsTitle'), body: t('Interaktiv laboratoriyalar: fishing, parollar, tarmoq, shifrlash.', 'Интерактивные лаборатории: фишинг, пароли, сеть, шифрование.', 'Interactive labs: phishing, passwords, networks, encryption.'), Icon: TerminalIcon },
+          { href: '/review', label: tr('reviewSession'), body: t('Xato qilingan masalalarni qayta yechib, mustahkamlang.', 'Решите заново задачи с ошибками и закрепите их.', 'Solve the tasks you got wrong again to lock them in.'), Icon: RefreshIcon },
         ].map(({ href, label, body, Icon }) => (
           <Link key={href} href={href} className="group flex items-center gap-4 rounded-xl border border-border bg-surface-900 p-4 transition-[border-color,background-color] duration-200 hover:border-cyan-500/50 hover:bg-surface-800">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-cyan-400/10 text-cyan-300" aria-hidden="true"><Icon size={22} /></span>

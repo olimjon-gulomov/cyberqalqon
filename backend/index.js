@@ -1,4 +1,6 @@
 require('dotenv').config();
+// English sits beside the curriculum (curriculum/en): attach it before anything reads it.
+require('./curriculum/english').install();
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');

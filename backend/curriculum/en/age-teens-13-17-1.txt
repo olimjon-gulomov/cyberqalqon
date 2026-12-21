@@ -1,0 +1,279 @@
+=== 6479b3e3c033b17c
+Digital footprint
+
+=== c95a4342125860a1
+## Everything online leaves a trace
+
+Photos, comments and likes can all be **saved, screenshotted and found**.
+
+- **"Private" doesn't mean fully private.** A friend can screenshot a story and share it.
+- **"Deleted" doesn't mean gone.** A copy may already exist.
+- In the future, **school, employers and new acquaintances** will also look online.
+
+**Before you post, ask yourself:** "What if my teacher, my parents or a future employer saw this?"
+
+=== a203528641a536d6
+Which habit reduces problems caused by a digital footprint?
+
+=== 5ad0efe9601054e3
+Thinking before you post: "Is it OK if anyone sees this?"
+
+=== 8f7fbaebf263696b
+Leaving everything open to everyone
+
+=== 69906ba14387a6ea
+Giving friends your password
+
+=== ecdcf37f5a0de54a
+One second of thought before posting is the strongest protection.
+
+=== 968337cf9cfada2e
+A story on a private account can also be shared through a screenshot.
+
+=== 3f234d271d0f866a
+Even if a page is private, anyone who can see it can make a copy.
+
+=== a260028131debc6b
+What should you check before posting? (choose several)
+
+=== 488711566c30a847
+Does the photo show an address, school or number?
+
+=== 39d2a2079fdc8058
+Who will be able to see it?
+
+=== 4aa827c7163dd4a4
+How many likes will I get?
+
+=== b52a1d4937c5d931
+Could this cause problems years from now?
+
+=== 93e22247566c6c38
+What matters is the visible data, the audience and future consequences. The number of likes has nothing to do with safety.
+
+=== 7d3b1fa573280dd3
+Protecting accounts from takeover
+
+=== c328000c7aa5ecd6
+## How accounts get taken over
+
+- **The same password** used everywhere.
+- **A fake link:** "Vote for me" leads to a fake login page.
+- **Someone learned your code:** a code from an SMS or an app is only for you.
+
+**Protection:**
+1. A **separate, long password** for every account (a password manager helps).
+2. Turn on **two-step verification (2FA)**.
+3. From time to time, check which devices are logged in.
+
+**If you were hacked:** change your password, log out of all devices, turn on 2FA, warn your friends and tell your parents.
+
+=== 8d54e16129805031
+A link arrives from a friend's account: "vote for me". It asks for your password. What do you do?
+
+=== e750b8c335735c7e
+I don't click, and I ask my friend another way
+
+=== c6ab9a0716c95c58
+I forward it to others
+
+=== 0d7100ea8a5bc219
+Your friend's account may have been hacked. Don't click, and check through another channel.
+
+=== dae4ba5a7d457a14
+What protects an account? (choose several)
+
+=== ad87bc1208c9f96d
+A separate password for every site
+
+=== c43b345b697d528b
+Turning on two-step verification
+
+=== af09d4eee10b1f03
+Telling a friend your SMS code
+
+=== 307e2cab6467d57c
+Using a password manager
+
+=== b563dc0d0b2ec84d
+Separate passwords, 2FA and a password manager make a strong trio. Sharing a code breaks the protection.
+
+=== e1a490d8890c43e9
+Put the steps in order for when an account is hacked.
+
+=== 803547c15c434fc0
+Change the password
+
+=== 60ed2e88f5ebc172
+Log out of all devices
+
+=== 9d9e33ffb3a7b211
+Warn friends and tell an adult
+
+=== 0f68bb272e9ff69a
+First cut off access, then strengthen protection, then warn others.
+
+=== 77ad3e0fb0feafe8
+Scams aimed at teenagers
+
+=== fa9cd42734a969f3
+## What scammers count on
+
+They promise **quick and easy** gains:
+
+- fake **giveaways** (skins, followers, phones);
+- **"easy work":** "money will arrive on your card, you keep 10%". This may be a **money transfer scheme** and against the law;
+- fake **investments** and "crypto" advisers;
+- fake **"support"** messages.
+
+**Signs:** they ask for a password or code, they rush you, they demand a money transfer first.
+
+> **Rule:** never give your bank card or your account to anyone.
+
+=== 0593a04f6ec504c7
+A stranger writes: "Money will arrive on your card, you keep 10%." What do you do?
+
+=== b2786387540ca2cf
+I refuse and tell a trusted adult
+
+=== 38cdfdead06909a5
+Easy money, I agree
+
+=== 36d77cd524e45f46
+I give my card to a friend
+
+=== 85c909e8bda4fb9b
+This is a scam scheme with a risk of breaking the law. Refuse and tell an adult.
+
+=== 11a7b46a22b96a73
+A real giveaway asks for your password to hand over the prize.
+
+=== 070e2fbce563b9ae
+If they ask for a password for a prize, it is a scam.
+
+=== 043447c1c603fe75
+What is a sign of a scam? (choose several)
+
+=== 8d723c1aa707e9b1
+Asks for a password or code
+
+=== f11b64a1afbd0b3f
+Rushes you: "today is the last day!"
+
+=== edb03c8cadefdf65
+Comes from an official, verified page
+
+=== 81a1c8e9902f4b81
+Demands that you transfer money first
+
+=== 43a6afa42f0d9662
+Asking for a password, rushing and demanding payment in advance are classic signs.
+
+=== 7e5f47aa46111825
+Pressure and blackmail online
+
+=== 1f077a3f0d2efb9d
+## If someone is scaring you
+
+Sometimes people online **apply pressure:** they threaten to share a private photo or conversation, or demand money or more pictures. This is **blackmail**.
+
+**The main thing: it is not your fault.** Many people have been in this situation, and it can be stopped.
+
+1. **Don't pay** and **don't send anything new**: the demands won't stop.
+2. **Tell a trusted adult** (a parent, a teacher, the school counselor). The sooner, the better.
+3. **Save the evidence:** take screenshots of the conversation and the profile.
+4. **Block** and **report** inside the app.
+
+> Never send private photos to anyone: once sent, you can't control them.
+
+=== 4da48110b3a3149e
+Someone writes: "If you don't pay, I'll share your photo." What is the best thing to do?
+
+=== cde0adf5a1a503f5
+I don't pay, I save the conversation, I block them and I tell a trusted adult
+
+=== ccc586f24cdec1f5
+I pay quickly to make it end
+
+=== 4caff59cd27c971b
+I tell no one and handle it myself
+
+=== d4bea67cfd15b03f
+Paying doesn't stop the demands. Asking for help and saving evidence is the right way.
+
+=== c20bf6ae39504b3b
+The victim of blackmail is to blame.
+
+=== dfde3f47df217bd4
+The person who applies the pressure is to blame. You have the right to ask for help.
+
+=== f8ad0e9d6ad5a45d
+If someone is blackmailing you, put the steps in order.
+
+=== 1a1b0a3eb9f63515
+I don't pay and I send nothing new
+
+=== 65382793e4a92160
+I tell a trusted adult
+
+=== 61f5f53138e560f1
+I save screenshots of the conversation and profile
+
+=== e4d08d5ad1d10cbb
+I block and report in the app
+
+=== d4af99758e0b7ad6
+First stop, tell an adult, save the evidence, then block and report.
+
+=== ad49daa287b38e52
+Cybersecurity as a career
+
+=== 90e28aa5362a527e
+## Who is an ethical hacker
+
+An **ethical hacker** finds weak points in a system **with the owner's permission** and helps fix them.
+
+- Access without permission, **even as a joke**, is breaking the law.
+- The honest way: practice **on your own devices**, in training labs and in **CTF competitions**.
+- Skills you need: curiosity, networking, programming and honesty.
+
+> If you are interested, also take a look at the **"Cybersecurity"** path: it starts from zero.
+
+=== 7e547585c98a5758
+How does an ethical hacker differ from a criminal?
+
+=== a8909273da4e34e8
+Looks for vulnerabilities with the owner's permission and helps fix them
+
+=== 6324fbe10840b1d9
+Gets in without telling anyone
+
+=== 73388fa62407011c
+Collects passwords
+
+=== 81fb1455c1b09b51
+The main difference is permission and purpose: helping to fix everything.
+
+=== 0aaea15782ab3616
+You can get into a friend's account without permission "as a joke".
+
+=== 6831367806c230a5
+Access without permission, even as a joke, breaks the law and trust.
+
+=== 79cc61efa28a4fd7
+Which ways of learning are legal? (choose several)
+
+=== 3b823dc6bb93033d
+Trying things on your own device
+
+=== 2ed71038a6578135
+Taking part in CTF competitions
+
+=== 943851df583dcbfd
+Scanning other people's websites without permission
+
+=== abd9897d7974f45c
+Practicing in training labs
+
+=== d86d5aa1652ccf32
+Your own devices, competitions and training labs are legal. Other people's websites are not.

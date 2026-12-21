@@ -1,0 +1,489 @@
+=== 1ffbfb3f8b5c3579
+## A packet's path from home to a server
+
+A network does not send data in one piece. It splits it into **packets**. One packet is usually no bigger than 1500 bytes, so a 100 KB picture turns into about 70 packets. Every packet carries the sender's and the receiver's addresses.
+
+```flow
+title: A phone opens the page example.com
+actors: Phone, Home router, ISP, Server
+1->2: Packet for server example.com | The phone sees that the address is not in its network and hands the packet to the router.
+2->3: The packet leaves the home network | The router sits on the border between the LAN and the outside network.
+3->4: The packet reaches the server | There may be dozens of routers on the way. Each one chooses only the next step.
+4->3: Reply: the page packets | The server cuts the page into pieces and numbers each one.
+3->2: The reply goes to the home address | Packets may arrive by different paths, and that is normal.
+2->1: The packets reach the phone | The phone puts them together by number and shows the page.
+```
+
+No device knows the whole route. So if one cable breaks, routers can send packets around it.
+
+## Measuring speed and delay
+
+These are two different measures:
+
+- **Bandwidth**: how much data passes per second. Your provider states it in mega**bits**, while file size is measured in mega**bytes**. 1 byte = 8 bits, so 100 Mbit/s = 12.5 MB/s, and a 1 GB file will take at least 80 seconds to download.
+- **Latency**: the time a packet takes to go there and back. This is what matters for calls and games.
+
+```bash
+$ ping -c 3 example.com
+PING example.com (203.0.113.20) 56(84) bytes of data.
+64 bytes from 203.0.113.20: icmp_seq=1 ttl=52 time=84.1 ms
+64 bytes from 203.0.113.20: icmp_seq=2 ttl=52 time=83.7 ms
+64 bytes from 203.0.113.20: icmp_seq=3 ttl=52 time=85.0 ms
+
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+```
+
+- `ttl=52`: every router subtracts 1 from this number. If the server started at 64, there are 12 routers on the way.
+- `time=84.1 ms`: the latency. Inside a home network it is usually a few milliseconds.
+- `0% packet loss`: all packets came back. With a loss of a few percent, voice in a call starts to break up.
+
+On Windows the command looks like this: `ping -n 3 example.com`.
+
+## One weak spot opens the whole network
+
+An attacker does not start with the best-protected server. They find the weakest device or account and move on from the inside.
+
+| Weak spot | What happens | Protection |
+|---|---|---|
+| A router with the factory password | A stranger changes the network settings | A new password and fresh firmware |
+| A camera or TV without updates | It opens a path to other devices | A separate Wi-Fi for smart devices |
+| A guest's infected phone | A virus gets inside the LAN | A guest network |
+
+> **A real case.** In late 2013, attackers entered the network of the American retailer Target through a stolen account of a contractor who maintained the cooling systems. They reached the checkout terminals and stole the data of about 40 million bank cards. Lesson: the zone the contractor enters and the checkout terminals must be separated from each other.
+
+## Remember and test yourself
+
+- Data is split into packets, and each router chooses only the next step.
+- To convert megabits to megabytes, divide by 8.
+- High speed does not mean low latency.
+- A network is only as secure as its weakest device.
+
+## Home network map
+
+Follow how packets travel between devices and find the one that secretly talks to a stranger's address.
+
+```lab
+network
+```
+
+```check
+Q: Your internet speed is 200 Mbit/s. What is the minimum time to download a 3 GB movie?
+A: 200 / 8 = 25 MB/s. 3000 MB / 25 = 120 seconds, which is 2 minutes. In practice it takes a bit longer.
+Q: A server does not answer ping, but the site opens in the browser. Is something broken?
+A: No. Ping uses the ICMP protocol, and a firewall may have blocked it. The site works over a different protocol.
+```
+
+
+=== 5c47a7ca04de4af6
+## Where a device gets its address
+
+An IPv4 address is really a single 32-bit number. For convenience it is written as four parts of 8 bits. 32 bits give about 4.3 billion addresses, which is not enough for all the devices in the world. That is why **IPv6**, 128 bits long, appeared, for example `2001:db8::34`.
+
+Nobody usually types an address into a phone by hand. The **DHCP** service leases it:
+
+```flow
+title: A phone gets an address on a Wi-Fi network
+actors: Phone, Router (DHCP)
+1->2: Discover: is there a DHCP server? | The phone has no address yet, so the request goes to the whole network.
+2->1: Offer: 192.168.1.34 is free | The router offers a free address.
+1->2: Request: I take this address | The phone says it accepted the offer.
+2->1: Ack: it is yours for 24 hours | The mask, gateway and DNS server arrive with the address.
+```
+
+## Reading your own address
+
+```bash
+$ ip -4 addr show wlan0
+3: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP
+    inet 192.168.1.34/24 brd 192.168.1.255 scope global dynamic wlan0
+       valid_lft 85921sec preferred_lft 85921sec
+$ ip route show default
+default via 192.168.1.1 dev wlan0 proto dhcp
+```
+
+- `192.168.1.34/24`: your address. `/24` says that the first three numbers identify the network.
+- `brd 192.168.1.255`: the address for sending to everyone on the network at once.
+- `valid_lft 85921sec`: almost 24 hours of the lease are left.
+- `default via 192.168.1.1`: packets for other networks are handed to this router.
+
+On Windows there is `ipconfig` for this, and on macOS `ifconfig en0`. Some addresses have a special meaning:
+
+| Address | What it means |
+|---|---|
+| `127.0.0.1` | The computer itself (*localhost*) |
+| `169.254.x.x` | DHCP did not answer, so the device picked an address itself |
+| `100.64.0.0/10` | The provider shares one public IP among many customers (CGNAT) |
+
+In the lab, enter `192.168.1.34` and move the prefix from `/24` to `/28`. Look at the host range: the router `192.168.1.1` is no longer in your network, so a wrong prefix will leave you without internet.
+
+```lab
+subnet
+```
+
+## What an IP address gives an attacker
+
+A public IP can reveal the provider and the approximate city, but not the home address. The main risk is elsewhere: bots scan public addresses around the clock.
+
+| Risk | Protection |
+|---|---|
+| A camera or router panel is open to the internet | Turn off port forwarding (*port forwarding*, UPnP) |
+| On shared Wi-Fi a neighboring device can see you | The "Public network" profile in Windows, firewall turned on |
+| A packet has a fake sender IP (*spoofing*) | Do not treat an IP address as a replacement for a password |
+
+> **A real case.** In 2016 the Mirai botnet scanned random public IPv4 addresses and logged in over Telnet to cameras and routers whose factory password had not been changed. The owners clicked nothing: it was enough that the device was open to the internet.
+
+## Remember and test yourself
+
+- The DHCP order: Discover → Offer → Request → Ack.
+- An address is leased, so it can change.
+- A public IP in a log points not to one person, but often to a whole house or office.
+
+```check
+Q: A laptop got the address 169.254.17.8 and there is no internet. Where do you start?
+A: DHCP did not answer. Check the Wi-Fi or cable connection, then the router: DHCP may be turned off or the free addresses may have run out.
+Q: In a log, 40 different employees sign in from one IP address. Is this definitely an attack?
+A: Not necessarily. A whole office may go out through one public IP. First find out whose address it is, then look at the time and the number of wrong passwords.
+```
+
+=== 8e1288fef076d4fb
+## How to work out which subnet an address is in
+
+Before sending each packet, a device asks one question: is the address in my subnet? If yes, the packet goes directly. If not, it is handed to the router. The **mask** gives the answer.
+
+Example: `192.168.1.77/27`. We count in three steps.
+
+1. `/27` gives the network 3 bits of the last number: `11100000` = 224. The mask is `255.255.255.224`.
+2. Block size: 256 - 224 = **32**. Subnets start at 0, 32, 64, 96 and so on.
+3. The number 77 lies between 64 and 95. So the network is `192.168.1.64`, the broadcast is `192.168.1.95`, devices run from `.65` to `.94`, 30 in total.
+
+| Prefix | Mask | Block | For devices |
+|---|---|---|---|
+| `/25` | `255.255.255.128` | 128 | 126 |
+| `/27` | `255.255.255.224` | 32 | 30 |
+| `/28` | `255.255.255.240` | 16 | 14 |
+| `/30` | `255.255.255.252` | 4 | 2 |
+
+Check the calculation in Python:
+
+```python
+>>> import ipaddress
+>>> n = ipaddress.ip_interface('192.168.1.77/27').network
+>>> n
+IPv4Network('192.168.1.64/27')
+>>> n.broadcast_address
+IPv4Address('192.168.1.95')
+>>> n.num_addresses - 2
+30
+```
+
+## Planning an office network
+
+A small office was given `192.168.10.0/24`. The rule is simple: **give space to the biggest group first**, then to the small ones. Otherwise there will be no whole piece left for the big block.
+
+```stack
+title: How 192.168.10.0/24 was divided
+Staff: 100 | 192.168.10.0/25 | Addresses from .1 to .126, 126 places in total. A /26 would not be enough: it has only 62 places.
+Servers: 40 | 192.168.10.128/26 | Addresses from .129 to .190. Only the needed ports are opened here.
+Guest Wi-Fi: 25 | 192.168.10.192/27 | Addresses from .193 to .222. Guests can reach only the internet.
+Cameras: 10 | 192.168.10.224/28 | Addresses from .225 to .238. Cameras do not need the internet.
+Reserve | 192.168.10.240/28 | Addresses from .241 to .254. Left free for the future.
+```
+
+First enter `192.168.1.77` and `/27` in the lab and check the calculation above, then do the tasks:
+
+```lab
+subnet
+```
+
+## Why dividing alone is not enough
+
+A router stands between the subnets, and usually it **lets everything through**. Protection begins when rules appear on it or on a firewall:
+
+| From | To | Decision |
+|---|---|---|
+| Staff | Servers, port 443 | Allow |
+| Guest Wi-Fi | All internal subnets | Deny |
+| Cameras | Internet | Deny |
+| Staff | Cameras | Only from the security computer |
+
+> **A real case.** In May 2017 the ransomware WannaCry spread by itself from computer to computer through the SMB service in Windows (port 445). In a network where all devices are open to each other on this port, one infected computer was enough. If the port is closed between subnets, the virus stays in one part.
+
+## Remember and test yourself
+
+- Block size = 256 minus the last mask number that is not 255.
+- In each subnet the first address is taken by the network itself, and the last is the broadcast.
+- A subnet draws the border, and a firewall guards it.
+
+```check
+Q: Can 10.0.5.100/25 and 10.0.5.200/25 talk without a router?
+A: No. With /25 the block is 128: the first address is in 10.0.5.0/25, the second in 10.0.5.128/25. The packet must pass through a router.
+Q: A branch has 20 devices. What is the smallest subnet that fits?
+A: /27, which has 30 places. A /28 has only 14 places, which is too few.
+```
+
+=== b9e46ec326070bd0
+## How an ARP question travels through the network
+
+A laptop knows the router's IP, but inside a LAN a frame is delivered only by MAC address. So it first asks for the MAC.
+
+```flow
+title: A laptop learns the MAC of 192.168.1.1
+actors: Laptop, Switch, Printer, Router
+1->2: Who has 192.168.1.1? | The question goes to FF:FF:FF:FF:FF:FF, meaning everyone. The switch remembers which port the laptop's MAC is on.
+2->3: Who has 192.168.1.1? | The printer sees the question, but it is not its IP, so it stays silent.
+2->4: Who has 192.168.1.1? | The router recognizes its own IP.
+4->2: I do. MAC: 00:00:5e:00:53:01 | The reply goes not to everyone, but only to the laptop.
+2->1: I do. MAC: 00:00:5e:00:53:01 | The switch sends the reply only to the laptop's port. The laptop saves it in its ARP cache.
+```
+
+A MAC address takes 6 bytes (48 bits). The first 3 bytes often point to the manufacturer. But modern phones, to protect against tracking, show a **random MAC** on each Wi-Fi network, so it is not a reliable passport of a device.
+
+## Reading the ARP cache
+
+```bash
+$ ip neigh
+192.168.1.1 dev wlan0 lladdr 00:00:5e:00:53:01 REACHABLE
+192.168.1.20 dev wlan0 lladdr 00:00:5e:00:53:14 STALE
+192.168.1.55 dev wlan0 FAILED
+```
+
+- `lladdr`: the MAC address that matches this IP.
+- `REACHABLE`: the address was confirmed recently.
+- `STALE`: the entry is out of date and will be rechecked on the next contact. This is not an error.
+- `FAILED`: nobody answered. The device is off or there is no such IP.
+
+On Windows and macOS the same table is shown by `arp -a`.
+
+## How to recognize and stop ARP spoofing
+
+ARP has no password and no signature: a device believes the reply that arrives. For example, in a cafe someone on the same Wi-Fi network sent your laptop a fake reply: "192.168.1.1 is me." Now your traffic goes first to a stranger's computer. The sign is visible in the ARP cache:
+
+```bash
+$ ip neigh
+192.168.1.1 dev wlan0 lladdr 00:00:5e:00:53:66 REACHABLE
+192.168.1.66 dev wlan0 lladdr 00:00:5e:00:53:66 REACHABLE
+```
+
+The router and 192.168.1.66 have **the same MAC**. Yesterday the router had `...53:01`, today it has `...53:66`.
+
+| Attack | What happens | Protection |
+|---|---|---|
+| ARP spoofing | Traffic goes through the attacker | *Dynamic ARP Inspection* on the switch, HTTPS on websites |
+| MAC flooding | The switch table overflows, and it sends frames out of all ports | *Port security*: limit the number of MACs on a port |
+| MAC forgery | A stranger's device shows an allowed MAC | WPA3 or 802.1X instead of a MAC filter |
+
+These attacks work only inside one local network: ARP does not go past the router. And HTTPS hides the content even if the traffic is intercepted.
+
+## Remember and test yourself
+
+- The question goes to everyone, the answer goes to one.
+- A switch learns ports from the sender MAC in the frames that arrive.
+- If two IPs have one MAC, find out why.
+
+```check
+Q: A computer connects to a server in another city. Whose MAC address is in the frame?
+A: Your router's. A MAC works only inside the local network. The server's IP address inside the packet stays the same.
+Q: An administrator protected Wi-Fi only with a MAC filter. Why is that not enough?
+A: MAC addresses are sent over the air without encryption, and they are easy to copy. You need WPA3 with a strong password or 802.1X.
+```
+
+=== 422f44880c5a5309
+## The path of one request
+
+If the browser does not know an address, it asks a **resolver** (usually your provider's server or an open service like `1.1.1.1`). If the resolver does not remember the answer, it looks for it step by step. Go through the steps with the button.
+
+```flow
+title: How a browser finds the address maktab.uz
+actors: Browser, Resolver, Root server, .uz server, NS maktab.uz
+1->2: Where is maktab.uz? | The browser and system cache are checked first. If the answer is not there, the request goes to the resolver.
+2->3: Who is responsible for .uz? | The root server does not know the site's IP, but it knows who holds the .uz zone.
+3->2: List of .uz servers | The resolver will save this answer in its cache and will not go to the root next time.
+2->4: Who has maktab.uz? | Now the question is asked to the .uz zone server.
+4->2: NS servers of maktab.uz | An NS record shows which server is responsible for the domain.
+2->5: A record for maktab.uz? | Only this server knows the final answer.
+5->2: 203.0.113.10, TTL 3600 | TTL 3600 means the answer can be kept in cache for one hour.
+2->1: 203.0.113.10 | Now the browser connects to this IP address.
+```
+
+The whole path usually takes 20-100 milliseconds. An answer from the cache arrives almost instantly. That is why, after a DNS record changes, not everyone sees the new address at once: the old answer lives in the cache until the **TTL** expires.
+
+## How to read DNS records
+
+DNS stores more than IP addresses. Each record type answers its own question:
+
+| Record | Question | Example |
+|---|---|---|
+| `A` | What is the IPv4 address? | `203.0.113.10` |
+| `AAAA` | What is the IPv6 address? | `2001:db8::10` |
+| `CNAME` | What is the real name? | `www` → `maktab.uz` |
+| `MX` | Where does the mail go? | `mail.maktab.uz` |
+| `TXT` | Extra data (for example, SPF) | `v=spf1 mx -all` |
+| `NS` | Which server is responsible for the domain? | `ns1.hosting.uz` |
+
+Try it yourself in a Linux or macOS terminal:
+
+```bash
+$ dig maktab.uz A +short
+203.0.113.10
+$ dig maktab.uz MX +short
+10 mail.maktab.uz.
+```
+
+The number `10` before `MX` is the priority: the smaller it is, the sooner that server is tried. On Windows the command for the same thing is `nslookup maktab.uz`.
+
+## How attacks work and how to defend
+
+A normal DNS query is **not encrypted**, and the answer is **not signed**. Attacks use these two weaknesses.
+
+| Attack | What happens | Protection |
+|---|---|---|
+| Cache poisoning (*cache poisoning*) | A fake IP gets into the resolver's cache | DNSSEC, an updated resolver |
+| Domain hijacking (*hijacking*) | The account at the registrar is stolen and the NS is changed | MFA and *registrar lock* |
+| Surveillance | The provider or the Wi-Fi owner sees the queries | DoH or DoT |
+| DNS tunnel | Malware carries data out inside queries | Look in the logs for long and strange names |
+
+**DNSSEC** signs the answer: it cannot be changed unnoticed on the way, but it hides nothing. **DoH** and **DoT** encrypt the query: it cannot be read on the way. One does not replace the other.
+
+> **A real case.** On October 21, 2016, the Mirai botnet carried out a DDoS attack on the DNS provider Dyn. The servers of Twitter, Netflix and Reddit were working, but the service that turned their names into IP addresses did not answer, and many users could not open the sites. Lesson: an important domain needs two independent DNS providers.
+
+## Remember and test yourself
+
+- The request chain: cache → resolver → root → zone (.uz) → the domain's NS server.
+- TTL decides how long an answer lives in the cache.
+- DNSSEC protects against forgery, DoH/DoT protect against reading.
+- Even if the site name is right, a **certificate warning** in the browser may mean a fake server. Do not click past it.
+
+```check
+Q: You moved the site to a new server, but some users still reach the old one. Why?
+A: Their resolver keeps the old answer in its cache until the TTL expires. A day before the move you should have lowered the TTL to 300 seconds.
+Q: An attacker forged a DNS answer, but the site works over HTTPS. What saves the user?
+A: Certificate checking. The fake server has no real certificate for maktab.uz, so the browser will show a warning.
+```
+
+=== b1bad1be943b6e76
+## The three-step handshake
+
+Before sending data, TCP checks that both sides are ready. Every byte is numbered, so a lost piece is noticed and sent again.
+
+```flow
+title: A TCP connection opens, works and closes
+actors: Browser, Server
+1->2: SYN, seq=1000 | The browser asks for a connection and names a starting number. In reality this number is random.
+2->1: SYN-ACK, seq=5000, ack=1001 | The server agrees, names its own number and says it expects 1001.
+1->2: ACK, ack=5001 | The connection is open. These three steps are called the three-way handshake.
+1->2: Data: seq=1001, 500 bytes | The browser sends the request.
+2->1: ACK, ack=1501 | 1001 + 500 = 1501. The server confirmed it received everything up to and including byte 1500.
+1->2: FIN | The browser says there is no more data. When the server does the same, the connection closes.
+```
+
+UDP has none of this: data travels in the very first packet. And the header is smaller: 8 bytes against at least 20 in TCP. If a guarantee is needed, the program adds it itself. For example, **QUIC**, which HTTP/3 runs on, sits on top of UDP and resends lost packets by itself.
+
+## Seeing which ports are open
+
+```bash
+$ sudo ss -tulnp
+Netid State  Local Address:Port  Process
+udp   UNCONN 0.0.0.0:68          users:(("dhclient",pid=512,fd=7))
+tcp   LISTEN 0.0.0.0:22          users:(("sshd",pid=840,fd=3))
+tcp   LISTEN 127.0.0.1:5432      users:(("postgres",pid=901,fd=5))
+```
+
+(Some columns were removed.)
+
+- `LISTEN`: a program is waiting for connections on this port. UDP has no connections, so it shows `UNCONN`.
+- `0.0.0.0:22`: SSH is open on all IPv4 addresses of the computer.
+- `127.0.0.1:5432`: the database can be reached only from this same computer. This is the right setting.
+
+If you see `0.0.0.0:5432` on a server, check it: the database may be open to the whole network, or even the internet. A similar command on Windows is `netstat -ano`.
+
+| Ports | Who uses them |
+|---|---|
+| 0-1023 | Well-known services: 22, 53, 80, 443 |
+| 1024-49151 | Registered programs: 3306 (MySQL), 5432 (PostgreSQL) |
+| 49152-65535 | Temporary ports, usually on the client side |
+
+## SYN flood and UDP amplification
+
+**SYN flood.** An attacker sends thousands of SYNs but does not do the third step. The server holds a place for each unfinished connection, and no room is left for real clients. Protection: **SYN cookies**. The server does not spend memory until an ACK arrives.
+
+**UDP amplification.** UDP has no handshake, so the sender's address is easy to forge. The attacker sends a small request to an open service in the victim's name, and the big reply goes to the victim. Protection: do not expose internal UDP services to the internet, filter forged addresses at the provider and add DDoS protection.
+
+> **A real case.** On February 28, 2018, GitHub survived a DDoS attack of 1.35 Tbit/s. The attackers used memcached servers left open to the internet (UDP port 11211). The site recovered in a few minutes, when the traffic was moved to a DDoS protection service.
+
+## Remember and test yourself
+
+- The order: SYN → SYN-ACK → ACK, then data.
+- The ACK number points to the next expected byte.
+- `127.0.0.1` is open only to itself, `0.0.0.0` is open on all interfaces.
+
+```check
+Q: A browser sent 300 bytes with seq=2001. Which ack will the server return?
+A: ack=2301. 2001 + 300 = 2301, so the server expects byte 2301 next.
+Q: A server has thousands of connections in the SYN-RECV state, and the site is slow. What does this look like?
+A: A SYN flood: the third step of the handshake never arrives. Check whether SYN cookies are on, and route the traffic through DDoS protection.
+```
+
+=== c52e1a9c734337d3
+## How a message is packed layer by layer
+
+At the sender, data goes down from top to bottom, and each layer adds its own **header**. This is called *encapsulation*: a letter goes into an envelope, and the envelope into a box. The receiver unpacks everything in the reverse order. Open the layers one by one:
+
+```stack
+title: A sign-in request goes down from layer 7 to layer 1
+7. Application | An HTTP request | The text POST /login is created here. Example attack: SQL injection. Protection: correct code and a WAF.
+6. Presentation | Format and encryption | JSON, UTF-8, compression. TLS encryption is often placed at this layer.
+5. Session | Keeping the conversation going | Open and restore a session. In the TCP/IP model the application itself does this.
+4. Transport | Segment: ports | TCP adds the ports 51514 → 443. Example attack: SYN flood.
+3. Network | Packet: IP addresses | 192.168.1.34 → 203.0.113.20. The router reads this header. Example attack: IP spoofing.
+2. Data link | Frame: MAC addresses | The laptop's MAC → the router's MAC. It changes in each new network. Example attack: ARP spoofing.
+1. Physical | Bits: signal | Electricity, light or radio waves. Example attack: a stranger's device in an open wall socket.
+```
+
+Let us count: to 100 bytes of data, TCP adds 20, IPv4 adds another 20, and Ethernet adds 14 + 4 bytes. 158 bytes will pass over the cable.
+
+The TCP/IP model describes the same thing with four layers: OSI 1-2 = link, 3 = internet, 4 = transport, 5-7 = application.
+
+## Three layers in one packet
+
+```bash
+$ sudo tcpdump -e -n -c 1 'tcp port 443'
+00:00:5e:00:53:10 > 00:00:5e:00:53:01, ethertype IPv4 (0x0800), length 74:
+192.168.1.34.51514 > 203.0.113.20.443: Flags [S], seq 2882400001, length 0
+```
+
+(The time and some fields were removed.)
+
+- `...53:10 > ...53:01`: layer 2. The frame goes from the laptop to the router.
+- `192.168.1.34 > 203.0.113.20`: layer 3. The packet is meant for a distant server.
+- `.51514` and `.443`: the layer 4 ports. `Flags [S]` means a new TCP connection is starting.
+- `length 0` at the end: there is no layer 7 data yet. The handshake must finish first.
+
+Note that the MAC belongs to the router, and the IP to the server. In one packet, two layers look at two different addresses.
+
+## Finding a fault from the bottom up
+
+Example: an employee says "the internet does not work." Do not guess, climb the layers:
+
+| Layer | Question | Check |
+|---|---|---|
+| 1-2 | Is the cable or Wi-Fi connected? | `state UP` in the `ip link` output |
+| 3 | Is the router visible? | `ping 192.168.1.1` |
+| 4 | Is the port open? | `nc -vz example.com 443` |
+| 7 | Do DNS and the site answer? | `dig example.com`, `curl -I https://example.com` |
+
+The first layer that answers "no" shows where the problem is.
+
+A defense tool also sees only its own layer. A simple packet filter works at layers 3-4: it will open or close port 443, but it will not notice an SQL injection inside the request. For that you need a layer 7 tool, such as a WAF. That is why one tool will not stop all attacks.
+
+## Remember and test yourself
+
+- The names: segment (4), packet (3), frame (2), bits (1).
+- The MAC changes in each network, while the destination IP is kept to the end of the path.
+- OSI is a shared language for saying where exactly a failure or an attack is.
+
+```check
+Q: ping 203.0.113.20 works, but the site does not open by name. Which layer is suspect?
+A: The seventh, or more exactly DNS. There is a connection by IP, so layers 1-3 work. Check the name with dig.
+Q: A report says "L7 DDoS". How is this different from a SYN flood?
+A: A SYN flood fills the places for connections at layer 4. In an L7 attack the connection is complete, and the requests look like ordinary HTTP, but there are very many of them, and they wear the server out.
+```

@@ -31,30 +31,30 @@ export default function LogsLab({ lang, onSolved }: LabProps) {
 
   const steps = [
     {
-      q: t('Hujum qaysi manzildan kelyapti?', 'С какого адреса идёт атака?'),
+      q: t('Hujum qaysi manzildan kelyapti?', 'С какого адреса идёт атака?', 'Which address is the attack coming from?'),
       options: ['10.0.0.31', '203.0.113.45', '10.0.0.27', '10.0.0.12'],
       answer: '203.0.113.45',
-      good: t('Bir daqiqada 18 ta xato va turli loginlar: bu odam emas, dastur.', '18 ошибок за минуту и разные логины: так работает программа, а не человек.'),
-      bad: t('Bu manzilda bitta xato bor, keyin oddiy kirish. Filtrga Failed deb yozing va IP manzillarni sanang.', 'У этого адреса максимум одна ошибка, потом обычный вход. Введите в фильтр Failed и посчитайте IP-адреса.'),
+      good: t('Bir daqiqada 18 ta xato va turli loginlar: bu odam emas, dastur.', '18 ошибок за минуту и разные логины: так работает программа, а не человек.', '18 failures in a minute with different logins: that is a program, not a person.'),
+      bad: t('Bu manzilda bitta xato bor, keyin oddiy kirish. Filtrga Failed deb yozing va IP manzillarni sanang.', 'У этого адреса максимум одна ошибка, потом обычный вход. Введите в фильтр Failed и посчитайте IP-адреса.', 'This address has at most one failure, then a normal login. Type Failed in the filter and count the IP addresses.'),
     },
     {
-      q: t('Hujumchi qaysi hisobga kira oldi?', 'В какую учётную запись он смог войти?'),
-      options: ['root', 'aziz', 'backup', t('Hech qaysi', 'Ни в одну')],
+      q: t('Hujumchi qaysi hisobga kira oldi?', 'В какую учётную запись он смог войти?', 'Which account did he manage to log in to?'),
+      options: ['root', 'aziz', 'backup', t('Hech qaysi', 'Ни в одну', 'None')],
       answer: 'backup',
-      good: t('02:14:01 da «Accepted password for backup», soʻng support2 foydalanuvchisi yaratilgan.', 'В 02:14:01 есть «Accepted password for backup», затем создан пользователь support2.'),
-      bad: t('Filtrga Accepted deb yozing va hujumchi IP manzilini qidiring.', 'Введите в фильтр Accepted и найдите IP атакующего.'),
+      good: t('02:14:01 da «Accepted password for backup», soʻng support2 foydalanuvchisi yaratilgan.', 'В 02:14:01 есть «Accepted password for backup», затем создан пользователь support2.', 'At 02:14:01 there is "Accepted password for backup", then the user support2 was created.'),
+      bad: t('Filtrga Accepted deb yozing va hujumchi IP manzilini qidiring.', 'Введите в фильтр Accepted и найдите IP атакующего.', 'Type Accepted in the filter and look for the attacker\'s IP.'),
     },
     {
-      q: t('Birinchi navbatda nima qilasiz?', 'Что сделаете в первую очередь?'),
+      q: t('Birinchi navbatda nima qilasiz?', 'Что сделаете в первую очередь?', 'What will you do first?'),
       options: [
-        t('Serverni tarmoqdan ajrataman va dalillarni saqlayman', 'Изолирую сервер от сети и сохраню улики'),
-        t('Faqat IP manzilni bloklayman', 'Только заблокирую IP-адрес'),
-        t('Serverni oʻchirib, qayta oʻrnataman', 'Выключу и переустановлю сервер'),
-        t('Ertalabgacha kutaman', 'Подожду до утра'),
+        t('Serverni tarmoqdan ajrataman va dalillarni saqlayman', 'Изолирую сервер от сети и сохраню улики', 'I will isolate the server from the network and preserve the evidence'),
+        t('Faqat IP manzilni bloklayman', 'Только заблокирую IP-адрес', 'I will only block the IP address'),
+        t('Serverni oʻchirib, qayta oʻrnataman', 'Выключу и переустановлю сервер', 'I will wipe and reinstall the server'),
+        t('Ertalabgacha kutaman', 'Подожду до утра', 'I will wait until morning'),
       ],
-      answer: t('Serverni tarmoqdan ajrataman va dalillarni saqlayman', 'Изолирую сервер от сети и сохраню улики'),
-      good: t('Hujumchi ichkarida va zaxira hisob yaratgan. IP ni bloklash kam, oʻchirish esa dalillarni yoʻqotadi.', 'Атакующий уже внутри и создал запасной аккаунт. Блокировки IP мало, а переустановка уничтожит улики.'),
-      bad: t('Hujumchi allaqachon ichkarida: u boshqa IP dan support2 hisobi bilan qaytadi. Avval ajratish, keyin tahlil.', 'Атакующий уже внутри и вернётся с другого IP через support2. Сначала изоляция, потом разбор.'),
+      answer: t('Serverni tarmoqdan ajrataman va dalillarni saqlayman', 'Изолирую сервер от сети и сохраню улики', 'I will isolate the server from the network and preserve the evidence'),
+      good: t('Hujumchi ichkarida va zaxira hisob yaratgan. IP ni bloklash kam, oʻchirish esa dalillarni yoʻqotadi.', 'Атакующий уже внутри и создал запасной аккаунт. Блокировки IP мало, а переустановка уничтожит улики.', 'The attacker is already inside and created a backup account. Blocking the IP is not enough, and reinstalling would destroy the evidence.'),
+      bad: t('Hujumchi allaqachon ichkarida: u boshqa IP dan support2 hisobi bilan qaytadi. Avval ajratish, keyin tahlil.', 'Атакующий уже внутри и вернётся с другого IP через support2. Сначала изоляция, потом разбор.', 'The attacker is already inside and will come back from another IP through support2. Isolate first, analyze later.'),
     },
   ];
   const cur = steps[step];
@@ -71,7 +71,7 @@ export default function LogsLab({ lang, onSolved }: LabProps) {
       <div className="min-w-0">
         <div className="flex items-end gap-3">
           <label className="min-w-0 flex-1 text-sm font-medium text-text-secondary">
-            {t('Filtr', 'Фильтр')}
+            {t('Filtr', 'Фильтр', 'Filter')}
             <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Failed, Accepted, 10.0.0..." autoComplete="off" autoCapitalize="off" spellCheck={false} className={`${inputClass} mt-1.5`} />
           </label>
           <span className="num pb-3 text-sm text-text-muted" aria-live="polite">{shown.length}/{LOG.length}</span>
@@ -79,7 +79,7 @@ export default function LogsLab({ lang, onSolved }: LabProps) {
         <pre tabIndex={0} aria-label="auth.log" className="mt-3 h-72 overflow-auto rounded-md bg-surface-950 p-4 font-mono text-xs leading-relaxed">
           {shown.length ? shown.map(l => (
             <span key={l} className={`block whitespace-pre ${l.includes('Accepted') ? 'text-success' : l.includes('Failed') ? 'text-text-secondary' : 'text-warning'}`}>{l}</span>
-          )) : <span className="text-text-muted">{t('Hech narsa topilmadi', 'Ничего не найдено')}</span>}
+          )) : <span className="text-text-muted">{t('Hech narsa topilmadi', 'Ничего не найдено', 'Nothing found')}</span>}
         </pre>
       </div>
       <div className="flex flex-col gap-4">
@@ -92,10 +92,10 @@ export default function LogsLab({ lang, onSolved }: LabProps) {
               ))}
             </div>
           </fieldset>
-        ) : <p className="text-base font-semibold text-text-primary">{t('Hodisa ochildi', 'Инцидент раскрыт')}</p>}
+        ) : <p className="text-base font-semibold text-text-primary">{t('Hodisa ochildi', 'Инцидент раскрыт', 'Incident solved')}</p>}
         {wrong && <Note tone="bad">{cur.bad}</Note>}
         {!wrong && step > 0 && <Note tone="good">{steps[step - 1].good}</Note>}
-        <Tasks label={t('Tergov', 'Расследование')} items={steps.map((s, i) => ({ done: i < step, text: s.q }))} />
+        <Tasks label={t('Tergov', 'Расследование', 'Investigation')} items={steps.map((s, i) => ({ done: i < step, text: s.q }))} />
       </div>
     </div>
   );

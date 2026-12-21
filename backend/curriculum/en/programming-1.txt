@@ -1,0 +1,714 @@
+=== ebb95ba28c9ad547
+Why programming matters in security
+
+=== 43be5bd6da557ad8
+## Why programming matters in security
+
+Security work is often repetitive: thousands of lines of logs, hundreds of files, the same checks again and again.
+
+**The problem with manual work:**
+- It is slow and boring. A person gets tired and makes mistakes.
+- At a large scale it is impossible: you cannot read a million log lines by hand.
+
+**What a program gives you:**
+- **Speed:** a computer goes through thousands of records per second.
+- **Repeatability:** a script you wrote always works the same way.
+- **Accuracy:** no tiredness and no lapses in attention.
+
+> **Security:** "non-automated" work cannot be done at a large scale. That is why a security specialist should know at least a little programming.
+
+=== 0d5c0ba241751733
+Why is programming important in security?
+
+=== ced28aaabe3c35e6
+To automate repetitive work quickly and without mistakes
+
+=== e833a124388fb7e1
+Only to write games
+
+=== 6863a3f7042fd419
+Because logs read themselves
+
+=== b5058f4c892f5dae
+To make the design look nice
+
+=== df8021014f3450fd
+Programming automates a large amount of repetitive work: fast, the same way every time, and without mistakes. This helps a lot in security analysis.
+
+=== f3f5e703001119d7
+Reading a million log lines by hand is more reliable than writing a program.
+
+=== eac20e4742a69d77
+No. A person gets tired quickly and misses an important record. A program goes through thousands of records per second with the same accuracy.
+
+=== 3277f4959e44400c
+What are the advantages of a program over manual work? (choose several)
+
+=== 066e98373a249b4f
+Repeatability
+
+=== f460589c6089c1c3
+Accuracy (it does not get tired)
+
+=== 09a6cb8183d932a9
+Always more expensive
+
+=== 021582c7b6bf4ad4
+Speed, repeatability and accuracy are the main advantages of a program. Unlike a person, it does not get tired and works the same way every time.
+
+=== 4e78403f835a80ae
+Match each concept with its meaning
+
+=== 86aff889c91c4bd0
+Automation
+
+=== 12b047bf09454906
+Let a program do the same work
+
+=== ba71d335f8c1007c
+Log analysis
+
+=== 49bc37fb5ed4b342
+Going through thousands of records
+
+=== 1d1054385ea9b768
+Always the same result
+
+=== 496c18b52fb8cc66
+Human error
+
+=== 5f4081aecc98f51d
+Comes from tiredness
+
+=== 6c9dd0f0c34f206e
+Automation hands the work to a program, log analysis needs it at a large scale, repeatability gives a stable result, and tiredness leads to human error.
+
+=== e67368450b895154
+Python basics
+
+=== 197b5f61ac7220ad
+## Python basics
+
+**Python** is an easy-to-read language, widely used in security scripts.
+
+A **variable** is a name under which a value is stored:
+
+```python
+port = 22
+host = "10.0.0.1"
+is_open = True
+```
+
+**Main types:**
+- **int** is a whole number (`22`)
+- **str** is a string (`"10.0.0.1"`)
+- **bool** is a logical value (`True` / `False`)
+
+**Output:** `print(host)` prints the value. To join text and a number, use an f-string: `print(f"{host}:{port}")`.
+
+> **Security:** Python does not hide errors. It reports them exactly (`NameError`, `TypeError`, etc.). Reading errors is an important part of programming.
+
+=== 9f90eae5ad5f7719
+What is `port` in the code above?
+
+=== 022530941122a006
+A variable (a name that holds a value)
+
+=== 37085689229e28a7
+A function
+
+=== 4e246f455c9a0b63
+An error
+
+=== e7b61a953df4f7f3
+`port` is a variable: the value 22 was saved in it. After that, when you write `port`, Python takes 22.
+
+=== 9e1c6e7e3d034feb
+Are these two values the same type for Python?
+
+=== c11f2a3a532a101f
+No. `22` is an int (a number), and `"22"` is a str (a string). When the type differs, operations work differently.
+
+=== 931c69a16c4d38d6
+Which of these are examples of a string (str) in Python? (choose several)
+
+=== 6d9dc874db16e0d7
+"10.0.0.1"
+
+=== b65aa50b803d5ddf
+"admin"
+
+=== 59972124ab1738db
+"xato"
+
+=== ab4ff633df540b63
+A value in quotes is a str (string). And `22` without quotes is an int (a number).
+
+=== 8cf4972582a440d2
+Match each type with its description
+
+=== 46f8ab7c0cff9df7
+int
+
+=== 1894ff3b48e59c9e
+A whole number
+
+=== 3442496b96dd0159
+str
+
+=== cc14f1778b20ac2a
+A string
+
+=== 5039d155a71c0a5f
+bool
+
+=== 6ea70124d1764c6d
+True or False
+
+=== 19c8a5cdef0f37df
+print()
+
+=== f34bbb29b510c862
+Prints to the screen
+
+=== 838695791541135d
+int is a number, str is a string, bool is a logical value, and print() prints the result to the screen.
+
+=== 2dbfbede4b52c35c
+Conditions and loops
+
+=== 9f89a069e1cfbd0c
+## Conditions and loops
+
+A **condition (if)** makes a decision depending on the situation:
+
+```python
+if port == 22:
+    print("SSH")
+elif port == 80:
+    print("HTTP")
+else:
+    print("other")
+```
+
+A **loop (for)** goes through each item of a list:
+
+```python
+for port in [22, 80, 443]:
+    print(port)
+```
+
+**Important:** in Python, **indentation** is required. It is what defines a block. A wrong indent causes an error.
+
+> **Security:** work of the kind "check every line" is done with `for`. Thousands of log lines can be processed with one loop.
+
+=== 9378add50bc63487
+What does the line above do?
+
+=== d5a3df44a1cc7f0e
+If port equals 22, it runs the next block
+
+=== dd734153ba071614
+Changes port to 22
+
+=== 0c68b244064ebebe
+Deletes port
+
+=== 5ceabe003efadc9a
+Just writes a comment
+
+=== a2395dfdd92c3523
+`==` is comparison (is it equal?), and `=` is assigning a value. `if` runs the next block only if the condition is true.
+
+=== 76df92b0ec03c9d5
+Put the port-checking logic in order (the first is the very first)
+
+=== 6428b7e09b28fedf
+The port to check is taken
+
+=== b10cbf1c2ea7244f
+It is checked whether the port is open
+
+=== 5e9bc0d90b4f4917
+The result is recorded
+
+=== 021010bcada3c0f4
+Move on to the next port
+
+=== d0589036a52423cb
+First the port is taken, then it is checked, the result is recorded, and then it moves on to the next port. This is the logic of a `for` loop.
+
+=== c0b304913ab7b8f0
+In Python, indentation (spaces) is only for looks and does not affect the code.
+
+=== d4986ad6e46a1d4f
+No. In Python, indentation defines a block. A wrong indent leads to an error or wrong logic. It replaces the `{ }` of other languages.
+
+=== 70bdbc9a652ef1bc
+Match each symbol with its job
+
+=== 9cfff1fd470a8bb1
+if / else
+
+=== 10bbd3d27187323d
+A choice depending on a condition
+
+=== 43eef9a62abb8b1e
+for
+
+=== 37bbd61d8047c7d4
+Going through a list
+
+=== 6947818ac409551f
+==
+
+=== 0dea09eb349e82d3
+Comparison for equality
+
+=== 21606782c65e44ca
+=
+
+=== a28d7b51e8919c3e
+Assigning a value
+
+=== ab101f16b3138927
+if/else makes a decision by a condition, for goes through a list, == compares, and = stores a value. Mixing up == and = is a common mistake.
+
+=== a0e25c34296f0775
+Lists and dictionaries
+
+=== b37f6cda16448c77
+## Lists and dictionaries
+
+A **list** is an ordered collection of values:
+
+```python
+ports = [22, 80, 443]
+print(ports[0])   # 22  (the index starts at 0)
+```
+
+A **dictionary (dict)** holds "key → value" pairs:
+
+```python
+host = {"ip": "10.0.0.1", "port": 22}
+print(host["ip"])           # 10.0.0.1
+print(host.get("os", "?"))  # if there is no key - "?"
+```
+
+**Why it matters:** a dictionary is handy for records like "IP → data", and a list is for many values of the same kind.
+
+> **Security:** when analyzing logs, storing each record as a dictionary (`{"user": "admin", "result": "fail"}`) makes counting and filtering much easier.
+
+=== 419242e1becb0267
+What is `ports[1]` in the list above?
+
+=== d7639eb885a95255
+Gives an error
+
+=== 2681de6938b2c68d
+The index starts at 0: `ports[0]` = 22, `ports[1]` = 80, `ports[2]` = 443. Starting from zero is a common source of confusion.
+
+=== d1720d65c69e1410
+What is `"ip"` called in the dictionary above?
+
+=== 3b753c7dc9028ec4
+Key
+
+=== 154d887371f41260
+Value
+
+=== 91dbf87ff9497242
+Index
+
+=== 467e1a328c0d8297
+In a dictionary, `"ip"` is the key and `"10.0.0.1"` is the value. You reach the value through the key.
+
+=== 87adab0b528fd12f
+The index of the first item of a list is 1.
+
+=== a004a170834e7fa1
+No. In Python the index starts at 0. The first item is `list[0]`. This is one of the most common mistakes.
+
+=== dae03656a5ebf604
+Match each concept with its description
+
+=== 38b62be4bddaa566
+list
+
+=== f403baadf8febd27
+An ordered collection of values
+
+=== 76e94348139b788d
+dict
+
+=== 3b9ac63f3a7b807b
+"Key → value" pairs
+
+=== f74bd27921e1a255
+index
+
+=== 32d4baf3a7b36780
+The position of an item (starts at 0)
+
+=== 943c96d00bb157ac
+.get(key, default)
+
+=== 802757a293b76fc9
+If there is no key, the default value
+
+=== 9779f758a28f554f
+list is an ordered collection, dict is a key-value table, an index sets the position, and .get() gives no error if the key is missing.
+
+=== 1f14cc42119e63ed
+Functions
+
+=== 77bc4990e07b4869
+## Functions
+
+A **function** is a named, reusable piece of code:
+
+```python
+def is_ssh_port(port):
+    return port == 22
+
+print(is_ssh_port(22))   # True
+print(is_ssh_port(80))   # False
+```
+
+- **def** declares a function.
+- A **parameter** (`port`) is the input passed to the function.
+- **return** gives back the result.
+
+**Why they are needed:** so you do not repeat the same code. Fix it in one place and it is fixed everywhere.
+
+> **Security:** if you move a check like "is this port dangerous?" into a function, you can apply it the same way across the whole script.
+
+=== 09b5138d32623a09
+What does `return` do in a function?
+
+=== 55e065407077b013
+Returns the result
+
+=== e5d0f9e5d7b9e812
+Deletes the function
+
+=== 9e69543de876ea4e
+Saves a file
+
+=== 504a1608da9ca3d8
+`return` gives back the function's result. You can save it in a variable and use it later. `print` only shows it on the screen.
+
+=== c91b6f346382258a
+Put the steps of using a function in order (the first is the very first)
+
+=== bcf826bec5d12fc1
+The function is declared with `def`
+
+=== 364b5676eaaf0ad2
+The function is called (name + parentheses)
+
+=== 0488c41e157d3700
+Parameters are passed
+
+=== 214fa60bac0fb5f7
+`return` gives back the result
+
+=== 49996a5b8755d278
+First you declare the function, then you call it and pass parameters, and the result comes back through `return`.
+
+=== 381ffa477247cff3
+Moving repeated code into a function makes the code shorter and makes fixing errors easier.
+
+=== e574509a5b15d41a
+True. A function is written once and used many times. When there is a mistake, you fix it in one place and do not have to look for copies.
+
+=== a8a5769b91e6207b
+Match each element with its job
+
+=== 589c22335a381f12
+def
+
+=== 139919c2bef4d496
+Declares a function
+
+=== fca5755c0de952cb
+parameter
+
+=== c2cb6329d7b0e828
+The input passed to a function
+
+=== 63143b6f8007b98c
+return
+
+=== c45d306753ec6c82
+call
+
+=== 9d056a6c6611c985
+Running a function
+
+=== ea753f5ede3ffbc5
+def declares a function, a parameter sets the input, return gives back the result, and a call runs the function.
+
+=== 4804e97e509dd073
+Files and errors
+
+=== 9f9f57bc44ce505f
+## Files and errors
+
+**Reading a file** is the basis of log analysis:
+
+```python
+with open("access.log") as f:
+    for line in f:
+        print(line.strip())
+```
+
+- **with** opens the file and closes it automatically at the end.
+- **for line in f** gives one line at a time (it does not load the whole file into memory).
+
+**Error handling (try/except):**
+
+```python
+try:
+    n = int("abc")
+except ValueError:
+    print("that is not a number")
+```
+
+**Why it matters:** real files can be damaged, missing or unexpected. `try/except` stops the script from crashing.
+
+> **Security:** reading a log line by line lets you process even millions of records without problems.
+
+=== bc5a9aa5f14cc0b1
+Which way of reading a log does not fill up memory?
+
+=== 6c57a22d9c719a75
+Read the file line by line (for line in f)
+
+=== 5961347bc83d0856
+Turn the whole file into one big string
+
+=== 9a9ea92eab1a7e5b
+Copy the file by hand
+
+=== 765d3e697fbdb76c
+Do not open the file at all
+
+=== ae2e585474836b88
+`with open` closes the file automatically, and `for line in f` reads line by line, so even a large file does not fill up memory.
+
+=== c1e3729affd4e014
+`try/except` helps the program keep running after an error.
+
+=== cb1b73462d19b657
+True. If an error happens inside `try`, `except` catches it and the program does not stop. This matters especially with wrong input.
+
+=== 7a8701bbad11820a
+Put the steps of reading and analyzing a file in order
+
+=== 67d665ff77e84428
+The file is opened with `open`
+
+=== 3d5d24d4b4e54539
+Each line is read
+
+=== 29096a42d6d94f77
+The line is processed (filter/count)
+
+=== 1355a3914141e71b
+The file is closed
+
+=== 738e08b5e92c7f85
+Open → read → process → close. When you use `with`, closing happens automatically.
+
+=== 380c592d51b2fc98
+with open(...)
+
+=== d5d6d26fa3f48e68
+Opens the file and closes it automatically
+
+=== 8238c74d9a12d53e
+for line in f
+
+=== ada3bb78e3e14f0c
+Reads line by line
+
+=== fb95ba0417e05037
+try/except
+
+=== 2ec4decc055fed76
+Catches an error and continues
+
+=== ca5e1888f7ff9f46
+ValueError
+
+=== cf52dc3ef0f5cb0b
+An error for a value of the wrong type
+
+=== 4adbd3e1b1baa846
+with manages the file, for gives each line, try/except catches an error, and ValueError appears with a wrong value.
+
+=== 42649161630441d9
+Practice: log analysis
+
+=== 278512a907b63c49
+## Practice: counting failed logins
+
+Imagine a log file with records. The goal is to count the lines with the word "FAIL":
+
+```python
+fails = 0
+with open("access.log") as f:
+    for line in f:
+        if "FAIL" in line:
+            fails += 1
+print(f"Failed logins: {fails}")
+```
+
+- **`"FAIL" in line`** checks whether the text is in the line.
+- **`fails += 1`** increases the counter by one.
+- **f-string** prints the result neatly.
+
+In the same way you can find the IP with the most attempts, filter night-time events, and so on.
+
+> **Security:** many failed logins can be a sign of brute force. A script shows it quickly, while a person notices late.
+
+=== c0f9690eab3b454a
+Checks whether FAIL is in the line
+
+=== fe9c7e9c264091f2
+Removes FAIL from the line
+
+=== 3cc987341011046d
+Closes the file
+
+=== ce2e556d36ada08b
+Increases the number
+
+=== f3ef8c01f2055b18
+The `in` operator checks whether a text or an item is present. If it is true, the `if` block runs, and that is where the counter is increased.
+
+=== 745730156b5533e1
+Put the logic of a log-analysis script in order
+
+=== 12aff4b11c18f2ba
+The counter is reset to zero (`fails = 0`)
+
+=== f652da3692d881c2
+The log file is opened
+
+=== d68cb754ece85f10
+Each line is checked for FAIL
+
+=== 4c0d057cd1abff26
+If FAIL is found, the counter is increased
+
+=== 02dfb90e34470c4c
+The result is printed
+
+=== 45e40663e459d330
+First the counter is reset, the file is opened, each line is checked, what is found is counted, and at the end the result is printed.
+
+=== eaa8ceee462e5060
+Many failed logins from one IP can be a sign of brute force.
+
+=== cab0c52da001d7c6
+True. It is a sign of brute force (or password guessing). That is why it is important to count and track such signals automatically.
+
+=== 63b3ac7f347baa81
+What can a log-analysis script help you find? (choose several)
+
+=== 0c9ef940a0343e41
+The number of failed logins
+
+=== b044874a0b25cf6b
+The IP with the most attempts
+
+=== 54f83697d8e2cf94
+Events at an unexpected time
+
+=== 8903272f7bccbf71
+The user's password
+
+=== c5ae9e8f0e7716e9
+A script shows failed logins, a suspicious IP and unexpected times. A log should never store a password.
+
+=== edf0f1a36bd79aae
+Check: Programming
+
+=== 61d2031c76d4b7e9
+## 🏆 Check
+
+Test your programming knowledge: variables and types, conditions and loops, lists/dictionaries, functions, reading files and log analysis. Think before you answer.
+
+=== bd0e163e42ca10cc
+What does this piece of code do?
+
+=== d450c0a152f3e776
+Counts the lines with FAIL in the file
+
+=== e809121ce8e9347b
+Removes FAIL from the file
+
+=== f974ff34f35ab895
+Creates a new file
+
+=== e47062a7285bf755
+The code checks each line and counts the lines with FAIL (`fails += 1`). This is the most common technique in log analysis.
+
+=== 877b3c45935fb9de
+Match each group with its job
+
+=== 5a6dd8e2e9fe1c40
+int / str / bool
+
+=== b424c545c183649f
+Main types
+
+=== 7dbd7da2dcd0996a
+list / dict
+
+=== ace977eeed0a14b1
+def / return
+
+=== 0ebac23ec70d52ed
+Declaring a function and returning a result
+
+=== fc36b420c2e32fa7
+try / except
+
+=== 13009d53a08d151f
+Catching an error
+
+=== fc70799fa3c48eb1
+Each group does its own job: types, collections, functions and error handling.
+
+=== 83435740a213265a
+In Python, a list index starts at 1.
+
+=== 379b74968bdaff96
+No. The index starts at 0. The first item is `list[0]`, the second is `list[1]`.
+
+=== fb5544c831a9368a
+The keyword that opens a file and closes it automatically: ______
+
+=== 504449d857b6be90
+`with open(...) as f:` manages the file and closes it automatically. This is the standard way to work with resources safely.
+
+=== d06933e1731da5a5
+What is true of a good log-analysis script? (choose several)
+
+=== 07e1b65da87fcc18
+Reads the file line by line
+
+=== f1d7e3d499bf3fa3
+Catches errors with try/except
+
+=== 83d1f4077f6d14a9
+Counts and prints the result
+
+=== 533fb8f190ec3376
+Prints the password on the screen
+
+=== 89c99446c1d9c238
+Line-by-line reading, catching errors, and counting with output are signs of a correct script. Printing a password goes against security.

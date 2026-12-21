@@ -77,7 +77,7 @@ export function SkillsRadar({ skills, lang }: { skills: InterviewReport['skills'
   const poly = skills.map((s, i) => at(i, (R * Math.max(6, s.score)) / 100).map(v => v.toFixed(1)).join(',')).join(' ');
   return (
     <figure>
-      <svg viewBox="0 0 320 260" className="h-auto w-full" role="img" aria-label={t('Koʻnikmalar radari', 'Радар навыков')}>
+      <svg viewBox="0 0 320 260" className="h-auto w-full" role="img" aria-label={t('Koʻnikmalar radari', 'Радар навыков', 'Skills radar')}>
         {[0.25, 0.5, 0.75, 1].map(k => (
           <polygon key={k} points={skills.map((_, i) => at(i, R * k).join(',')).join(' ')} fill={k === 1 ? 'rgb(var(--surface-800) / 0.5)' : 'none'} stroke="rgb(var(--surface-600))" strokeWidth="1" strokeDasharray={k === 1 ? undefined : '2 3'} />
         ))}
@@ -135,7 +135,7 @@ export function DifficultyPath({ path, lang }: { path: InterviewReviewEntry[]; l
   // A step chart: the level holds to halfway, then jumps to the next one.
   let d = `M${x(0)} ${y(lv(concepts[0]))}`;
   for (let i = 1; i < concepts.length; i++) d += ` L${(x(i - 1) + x(i)) / 2} ${y(lv(concepts[i - 1]))} L${(x(i - 1) + x(i)) / 2} ${y(lv(concepts[i]))} L${x(i)} ${y(lv(concepts[i]))}`;
-  const summary = concepts.map((c, i) => `${t('Savol', 'Вопрос')} ${i + 1}: ${t('daraja', 'уровень')} ${lv(c)}, ${c.correct ? t('toʻgʻri', 'верно') : t('xato', 'ошибка')}`).join('; ');
+  const summary = concepts.map((c, i) => `${t('Savol', 'Вопрос', 'Question')} ${i + 1}: ${t('daraja', 'уровень', 'level')} ${lv(c)}, ${c.correct ? t('toʻgʻri', 'верно', 'right') : t('xato', 'ошибка', 'wrong')}`).join('; ');
   return (
     <figure>
       <svg ref={root} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={summary}>
@@ -165,9 +165,9 @@ export function DifficultyPath({ path, lang }: { path: InterviewReviewEntry[]; l
         })}
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-success" /> {t('toʻgʻri', 'верно')}</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-danger" /> {t('xato', 'ошибка')}</span>
-        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rotate-45 border border-warning bg-success" /> {t('«nega?» savoli', 'вопрос «почему?»')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-success" /> {t('toʻgʻri', 'верно', 'right')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-danger" /> {t('xato', 'ошибка', 'wrong')}</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rotate-45 border border-warning bg-success" /> {t('«nega?» savoli', 'вопрос «почему?»', '“why?” question')}</span>
       </figcaption>
     </figure>
   );
@@ -186,16 +186,16 @@ export function Calibration({ path, calibration, lang }: { path: InterviewReview
   }, []);
   const insight =
     calibration.confident_wrong >= 2
-      ? t('«Aniq bilaman» deganda ham xatolar bor. Bunday javoblarni bir marta tekshirib oling.', 'Ошибки встречаются даже при «точно знаю». Такие ответы стоит перепроверять.')
+      ? t('«Aniq bilaman» deganda ham xatolar bor. Bunday javoblarni bir marta tekshirib oling.', 'Ошибки встречаются даже при «точно знаю». Такие ответы стоит перепроверять.', 'There are mistakes even at “sure”. Such answers are worth double-checking.')
       : calibration.unsure_right >= 2
-        ? t('Siz oʻylaganingizdan koʻproq bilasiz. Oʻzingizga koʻproq ishoning.', 'Вы знаете больше, чем думаете. Доверяйте себе смелее.')
+        ? t('Siz oʻylaganingizdan koʻproq bilasiz. Oʻzingizga koʻproq ishoning.', 'Вы знаете больше, чем думаете. Доверяйте себе смелее.', 'You know more than you think. Trust yourself more.')
         : calibration.score >= 75
-          ? t('Ishonchingiz natijaga mos: oʻzingizni toʻgʻri baholaysiz.', 'Уверенность совпадает с результатом: вы трезво оцениваете себя.')
-          : t('Ishonch va natija hali mos emas. Javobdan oldin bir soniya oʻylab koʻring.', 'Уверенность и результат пока расходятся. Перед ответом задержитесь на секунду.');
+          ? t('Ishonchingiz natijaga mos: oʻzingizni toʻgʻri baholaysiz.', 'Уверенность совпадает с результатом: вы трезво оцениваете себя.', 'Your confidence matches your result: you judge yourself soberly.')
+          : t('Ishonch va natija hali mos emas. Javobdan oldin bir soniya oʻylab koʻring.', 'Уверенность и результат пока расходятся. Перед ответом задержитесь на секунду.', 'Your confidence and result do not match yet. Pause for a second before answering.');
   return (
     <div ref={root}>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-xs text-text-muted">{t('Moslik', 'Точность самооценки')}</p>
+        <p className="text-xs text-text-muted">{t('Moslik', 'Точность самооценки', 'Self-assessment accuracy')}</p>
         <p className="num text-lg font-extrabold" style={{ color: `rgb(${toneVar(calibration.score)})` }}>{calibration.score}</p>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-700">
@@ -206,8 +206,8 @@ export function Calibration({ path, calibration, lang }: { path: InterviewReview
         <thead>
           <tr>
             <th className="w-[42%]" />
-            <th className="pb-1 font-semibold text-success">{t('Toʻgʻri', 'Верно')}</th>
-            <th className="pb-1 font-semibold text-danger">{t('Xato', 'Ошибка')}</th>
+            <th className="pb-1 font-semibold text-success">{t('Toʻgʻri', 'Верно', 'Right')}</th>
+            <th className="pb-1 font-semibold text-danger">{t('Xato', 'Ошибка', 'Wrong')}</th>
           </tr>
         </thead>
         <tbody>
@@ -249,13 +249,13 @@ export function Depth({ depth, lang }: { depth: InterviewAdaptiveReport['depth']
     play(root.current?.querySelectorAll('li') ?? null, { scale: [0.3, 1], opacity: [0, 1], duration: 500, delay: stagger(90, { start: 300 }), ease: 'outBack' }, 2000);
   }, []);
   if (!depth.asked) {
-    return <p className="text-xs leading-relaxed text-text-muted">{t('Bu safar «nega?» savoli tushmadi: ular toʻgʻri javobdan keyin keladi.', 'В этот раз вопросов «почему?» не было: они идут после верных ответов.')}</p>;
+    return <p className="text-xs leading-relaxed text-text-muted">{t('Bu safar «nega?» savoli tushmadi: ular toʻgʻri javobdan keyin keladi.', 'В этот раз вопросов «почему?» не было: они идут после верных ответов.', 'There were no “why?” questions this time. They come after right answers.')}</p>;
   }
   return (
     <div>
       <p className="text-sm text-text-secondary">
         <span className="num text-2xl font-extrabold text-text-primary">{depth.right}</span>
-        <span className="num text-text-muted">/{depth.asked}</span> {t('ta «nega?» savoliga asosli javob', 'ответов на «почему?» с верным обоснованием')}
+        <span className="num text-text-muted">/{depth.asked}</span> {t('ta «nega?» savoliga asosli javob', 'ответов на «почему?» с верным обоснованием', '“why?” answers with correct reasoning')}
       </p>
       <ul ref={root} className="mt-3 flex flex-wrap gap-1.5" aria-hidden="true">
         {Array.from({ length: depth.asked }, (_, i) => (

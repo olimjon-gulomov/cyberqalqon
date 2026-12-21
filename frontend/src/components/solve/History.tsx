@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { useApp } from '@/context/AppContext';
-import { makeT } from '@/lib/i18n';
+import { localeOf, makeT, type Lang } from '@/lib/i18n';
 import { ErrorNote, Skeleton } from '@/components/ui';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 import { stagger } from '@/lib/motion';
@@ -15,8 +15,8 @@ export interface HistoryItem {
   action?: ReactNode;
 }
 
-const when = (iso: string, lang: 'uz' | 'ru') =>
-  new Date(iso).toLocaleString(lang === 'ru' ? 'ru-RU' : 'uz-Latn-UZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleString(localeOf(lang), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /**
  * The learner's own attempts, newest first, as a timeline: a green or red stop
@@ -25,7 +25,7 @@ const when = (iso: string, lang: 'uz' | 'ru') =>
 export default function History({ items, failed, signedOut }: { items: HistoryItem[] | null; failed: boolean; signedOut: boolean }) {
   const { lang } = useApp();
   const tr = makeT(lang);
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const empty = (text: string) => (
     <div className="flex flex-col items-center gap-3 py-8 text-center">
       <EmptyLogArt />
@@ -40,7 +40,7 @@ export default function History({ items, failed, signedOut }: { items: HistoryIt
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm font-semibold text-text-secondary">{t(`Jami urinishlar: ${items.length}`, `Всего попыток: ${items.length}`)}</p>
+        <p className="text-sm font-semibold text-text-secondary">{t(`Jami urinishlar: ${items.length}`, `Всего попыток: ${items.length}`, `Total attempts: ${items.length}`)}</p>
         <span aria-hidden="true" className="flex h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-danger/25">
           <span className="block h-full rounded-full bg-success" style={{ width: `${(right / items.length) * 100}%` }} />
         </span>

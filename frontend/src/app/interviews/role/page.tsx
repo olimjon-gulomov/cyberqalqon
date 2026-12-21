@@ -93,9 +93,9 @@ export default function InterviewRolePage() {
     },
   ];
   const rules = [
-    t('Har bosqichning oʻz taymeri bor. Vaqt tugasa, qolgan savollar oʻtkazib yuboriladi.', 'У каждого этапа свой таймер. Когда время выходит, оставшиеся вопросы пропускаются.'),
+    t('Har bosqichning oʻz taymeri bor. Vaqt tugasa, qolgan savollar oʻtkazib yuboriladi.', 'У каждого этапа свой таймер. Когда время выходит, оставшиеся вопросы пропускаются.', 'Each stage has its own timer. When time runs out, the remaining questions are skipped.'),
     tr('ivRule2'),
-    t('Toʻgʻri yoki xato ekanini darhol bilasiz; toʻgʻri variant va izohlar baholash varaqasida.', 'Верно или нет, вы узнаёте сразу; правильный вариант и объяснения - в оценочном листе.'),
+    t('Toʻgʻri yoki xato ekanini darhol bilasiz; toʻgʻri variant va izohlar baholash varaqasida.', 'Верно или нет, вы узнаёте сразу; правильный вариант и объяснения - в оценочном листе.', 'You see right or wrong at once. The correct option and explanations are in the scorecard.'),
     tr('ivRule4'),
   ];
   const labels = { concepts: tr(ROUND_LABEL.concepts), scenario: tr(ROUND_LABEL.scenario), coding: tr(ROUND_LABEL.coding) };
@@ -135,9 +135,9 @@ export default function InterviewRolePage() {
             <div className="flex items-start gap-3">
               <Persona mood="talking" className="h-14 w-14 shrink-0" />
               <div>
-                <h2 id="iv-format" className="text-lg font-bold tracking-tight text-text-primary">{t('Intervyu qanday oʻtadi', 'Как проходит интервью')}</h2>
+                <h2 id="iv-format" className="text-lg font-bold tracking-tight text-text-primary">{t('Intervyu qanday oʻtadi', 'Как проходит интервью', 'How the interview works')}</h2>
                 <p className="mt-1 text-sm text-text-muted">
-                  {t('Men, Dilnoza, sizga savol beraman va javoblaringizga qarab yoʻlni oʻzgartiraman.', 'Я, Дилноза, задаю вопросы и меняю маршрут по вашим ответам.')}
+                  {t('Men, Dilnoza, sizga savol beraman va javoblaringizga qarab yoʻlni oʻzgartiraman.', 'Я, Дилноза, задаю вопросы и меняю маршрут по вашим ответам.', 'I, Dilnoza, ask the questions and change the route based on your answers.')}
                 </p>
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function InterviewRolePage() {
             </ul>
             {user ? (
               <Button size="lg" className="mt-5 w-full" onClick={() => void start()} disabled={starting}>
-                {starting ? <span className="caret">{t('Xona tayyorlanmoqda', 'Готовим комнату')}</span> : tr('ivStart')}
+                {starting ? <span className="caret">{t('Xona tayyorlanmoqda', 'Готовим комнату', 'Preparing the room')}</span> : tr('ivStart')}
               </Button>
             ) : (
               <ButtonLink href={`/auth?next=${encodeURIComponent(`/interviews/role?slug=${role.slug}`)}`} size="lg" className="mt-5 w-full">

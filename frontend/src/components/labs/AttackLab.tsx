@@ -35,59 +35,59 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
   const t = pick(lang);
   const stages = [
     {
-      name: t('Razvedka', 'Разведка'),
-      what: t('Hujumchi Qalqon Savdo serverlarini skanerlab, qaysi portlar ochiqligini bilmoqchi va saytdan xodimlar pochtasini yigʻmoqda.', 'Атакующий сканирует серверы «Qalqon Savdo», ищет открытые порты и собирает с сайта адреса сотрудников.'),
+      name: t('Razvedka', 'Разведка', 'Reconnaissance'),
+      what: t('Hujumchi Qalqon Savdo serverlarini skanerlab, qaysi portlar ochiqligini bilmoqchi va saytdan xodimlar pochtasini yigʻmoqda.', 'Атакующий сканирует серверы «Qalqon Savdo», ищет открытые порты и собирает с сайта адреса сотрудников.', 'The attacker is scanning the Qalqon Savdo servers for open ports and collecting staff email addresses from the website.'),
       proof: '203.0.113.66 → 198.51.100.10 :1-1024  (1024 / 30s)',
       options: [
-        [t('Perimetr IDS: skanerlashni taniydi va manzilni bloklaydi', 'IDS на периметре: узнаёт сканирование и блокирует адрес'), t('Bir manzildan yarim daqiqada mingta port: odam bunday ishlamaydi. IDS bu naqshni taniydi, xavfsizlik devori manzilni bloklaydi, SOC ogohlantirish oladi.', 'Тысяча портов с одного адреса за полминуты: так люди не работают. IDS узнаёт шаблон, межсетевой экран блокирует адрес, SOC получает тревогу.')],
-        [t('Maʼlumotlar bazasini shifrlash', 'Шифрование базы данных'), t('Shifrlash saqlangan maʼlumotni himoya qiladi, lekin tarmoq chetidagi skanerni koʻrmaydi ham, toʻxtatmaydi ham.', 'Шифрование защищает хранимые данные, но сканер на краю сети не видит и не останавливает.')],
-        [t('Parollarni har oy almashtirish', 'Менять пароли каждый месяц'), t('Skanerlashda parol kerak emas: hujumchi hali eshiklarni sanayapti, kirishga urinmayapti.', 'Для сканирования пароли не нужны: атакующий пока считает двери, а не входит.')],
+        [t('Perimetr IDS: skanerlashni taniydi va manzilni bloklaydi', 'IDS на периметре: узнаёт сканирование и блокирует адрес', 'Perimeter IDS: spots the scan and blocks the address'), t('Bir manzildan yarim daqiqada mingta port: odam bunday ishlamaydi. IDS bu naqshni taniydi, xavfsizlik devori manzilni bloklaydi, SOC ogohlantirish oladi.', 'Тысяча портов с одного адреса за полминуты: так люди не работают. IDS узнаёт шаблон, межсетевой экран блокирует адрес, SOC получает тревогу.', 'A thousand ports from one address in half a minute: people do not work like that. The IDS recognizes the pattern, the firewall blocks the address, and the SOC gets an alert.')],
+        [t('Maʼlumotlar bazasini shifrlash', 'Шифрование базы данных', 'Database encryption'), t('Shifrlash saqlangan maʼlumotni himoya qiladi, lekin tarmoq chetidagi skanerni koʻrmaydi ham, toʻxtatmaydi ham.', 'Шифрование защищает хранимые данные, но сканер на краю сети не видит и не останавливает.', 'Encryption protects stored data, but it does not see or stop a scanner at the network edge.')],
+        [t('Parollarni har oy almashtirish', 'Менять пароли каждый месяц', 'Change passwords every month'), t('Skanerlashda parol kerak emas: hujumchi hali eshiklarni sanayapti, kirishga urinmayapti.', 'Для сканирования пароли не нужны: атакующий пока считает двери, а не входит.', 'A scan needs no passwords: the attacker is still counting doors, not entering.')],
       ],
     },
     {
-      name: t('Fishing xat', 'Фишинг'),
-      what: t('Azizaga «buxgalteriya»dan hisob-faktura keldi. Ilovada makrosli hujjat bor.', 'Азизе пришёл «счёт от бухгалтерии». Во вложении документ с макросом.'),
+      name: t('Fishing xat', 'Фишинг', 'Phishing'),
+      what: t('Azizaga «buxgalteriya»dan hisob-faktura keldi. Ilovada makrosli hujjat bor.', 'Азизе пришёл «счёт от бухгалтерии». Во вложении документ с макросом.', 'Aziza got an "invoice from accounting". The attachment is a document with a macro.'),
       proof: 'buxgalteriya@qalqon-savd0.example  + faktura_dekabr.docm',
       options: [
-        [t('Tarmoq segmentatsiyasi', 'Сегментация сети'), t('Segmentatsiya ichki zonalarni ajratadi, xat esa pochta orqali qonuniy yoʻl bilan keladi: chegara unga toʻsiq emas.', 'Сегментация разделяет внутренние зоны, а письмо приходит законным путём через почту: граница ему не мешает.')],
-        [t('Pochta filtri va qumdon (sandbox)', 'Почтовый фильтр и песочница'), t('Filtr soxta domenni koʻradi (savd0: nol bilan), qumdon ilovani yopiq muhitda ochib, u yashirincha nimadir yuklamoqchi ekanini aniqlaydi. Xat karantinga tushadi.', 'Фильтр видит поддельный домен (savd0 с нулём), а песочница открывает вложение в изоляции и замечает, что оно пытается что-то скачать. Письмо уходит в карантин.')],
-        [t('DLP: chiqayotgan maʼlumot nazorati', 'DLP: контроль исходящих данных'), t('DLP tashqariga chiqayotgan maʼlumotni kuzatadi. Bu yerda esa xavf ichkariga kirmoqda.', 'DLP следит за тем, что уходит наружу. А здесь угроза входит внутрь.')],
+        [t('Tarmoq segmentatsiyasi', 'Сегментация сети', 'Network segmentation'), t('Segmentatsiya ichki zonalarni ajratadi, xat esa pochta orqali qonuniy yoʻl bilan keladi: chegara unga toʻsiq emas.', 'Сегментация разделяет внутренние зоны, а письмо приходит законным путём через почту: граница ему не мешает.', 'Segmentation separates internal zones, but the email arrives the normal way through the mail system: the boundary does not stop it.')],
+        [t('Pochta filtri va qumdon (sandbox)', 'Почтовый фильтр и песочница', 'Mail filter and sandbox'), t('Filtr soxta domenni koʻradi (savd0: nol bilan), qumdon ilovani yopiq muhitda ochib, u yashirincha nimadir yuklamoqchi ekanini aniqlaydi. Xat karantinga tushadi.', 'Фильтр видит поддельный домен (savd0 с нулём), а песочница открывает вложение в изоляции и замечает, что оно пытается что-то скачать. Письмо уходит в карантин.', 'The filter sees the fake domain (savd0 with a zero), and the sandbox opens the attachment in isolation and notices that it tries to download something. The email goes to quarantine.')],
+        [t('DLP: chiqayotgan maʼlumot nazorati', 'DLP: контроль исходящих данных', 'DLP: control of outgoing data'), t('DLP tashqariga chiqayotgan maʼlumotni kuzatadi. Bu yerda esa xavf ichkariga kirmoqda.', 'DLP следит за тем, что уходит наружу. А здесь угроза входит внутрь.', 'DLP watches what leaves the network. Here the threat is coming in.')],
       ],
     },
     {
-      name: t('Oʻgʻirlangan parol', 'Украденный пароль'),
-      what: t('Azizaning boshqa saytdan sizib chiqqan paroli hujumchida. U tunda Azizaning hisobiga kirmoqchi.', 'У атакующего пароль Азизы, утёкший с другого сайта. Ночью он входит в её аккаунт.'),
+      name: t('Oʻgʻirlangan parol', 'Украденный пароль', 'Stolen password'),
+      what: t('Azizaning boshqa saytdan sizib chiqqan paroli hujumchida. U tunda Azizaning hisobiga kirmoqchi.', 'У атакующего пароль Азизы, утёкший с другого сайта. Ночью он входит в её аккаунт.', 'The attacker has Aziza\'s password, leaked from another site. At night he logs in to her account.'),
       proof: 'login aziza@qalqon-savdo.example  203.0.113.200  password: OK',
       options: [
-        [t('Murakkabroq parol talab qilish', 'Требовать пароль посложнее'), t('Parol allaqachon hujumchida. Qanchalik murakkab boʻlmasin, u toʻgʻri kiritiladi.', 'Пароль уже у атакующего. Каким бы сложным он ни был, вводится он верно.')],
-        [t('Pochta filtri', 'Почтовый фильтр'), t('Bu safar xat yoʻq: hujumchi toʻgʻridan-toʻgʻri kirish sahifasiga keldi.', 'На этот раз письма нет: атакующий пришёл прямо на страницу входа.')],
-        [t('Ikki bosqichli autentifikatsiya (MFA)', 'Двухфакторная аутентификация (MFA)'), t('Parol toʻgʻri, lekin kod Azizaning telefoniga keldi, telefon esa hujumchida yoʻq. Kirish rad etiladi, tungi urinish SOCga tushadi.', 'Пароль верный, но код пришёл на телефон Азизы, а телефона у атакующего нет. Вход отклонён, ночная попытка попадает в SOC.')],
+        [t('Murakkabroq parol talab qilish', 'Требовать пароль посложнее', 'Require a stronger password'), t('Parol allaqachon hujumchida. Qanchalik murakkab boʻlmasin, u toʻgʻri kiritiladi.', 'Пароль уже у атакующего. Каким бы сложным он ни был, вводится он верно.', 'The attacker already has the password. However complex it is, it is entered correctly.')],
+        [t('Pochta filtri', 'Почтовый фильтр', 'Mail filter'), t('Bu safar xat yoʻq: hujumchi toʻgʻridan-toʻgʻri kirish sahifasiga keldi.', 'На этот раз письма нет: атакующий пришёл прямо на страницу входа.', 'There is no email this time: the attacker came straight to the sign-in page.')],
+        [t('Ikki bosqichli autentifikatsiya (MFA)', 'Двухфакторная аутентификация (MFA)', 'Two-factor authentication (MFA)'), t('Parol toʻgʻri, lekin kod Azizaning telefoniga keldi, telefon esa hujumchida yoʻq. Kirish rad etiladi, tungi urinish SOCga tushadi.', 'Пароль верный, но код пришёл на телефон Азизы, а телефона у атакующего нет. Вход отклонён, ночная попытка попадает в SOC.', 'The password is right, but the code goes to Aziza\'s phone, and the attacker does not have it. Login is denied and the night attempt reaches the SOC.')],
       ],
     },
     {
-      name: t('Tarmoq ichida harakat', 'Движение по сети'),
-      what: t('Hujumchi Azizaning noutbukida. Endi undan fayl serveri va domen kontrolleriga oʻtmoqchi.', 'Атакующий на ноутбуке Азизы. Теперь он хочет перейти на файловый сервер и контроллер домена.'),
+      name: t('Tarmoq ichida harakat', 'Движение по сети', 'Lateral movement'),
+      what: t('Hujumchi Azizaning noutbukida. Endi undan fayl serveri va domen kontrolleriga oʻtmoqchi.', 'Атакующий на ноутбуке Азизы. Теперь он хочет перейти на файловый сервер и контроллер домена.', 'The attacker is on Aziza\'s laptop. Now he wants to move to the file server and the domain controller.'),
       proof: 'pc-aziza 10.0.20.15 → fs01 10.0.10.5 :445 :3389',
       options: [
-        [t('Tarmoq segmentatsiyasi', 'Сегментация сети'), t('Ofis noutbuklari alohida segmentda va serverlarning boshqaruv portlariga ulana olmaydi. Ichki devor urinishni rad etadi va qayd qiladi.', 'Офисные ноутбуки в отдельном сегменте и не достают до портов управления серверов. Внутренний экран отклоняет попытку и записывает её.')],
-        [t('Zaxira nusxa olish', 'Резервное копирование'), t('Zaxira hujumdan keyin tiklanishga yordam beradi, lekin hujumchining serverga oʻtishini toʻxtatmaydi.', 'Резервная копия помогает восстановиться после атаки, но не мешает перейти на сервер.')],
-        [t('Pochta filtri', 'Почтовый фильтр'), t('Hujumchi allaqachon ichkarida va xat yubormayapti: u tarmoq orqali toʻgʻridan-toʻgʻri ulanmoqda.', 'Атакующий уже внутри и писем не шлёт: он подключается прямо по сети.')],
+        [t('Tarmoq segmentatsiyasi', 'Сегментация сети', 'Network segmentation'), t('Ofis noutbuklari alohida segmentda va serverlarning boshqaruv portlariga ulana olmaydi. Ichki devor urinishni rad etadi va qayd qiladi.', 'Офисные ноутбуки в отдельном сегменте и не достают до портов управления серверов. Внутренний экран отклоняет попытку и записывает её.', 'Office laptops sit in a separate segment and cannot reach the servers\' management ports. The internal firewall denies the attempt and logs it.')],
+        [t('Zaxira nusxa olish', 'Резервное копирование', 'Backups'), t('Zaxira hujumdan keyin tiklanishga yordam beradi, lekin hujumchining serverga oʻtishini toʻxtatmaydi.', 'Резервная копия помогает восстановиться после атаки, но не мешает перейти на сервер.', 'A backup helps you recover after an attack, but it does not stop the move to the server.')],
+        [t('Pochta filtri', 'Почтовый фильтр', 'Mail filter'), t('Hujumchi allaqachon ichkarida va xat yubormayapti: u tarmoq orqali toʻgʻridan-toʻgʻri ulanmoqda.', 'Атакующий уже внутри и писем не шлёт: он подключается прямо по сети.', 'The attacker is already inside and sends no emails: he connects directly over the network.')],
       ],
     },
     {
-      name: t('Maʼlumot oʻgʻirlash', 'Кража данных'),
-      what: t('Hujumchi mijozlar bazasini arxivlab, tunda tashqi serverga yubormoqchi.', 'Атакующий упаковал базу клиентов и ночью отправляет её на внешний сервер.'),
+      name: t('Maʼlumot oʻgʻirlash', 'Кража данных', 'Data theft'),
+      what: t('Hujumchi mijozlar bazasini arxivlab, tunda tashqi serverga yubormoqchi.', 'Атакующий упаковал базу клиентов и ночью отправляет её на внешний сервер.', 'The attacker packed the customer database and is sending it to an external server at night.'),
       proof: 'db01 → 203.0.113.200:443  clients_2026.zip  4.2 GB',
       options: [
-        [t('Ikki bosqichli autentifikatsiya (MFA)', 'Двухфакторная аутентификация (MFA)'), t('MFA kirish paytida tekshiradi. Bu yerda hujumchi hech qayerga kirmayapti, u maʼlumotni olib chiqmoqda.', 'MFA проверяет при входе. Здесь атакующий никуда не входит, он выносит данные.')],
-        [t('DLP va chiquvchi trafik qoidasi', 'DLP и правило исходящего трафика'), t('Tunda bazadan notanish manzilga 4 GB: DLP mijozlar maʼlumotini taniydi, chiquvchi qoida bazaga internetga chiqishni taqiqlaydi. Uzatish uziladi.', 'Четыре гигабайта ночью с базы на чужой адрес: DLP узнаёт данные клиентов, а правило запрещает базе выход в интернет. Передача обрывается.')],
-        [t('Qumdon (sandbox)', 'Песочница'), t('Qumdon kirib kelayotgan fayllarni sinaydi. Chiqib ketayotgan arxivni u koʻrmaydi.', 'Песочница проверяет входящие файлы. Уходящий архив она не видит.')],
+        [t('Ikki bosqichli autentifikatsiya (MFA)', 'Двухфакторная аутентификация (MFA)', 'Two-factor authentication (MFA)'), t('MFA kirish paytida tekshiradi. Bu yerda hujumchi hech qayerga kirmayapti, u maʼlumotni olib chiqmoqda.', 'MFA проверяет при входе. Здесь атакующий никуда не входит, он выносит данные.', 'MFA checks at sign-in. Here the attacker is not signing in anywhere, he is taking data out.')],
+        [t('DLP va chiquvchi trafik qoidasi', 'DLP и правило исходящего трафика', 'DLP and an outbound traffic rule'), t('Tunda bazadan notanish manzilga 4 GB: DLP mijozlar maʼlumotini taniydi, chiquvchi qoida bazaga internetga chiqishni taqiqlaydi. Uzatish uziladi.', 'Четыре гигабайта ночью с базы на чужой адрес: DLP узнаёт данные клиентов, а правило запрещает базе выход в интернет. Передача обрывается.', 'Four gigabytes at night from the database to a foreign address: DLP recognizes customer data, and the rule forbids the database from reaching the internet. The transfer is cut off.')],
+        [t('Qumdon (sandbox)', 'Песочница', 'Sandbox'), t('Qumdon kirib kelayotgan fayllarni sinaydi. Chiqib ketayotgan arxivni u koʻrmaydi.', 'Песочница проверяет входящие файлы. Уходящий архив она не видит.', 'The sandbox tests incoming files. It does not see an outgoing archive.')],
       ],
     },
   ];
   const label: Record<NodeId, string> = {
-    net: t('Hujumchi', 'Атакующий'), out: t('Tashqi server', 'Внешний сервер'), gw: t('Pochta shlyuzi', 'Почтовый шлюз'), pc: t('Aziza', 'Азиза'),
-    fs: t('Server · DC', 'Сервер · DC'), db: t('Mijozlar bazasi', 'База клиентов'), soc: 'SOC · SIEM',
+    net: t('Hujumchi', 'Атакующий', 'Attacker'), out: t('Tashqi server', 'Внешний сервер', 'External server'), gw: t('Pochta shlyuzi', 'Почтовый шлюз', 'Mail gateway'), pc: t('Aziza', 'Азиза', 'Aziza'),
+    fs: t('Server · DC', 'Сервер · DC', 'Server · DC'), db: t('Mijozlar bazasi', 'База клиентов', 'Customer database'), soc: 'SOC · SIEM',
   };
 
   const [stage, setStage] = useState(0);
@@ -118,7 +118,7 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
   function next() {
     if (stage < ROUTE.length - 1) { setStage(stage + 1); setPicked(null); return; }
     setFinal(true);
-    setLog(l => [...l, { time: '03:47:21', src: 'SIEM', text: t('5 ogohlantirish → 1 hodisa: 203.0.113.66', '5 тревог → 1 инцидент: 203.0.113.66') }]);
+    setLog(l => [...l, { time: '03:47:21', src: 'SIEM', text: t('5 ogohlantirish → 1 hodisa: 203.0.113.66', '5 тревог → 1 инцидент: 203.0.113.66', '5 alerts → 1 incident: 203.0.113.66') }]);
   }
 
   useEffect(() => {
@@ -207,12 +207,12 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
             </div>
           </div>
         </div>
-        <section className="rounded-lg border border-border bg-surface-950 p-3.5" aria-label={t('SOC ogohlantirishlari', 'Тревоги SOC')}>
+        <section className="rounded-lg border border-border bg-surface-950 p-3.5" aria-label={t('SOC ogohlantirishlari', 'Тревоги SOC', 'SOC alerts')}>
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
-            <span className={`h-2 w-2 rounded-full ${log.length ? 'bg-danger' : 'bg-success'}`} /> SOC · {t('ogohlantirishlar jurnali', 'журнал тревог')}
+            <span className={`h-2 w-2 rounded-full ${log.length ? 'bg-danger' : 'bg-success'}`} /> SOC · {t('ogohlantirishlar jurnali', 'журнал тревог', 'alert log')}
           </p>
           <ol ref={logRef} aria-live="polite" className="mt-2 flex min-h-[3rem] flex-col gap-1 font-mono text-xs leading-5">
-            {log.length === 0 && <li className="text-text-muted">{t('Hozircha tinch.', 'Пока тихо.')}</li>}
+            {log.length === 0 && <li className="text-text-muted">{t('Hozircha tinch.', 'Пока тихо.', 'All quiet for now.')}</li>}
             {log.map((e, i) => (
               <li key={i} className="num flex gap-2 rounded-xs px-1">
                 <span className="text-text-muted">{e.time}</span>
@@ -225,7 +225,7 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-4">
-        <ol className="grid grid-cols-5 gap-1.5" aria-label={t('Hujum zanjiri', 'Цепочка атаки')}>
+        <ol className="grid grid-cols-5 gap-1.5" aria-label={t('Hujum zanjiri', 'Цепочка атаки', 'Attack chain')}>
           {stages.map((s, i) => (
             <li key={i} className="flex flex-col gap-1">
               <span className={`h-1.5 rounded-full transition-colors ${caught[i] ? 'bg-success' : i === stage && !final ? 'bg-danger' : 'bg-surface-700'}`} />
@@ -236,11 +236,11 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
 
         {!final ? (
           <div key={stage} className="rise-in flex flex-col gap-3">
-            {stage > 0 && <p className="text-sm text-text-muted">{t('Hech bir himoya mukammal emas. Faraz qilaylik, hujumchi boshqa yoʻl topdi.', 'Ни одна защита не идеальна. Допустим, атакующий нашёл обходной путь.')}</p>}
+            {stage > 0 && <p className="text-sm text-text-muted">{t('Hech bir himoya mukammal emas. Faraz qilaylik, hujumchi boshqa yoʻl topdi.', 'Ни одна защита не идеальна. Допустим, атакующий нашёл обходной путь.', 'No defence is perfect. Suppose the attacker found a way around it.')}</p>}
             <p className="text-base font-bold text-text-primary">{stage + 1}/5 · {S.name}</p>
             <p className="text-sm leading-relaxed text-text-secondary">{S.what}</p>
             <p className="num break-all rounded-md bg-surface-800 px-3 py-2 font-mono text-xs text-text-primary">{S.proof}</p>
-            <p className="text-sm font-semibold text-text-primary">{t('Qaysi himoya buni aniqlaydi yoki toʻxtatadi?', 'Какая защита это заметит или остановит?')}</p>
+            <p className="text-sm font-semibold text-text-primary">{t('Qaysi himoya buni aniqlaydi yoki toʻxtatadi?', 'Какая защита это заметит или остановит?', 'Which defence will notice or stop this?')}</p>
             <div className="flex flex-col gap-2">
               {S.options.map(([text], i) => {
                 const mine = picked === i;
@@ -258,19 +258,19 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
               <Note tone={result === 'blocked' ? 'good' : 'bad'}>
                 {result === 'blocked'
                   ? S.options[picked][1]
-                  : <>{t('Hujum oʻtib ketdi. ', 'Атака прошла. ')}{S.options[picked][1]}</>}
+                  : <>{t('Hujum oʻtib ketdi. ', 'Атака прошла. ', 'The attack got through. ')}{S.options[picked][1]}</>}
               </Note>
             )}
-            {result === 'breached' && <div><Button type="button" variant="secondary" onClick={() => setPicked(null)}><RefreshIcon size={16} /> {t('Qayta urinish', 'Попробовать снова')}</Button></div>}
+            {result === 'breached' && <div><Button type="button" variant="secondary" onClick={() => setPicked(null)}><RefreshIcon size={16} /> {t('Qayta urinish', 'Попробовать снова', 'Try again')}</Button></div>}
             {result === 'blocked' && (
               <div><Button type="button" onClick={next}>
-                {stage < 4 ? t('Keyingi bosqich', 'Следующий этап') : t('Himoya qatlamlarini koʻrish', 'Посмотреть слои защиты')} <ChevronRightIcon size={16} />
+                {stage < 4 ? t('Keyingi bosqich', 'Следующий этап', 'Next stage') : t('Himoya qatlamlarini koʻrish', 'Посмотреть слои защиты', 'See the defence layers')} <ChevronRightIcon size={16} />
               </Button></div>
             )}
           </div>
         ) : (
           <div className="rise-in flex flex-col gap-3">
-            <p className="text-base font-bold text-text-primary">{t('Chuqur himoya', 'Эшелонированная защита')}</p>
+            <p className="text-base font-bold text-text-primary">{t('Chuqur himoya', 'Эшелонированная защита', 'Defence in depth')}</p>
             <div className="flex flex-col items-center gap-4 sm:flex-row lg:flex-col xl:flex-row">
               <svg ref={ringsRef} viewBox="0 0 220 220" className="h-48 w-48 shrink-0" aria-hidden="true">
                 {RINGS.map((r, i) => (
@@ -296,13 +296,13 @@ export default function AttackLab({ lang, onSolved }: LabProps) {
                 ))}
               </ol>
             </div>
-            <Note tone="good">{t('Hujumni bitta devor emas, beshta qatlam toʻxtatdi. Biri oʻtkazib yuborsa, keyingisi ushlaydi, SIEM esa besh ogohlantirishni bitta hodisaga bogʻlaydi: SOC buni bitta hujum deb koʻradi.', 'Атаку остановила не одна стена, а пять слоёв. Пропустит один - поймает следующий, а SIEM связывает пять тревог в один инцидент: SOC видит, что это одна атака.')}</Note>
+            <Note tone="good">{t('Hujumni bitta devor emas, beshta qatlam toʻxtatdi. Biri oʻtkazib yuborsa, keyingisi ushlaydi, SIEM esa besh ogohlantirishni bitta hodisaga bogʻlaydi: SOC buni bitta hujum deb koʻradi.', 'Атаку остановила не одна стена, а пять слоёв. Пропустит один - поймает следующий, а SIEM связывает пять тревог в один инцидент: SOC видит, что это одна атака.', 'The attack was stopped not by one wall but by five layers. If one misses it, the next catches it, and the SIEM links five alerts into one incident: the SOC sees it is a single attack.')}</Note>
           </div>
         )}
 
-        <Tasks label={t('Topshiriqlar', 'Задания')} items={[
-          { done: done === 5, text: t(`Hujumni har bosqichda toʻxtating (${done}/5)`, `Остановите атаку на каждом этапе (${done} из 5)`) },
-          { done: final, text: t('Toʻliq zanjirni va himoya qatlamlarini koʻring', 'Посмотрите всю цепочку и слои защиты') },
+        <Tasks label={t('Topshiriqlar', 'Задания', 'Tasks')} items={[
+          { done: done === 5, text: t(`Hujumni har bosqichda toʻxtating (${done}/5)`, `Остановите атаку на каждом этапе (${done} из 5)`, `Stop the attack at every stage (${done}/5)`) },
+          { done: final, text: t('Toʻliq zanjirni va himoya qatlamlarini koʻring', 'Посмотрите всю цепочку и слои защиты', 'See the whole chain and the defence layers') },
         ]} />
       </div>
     </div>

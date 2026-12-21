@@ -1,0 +1,134 @@
+=== 79c07b9de3b51916
+Cybersecurity
+
+=== 79a34916752b2f2e
+Protection, detection and safe practice, from scratch.
+
+=== ca6cfd4703fc3203
+IT fundamentals
+
+=== 9123f91a4b52db8c
+Computers, databases and version control: the foundation of IT.
+
+=== ab525b06d4e808f3
+For parents: ages 1-4
+
+=== 723a49adfecca720
+Safe digital habits for little ones: short lessons for you.
+
+=== a2074c381f059544
+Little ones: ages 5-7
+
+=== 1443efc402880f7c
+Simple safety rules to read together with an adult.
+
+=== ceec6ee0771f93b7
+Schoolchildren: ages 8-12
+
+=== 87147bd501e8010f
+How to stay safe online: passwords, games and tricky messages.
+
+=== ac5063846b947b11
+Teens: ages 13-17
+
+=== 8020f9168f6c2d2d
+Digital footprint, account protection, scams and what to do under pressure.
+
+=== 354f0c6d1a6318bb
+Cybersecurity basics
+
+=== bc4e5252e83f3887
+The three pillars of security, threats and malware.
+
+=== 0cfbdf99a9229e6e
+Networking
+
+=== 918abbeafd20f4d9
+IP, DNS, TCP/UDP, HTTP and network protection.
+
+=== 781fb243348a3fd0
+The terminal, permissions and secure settings.
+
+=== a694869f34ab0010
+Web security
+
+=== 7a13c0f753b470d7
+Defending against SQL injection, XSS and phishing.
+
+=== 0deeb29b0596416e
+How hashes, ciphers and keys work.
+
+=== 32361e566d60617f
+Defense and monitoring
+
+=== cbcae4e2602b8f6d
+Logs, SIEM, incident response and vulnerability management.
+
+=== 73e87ca8788972c4
+Cloud security
+
+=== 3ae59defbf109b73
+Cloud models, shared responsibility, IAM and storage security.
+
+=== beeb4e84c9283ae7
+Ethical hacking
+
+=== 5d16dafea164cc60
+Authorization, reconnaissance, scanning, exploitation and reporting.
+
+=== f1eb130abbf23d30
+Phishing and social engineering
+
+=== 8d39de03580bcd1a
+Suspicious messages, deception tricks and safe links.
+
+=== c002de073d4e7131
+Privacy and data protection
+
+=== 1013d6726fe23b0a
+Personal data, posts and what to do after a leak.
+
+=== bbf2a292ad4cbe4b
+Little ones and the digital world
+
+=== 4d749fff9dac1d3a
+Screen time, a safe device, children's photos and first rules.
+
+=== d87d9f22b1314fdf
+A secret word, ask a grown-up and be kind.
+
+=== 8cbe95657fe38b08
+Online safety
+
+=== 55db4773efafcec5
+Passwords, tricky messages, game chats and bullying.
+
+=== 276167e62a5ffe02
+A teen's digital life
+
+=== 30aef9e9bee24d3d
+Digital footprint, accounts, scams, pressure and cyber careers.
+
+=== 01848af06fb5b68c
+Computers and systems
+
+=== 52eb530290ef5b1a
+Hardware, operating systems and their roles.
+
+=== 4c5b929d283790c6
+Databases
+
+=== a9bb6155f96eef04
+Tables, SQL and data security.
+
+=== e7c78b26ce197785
+Git and versions
+
+=== 915e269e2c8e8fd1
+Commits, branches and teamwork.
+
+=== bd97e94ce6da4030
+Programming
+
+=== 37898fed3db45ee6
+Python basics and security automation.

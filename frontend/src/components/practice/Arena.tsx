@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { stagger } from 'animejs';
 import { useApp } from '@/context/AppContext';
-import { makeT } from '@/lib/i18n';
+import { makeT, type Lang } from '@/lib/i18n';
 import { fill } from '@/lib/interview';
 import { pointsCount } from '@/lib/plural';
 import { appDayKey } from '@/lib/appday';
@@ -29,7 +29,7 @@ interface NextTask {
 }
 
 /** The title of a skill's next task, fetched for the featured card only. */
-function useNextTask(skill: Skill | undefined, lang: 'uz' | 'ru') {
+function useNextTask(skill: Skill | undefined, lang: Lang) {
   const [task, setTask] = useState<NextTask | null | undefined>(undefined);
   const key = !skill?.next ? '' : typeof skill.next === 'string' ? skill.next : `${skill.next.module_slug}/${skill.next.exercise_id}`;
   useEffect(() => {
@@ -90,7 +90,7 @@ export function ArenaHero({ skills, featured }: { skills: Skill[]; featured?: Sk
               <span className="absolute inset-0 rounded-full bg-cyan-400 motion-safe:animate-ping" />
               <span className="relative h-2 w-2 rounded-full bg-cyan-400" />
             </span>
-            {t('Mashq arenasi', 'Арена практики')}
+            {t('Mashq arenasi', 'Арена практики', 'Practice arena')}
           </p>
           <h1 data-anim="rise" className="mt-3 text-3xl font-bold tracking-tight text-text-primary sm:text-5xl">{tr('navPractice')}</h1>
           <p data-anim="rise" className="mt-3 max-w-[56ch] text-base leading-relaxed text-text-secondary sm:text-lg">{tr('prSubtitle')}</p>
@@ -112,28 +112,28 @@ export function ArenaHero({ skills, featured }: { skills: Skill[]; featured?: Sk
           <ProgressRing value={solved} max={total} size={128} stroke={9}>
             <span>
               <span key={pct} className="num block text-3xl font-bold leading-none text-text-primary" data-count={pct} data-suffix="%">{pct}%</span>
-              <span className="mt-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{t('yechildi', 'решено')}</span>
+              <span className="mt-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{t('yechildi', 'решено', 'solved')}</span>
             </span>
           </ProgressRing>
           <ul className="grid grid-cols-1 gap-2.5">
             <li className="flex items-center gap-3 rounded-lg border border-border bg-surface-950/60 px-3.5 py-2.5">
               <TargetIcon size={20} className="text-success" />
               <div>
-                <p className="text-xs text-text-muted">{t('Masalalar', 'Задачи')}</p>
+                <p className="text-xs text-text-muted">{t('Masalalar', 'Задачи', 'Tasks')}</p>
                 <p className="num text-base font-bold text-text-primary"><span key={solved} data-count={solved}>{solved}</span><span className="text-text-muted"> / {total}</span></p>
               </div>
             </li>
             <li className="flex items-center gap-3 rounded-lg border border-border bg-surface-950/60 px-3.5 py-2.5">
               <StarIcon size={20} filled className="text-warning" />
               <div>
-                <p className="text-xs text-text-muted">{t('Yulduzlar', 'Звёзды')}</p>
+                <p className="text-xs text-text-muted">{t('Yulduzlar', 'Звёзды', 'Stars')}</p>
                 <p className="num text-base font-bold text-text-primary"><span key={stars} data-count={stars}>{stars}</span><span className="text-text-muted"> / {skills.length * 5}</span></p>
               </div>
             </li>
             <li className="flex items-center gap-3 rounded-lg border border-border bg-surface-950/60 px-3.5 py-2.5">
               <FlameIcon size={20} className="text-cyan-300" />
               <div>
-                <p className="text-xs text-text-muted">{t('Ballar', 'Очки')}</p>
+                <p className="text-xs text-text-muted">{t('Ballar', 'Очки', 'Points')}</p>
                 <p className="num text-base font-bold text-text-primary"><span key={points} data-count={points}>{points}</span></p>
               </div>
             </li>
@@ -143,8 +143,8 @@ export function ArenaHero({ skills, featured }: { skills: Skill[]; featured?: Sk
 
       {!user && (
         <p className="relative mx-5 -mt-1 mb-4 text-sm text-text-muted sm:mx-8">
-          {t('Natijalar saqlanishi uchun ', 'Чтобы прогресс сохранялся, ')}
-          <Link href="/auth" className="font-semibold text-cyan-300 hover:underline">{t('hisobingizga kiring', 'войдите в аккаунт')}</Link>.
+          {t('Natijalar saqlanishi uchun ', 'Чтобы прогресс сохранялся, ', 'To keep your progress, ')}
+          <Link href="/auth" className="font-semibold text-cyan-300 hover:underline">{t('hisobingizga kiring', 'войдите в аккаунт', 'sign in')}</Link>.
         </p>
       )}
 
@@ -189,7 +189,7 @@ export function ArenaHero({ skills, featured }: { skills: Skill[]; featured?: Sk
                 </ButtonLink>
               </span>
               <Link href={hrefOf(featured)} className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary">
-                {t('Barcha masalalar', 'Все задачи')} <ChevronRightIcon size={15} />
+                {t('Barcha masalalar', 'Все задачи', 'All tasks')} <ChevronRightIcon size={15} />
               </Link>
             </div>
           </div>
@@ -272,8 +272,8 @@ export function DailyMission({ skills }: { skills: Skill[] }) {
         <div className="flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-lg bg-warning/15 text-warning" aria-hidden="true"><FlameIcon size={22} /></span>
           <div>
-            <h2 id="mission-h" className="text-lg font-bold tracking-tight text-text-primary">{t('Bugungi missiya: tezkor 5', 'Миссия дня: быстрая пятёрка')}</h2>
-            <p className="text-sm text-text-secondary">{t('Besh koʻnikmadan bittadan masala. Ertaga yangi tanlov.', 'По одной задаче из пяти навыков. Завтра новый набор.')}</p>
+            <h2 id="mission-h" className="text-lg font-bold tracking-tight text-text-primary">{t('Bugungi missiya: tezkor 5', 'Миссия дня: быстрая пятёрка', 'Mission of the day: quick five')}</h2>
+            <p className="text-sm text-text-secondary">{t('Besh koʻnikmadan bittadan masala. Ertaga yangi tanlov.', 'По одной задаче из пяти навыков. Завтра новый набор.', 'One task from each of five skills. A new set tomorrow.')}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -282,7 +282,7 @@ export function DailyMission({ skills }: { skills: Skill[] }) {
           </span>
           <span aria-live="polite" className="num text-sm font-bold text-text-primary">
             {done}/{items.length}
-            <span className="sr-only"> {t('bajarildi', 'выполнено')}</span>
+            <span className="sr-only"> {t('bajarildi', 'выполнено', 'done')}</span>
           </span>
         </div>
       </div>
@@ -305,7 +305,7 @@ export function DailyMission({ skills }: { skills: Skill[] }) {
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-2 lg:px-1 lg:pb-1">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-text-primary">{s.title}</span>
-                    <span className={`block text-xs ${ok ? 'text-success' : 'text-text-muted'}`}>{ok ? t('Bajarildi', 'Готово') : t('1 ta masala', '1 задача')}</span>
+                    <span className={`block text-xs ${ok ? 'text-success' : 'text-text-muted'}`}>{ok ? t('Bajarildi', 'Готово', 'Done') : t('1 ta masala', '1 задача', '1 task')}</span>
                   </span>
                   {ok ? (
                     <span data-anim="tick" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-success text-onaccent"><CheckIcon size={15} /></span>

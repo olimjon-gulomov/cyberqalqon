@@ -16,7 +16,7 @@ import { popIn } from './motion';
 export function CorrectPanel({ xp, explain, combo, firstTry }: { xp: number; explain?: string; combo: number; firstTry: boolean }) {
   const { lang } = useApp();
   const tr = makeT(lang);
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   return (
     <section className="rise-in relative overflow-hidden rounded-xl border border-success/40 bg-success/[0.07] p-4">
       <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-success/10 blur-2xl" />
@@ -25,10 +25,10 @@ export function CorrectPanel({ xp, explain, combo, firstTry }: { xp: number; exp
         <div className="min-w-0 flex-1">
           <p className="text-lg font-extrabold tracking-tight text-success">{tr('correctTitle')}</p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-secondary">
-            {firstTry && <span>{t('Birinchi urinishdayoq', 'С первой попытки')}</span>}
+            {firstTry && <span>{t('Birinchi urinishdayoq', 'С первой попытки', 'First try')}</span>}
             {combo >= 2 && (
               <span className="num inline-flex items-center gap-1 font-bold text-warning">
-                <FlameIcon size={15} /> {t(`${combo} ta ketma-ket`, `${combo} подряд`)}
+                <FlameIcon size={15} /> {t(`${combo} ta ketma-ket`, `${combo} подряд`, `${combo} in a row`)}
               </span>
             )}
           </p>
@@ -68,7 +68,7 @@ export function WrongPanel({
 }) {
   const { lang } = useApp();
   const tr = makeT(lang);
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const count = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -84,12 +84,12 @@ export function WrongPanel({
         <div className="min-w-0 flex-1">
           <p className="text-base font-bold text-danger">{tr('wrongTitle')}</p>
           <p className="mt-0.5 text-sm text-text-secondary">
-            {open ? tr('svTryOrRead') : t(`Yana ${left} ta xatodan keyin tahlil ochiladi. Avval maslahatni koʻring.`, `Ещё ${left} ошибк${left === 1 ? 'а' : 'и'}, и откроется разбор. Сначала загляните в подсказку.`)}
+            {open ? tr('svTryOrRead') : t(`Yana ${left} ta xatodan keyin tahlil ochiladi. Avval maslahatni koʻring.`, `Ещё ${left} ошибк${left === 1 ? 'а' : 'и'}, и откроется разбор. Сначала загляните в подсказку.`, `${left} more ${left === 1 ? 'mistake' : 'mistakes'} and the walkthrough unlocks. Check the hint first.`)}
           </p>
         </div>
         <span className="flex shrink-0 flex-col items-center rounded-lg bg-surface-900 px-2.5 py-1.5">
           <span ref={count} className="num inline-block text-lg font-extrabold leading-none text-text-primary">{attempts}</span>
-          <span className="mt-0.5 text-[0.6875rem] font-semibold text-text-muted">{t('xatolar', 'ошибки')}</span>
+          <span className="mt-0.5 text-[0.6875rem] font-semibold text-text-muted">{t('xatolar', 'ошибки', 'mistakes')}</span>
         </span>
       </div>
       {!open && (
@@ -102,7 +102,7 @@ export function WrongPanel({
       <div className="mt-3 flex flex-wrap gap-2">
         {onHint && (
           <button type="button" onClick={onHint} className={`${btn} border-warning/40 bg-warning/10 text-warning hover:bg-warning/20`}>
-            <LightbulbIcon size={16} /> {t('Maslahat olish', 'Взять подсказку')}
+            <LightbulbIcon size={16} /> {t('Maslahat olish', 'Взять подсказку', 'Take a hint')}
           </button>
         )}
         <button type="button" onClick={onLesson} className={`${btn} border-border bg-surface-900 text-text-secondary hover:text-text-primary`}>

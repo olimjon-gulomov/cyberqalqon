@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const pool = require('../db');
+const { pickLang } = require('../lib/lang');
 const { optionalAuth } = require('../middleware/auth');
 const { difficultyForModule } = require('../lib/difficulty');
 const { isAgeGroup, DEFAULT_GROUP } = require('../curriculum/ageGroups');
@@ -18,14 +19,14 @@ const router = Router();
  */
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
-    const lang = ['uz', 'ru'].includes(req.query.lang) ? req.query.lang : 'uz';
+    const lang = pickLang(req.query);
     const userId = req.user?.id ?? null;
     const age = isAgeGroup(req.query.age) ? req.query.age : DEFAULT_GROUP;
 
     const [paths, domains, mods, done] = await Promise.all([
-      pool.query(`SELECT slug, icon, order_index, age_group, title_uz, title_ru, description_uz, description_ru
+      pool.query(`SELECT slug, icon, order_index, age_group, title_uz, title_ru, title_en, description_uz, description_ru, description_en
                     FROM paths ORDER BY order_index`),
-      pool.query(`SELECT id, slug, path_slug, icon, order_index, title_uz, title_ru, description_uz, description_ru
+      pool.query(`SELECT id, slug, path_slug, icon, order_index, title_uz, title_ru, title_en, description_uz, description_ru, description_en
                     FROM domains ORDER BY path_slug, order_index`),
       pool.query(
         `SELECT m.id, m.slug, m.kind, m.xp_reward, m.order_index, m.domain_id,

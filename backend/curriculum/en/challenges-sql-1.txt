@@ -1,0 +1,76 @@
+=== 063abbc49ecfd6bc
+List of administrators
+
+=== 0255f2956a31865d
+Show the names of all users with the role `admin`. Column: `name`. Sort by name.
+
+=== 137208abe1014cee
+Use the column order and sorting from the task. Write a single `SELECT` query.
+
+=== f924b5441d2640c7
+Who has MFA turned off
+
+=== a8d8a5df65534b44
+Find users without two-factor login (`mfa = 0`). Columns: `name`, `role`. Sort by role, then by name.
+
+=== 39aa141814fd5c8f
+Failed logins from abroad
+
+=== e36e3f65c9a3284f
+Show failed logins (`ok = 0`) that did not come from Uzbekistan (`country` is not `UZ`). Columns: `at`, `ip`, `country`. Sort by time.
+
+=== a94d325b9fc50ece
+Last three logins
+
+=== 15dba72ce9859b85
+Show the last three **successful** logins, newest first. Columns: `at`, `ip`.
+
+=== 03df9e3b5487ad4d
+How many failures per IP?
+
+=== f9d3cfb78acef0fd
+Count the failed logins from each IP. Columns: `ip`, the count. Highest count first, ties by IP.
+
+=== eb3759f4610ff198
+Three or more failures
+
+=== 9eb992bfada57889
+Find the IPs that had at least 3 failed logins. Column: `ip`. Sort by IP.
+
+=== 8734da01094c4476
+Summary of open alerts
+
+=== efe615b407bf47f8
+Count the open alerts (`status = 'open'`) by severity. Columns: `severity`, the count. Order: `high`, `medium`, `low`.
+
+=== 6971135e9f8fc6cf
+Who logged in, and from where?
+
+=== 21987d2d888a7782
+Show the successful logins together with the user's name. Columns: `name`, `country`, `at`. Sort by time.
+
+=== 2750120309c51677
+Never logged in
+
+=== cd06e30681c82318
+Find users with no **successful** login at all: their accounts may not be needed. Column: `name`. Sort by name.
+
+=== 69cdf8069731a6ab
+Accounts at risk
+
+=== d05919a16e313fe4
+Find users who have MFA turned off **and** have open alerts. Columns: `name`, the number of open alerts. Sort by name.
+
+=== 0622ba9d547e195c
+Was the password guessed?
+
+=== edb2cbdafe28d2d0
+The most dangerous sign: a successful login after a series of failures. Find users who had at least 3 failures **from one IP**, and **then** (later in time) a successful login from the same IP.
+
+Columns: `name`, `ip`. Sort by name, with no duplicates.
+
+=== 146a9c5c68842acd
+Two countries in one day
+
+=== e63b1b22fd673fc9
+Find users who **successfully** logged in from several countries on the same day: a person cannot travel that fast. Columns: `name`, the day (`YYYY-MM-DD`). Sort by day, then by name.

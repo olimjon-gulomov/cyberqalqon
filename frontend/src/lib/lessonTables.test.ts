@@ -9,8 +9,9 @@ import remarkGfm from 'remark-gfm';
 // to come out of the lesson renderer (react-markdown + remark-gfm) as a real
 // table; without GFM they show up as a line of raw pipes.
 const require = createRequire(import.meta.url);
+require('../../../backend/curriculum/english').install();
 const { modules } = require('../../../backend/curriculum').seedData() as {
-  modules: { slug: string; content: Record<'uz' | 'ru', string> }[];
+  modules: { slug: string; content: Record<'uz' | 'ru' | 'en', string> }[];
 };
 
 const parser = unified().use(remarkParse).use(remarkGfm);
@@ -28,7 +29,7 @@ function tableCount(md: string): number {
 test('every pipe table in a lesson parses as a table', () => {
   let seen = 0;
   for (const m of modules) {
-    for (const lang of ['uz', 'ru'] as const) {
+    for (const lang of ['uz', 'ru', 'en'] as const) {
       const md = m.content[lang];
       // A table starts at a delimiter row such as |---|---|.
       const expected = (md.match(/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/gm) ?? []).length;

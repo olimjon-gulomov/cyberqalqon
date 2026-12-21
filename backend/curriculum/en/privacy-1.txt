@@ -1,0 +1,232 @@
+=== 6835f35f9fb442da
+What is personal data
+
+=== 95633d4f47b17531
+## Any data that can identify a person
+
+**Personal data** is information that makes it possible to identify a person: name, phone, address, passport number, geolocation, photo.
+
+Some data is **sensitive**: health, finances, biometrics. If it leaks, the harm is greater.
+
+**Data minimization:** share only what is necessary. If a "registration" asks for a photo of your passport, ask why it is needed.
+
+The more places your data is stored in, the larger the attack surface.
+
+=== 6894db1593132d74
+Which of these count as personal data?
+
+=== 712a02d205f2045d
+A phone number
+
+=== cb85cbc3ea335207
+A passport number
+
+=== 6a58e398ace8397b
+Weather data
+
+=== a9f63841640f50eb
+A home address
+
+=== b045eb81818b0542
+Information that helps identify a person is personal data.
+
+=== 822e73fb970361cf
+What does the principle of minimization mean?
+
+=== 975b48f9faa96c6f
+Share only the data needed for the purpose
+
+=== 8f08fa52d38e1aaa
+Store data in as many places as possible
+
+=== d4e668f5400b2eeb
+Agree to every request
+
+=== edfe826551502f70
+Less data means less risk. Even if there is a leak, the loss will be smaller.
+
+=== c4391b62c471a576
+Match each type of data with an example.
+
+=== fcb3a5e495a6046a
+Ordinary
+
+=== 7076919804ee87ca
+First and last name
+
+=== 46cdd1493bc309cc
+Sensitive
+
+=== 0b099677b7d1be28
+A medical diagnosis
+
+=== 6d2684865ffa58e0
+Biometric
+
+=== 85bf9f7178118f09
+A fingerprint
+
+=== b48e1a9786210a07
+Sensitive and biometric data cannot be replaced, so it needs special care.
+
+=== 7a267ab0b6f5616c
+Posts and privacy settings
+
+=== 75530e5774ff80f3
+## What you write online stays
+
+Once a photo or post is published, it can be copied, even if you delete it later.
+
+**What to do:**
+- Switch your profile and posts to "friends only".
+- Turn on geotags only when needed.
+- Check app permissions: why does a flashlight need your contacts?
+- Do not log in to your bank or enter passwords on open Wi-Fi networks.
+
+**Warning:** a photo of a ticket, a document or a house sometimes shows personal data.
+
+=== 477622e8bcee30e5
+A flashlight app asks for access to your contacts. What is the best thing to do?
+
+=== 40e867fc3f39be85
+Refuse, the app does not need it
+
+=== 745b8b122babc976
+Always allow
+
+=== bb7b3574e383f169
+Trust it and check nothing
+
+=== 5c480dcfb45d8481
+A permission should match the purpose of the app. Extra rights mean extra risk.
+
+=== fc491d440ae7d87f
+Choose the actions that improve privacy.
+
+=== 970bb5becaace624
+Limit posts to "friends only"
+
+=== f4d32b0e3e3b7e10
+Always keep the geotag on for all photos
+
+=== 9a2d9e3af2192677
+Revoke unneeded app permissions
+
+=== 546d6d8872f6a9b3
+Do not log in to your bank over open Wi-Fi
+
+=== e196a05e7ada4991
+A permanent geotag reveals your location. The others improve privacy.
+
+=== 3a454a65a5d3908f
+If you delete a post, all its copies disappear too.
+
+=== 85b454d3f0005229
+Others may have taken a screenshot or a copy. Think before you post.
+
+=== 73278097dbf4aedb
+If your data has leaked
+
+=== 6bb5c20c11f855c3
+## A quick plan
+
+If a service reports a leak, do not panic. Follow a plan:
+
+1. **Change your password** in that service and everywhere you used the same one.
+2. **Turn on two-step verification.**
+3. **If financial data is affected**, contact your bank, and block or monitor the card.
+4. **Beware of phishing:** convincing messages can be sent using the leaked data.
+
+Use a separate password for each service, so that one leak does not open everything.
+
+=== cdc04980da92b525
+Put the actions in order after a leak is reported.
+
+=== d50bf3be60cb889e
+Change the password in this service
+
+=== a19665320dfeb479
+Change the same password in other services
+
+=== 860756ca5a099d73
+Beware of suspicious messages
+
+=== 43e4ed9e691040ca
+First stop the damage, then strengthen protection, then stay alert.
+
+=== 3cfbcb0fd10f6a6e
+Why do you need a separate password for each service?
+
+=== 9636a994b0a78ac9
+So that one leak does not open other accounts
+
+=== 2b1620624930c496
+So that the password is longer
+
+=== 26bbaabc56dd9612
+So that passwords are easier to remember
+
+=== e20159f91e19659b
+Attackers try a leaked password on other sites.
+
+=== d749eb7030498c73
+A convincing phishing message can be sent using the leaked data.
+
+=== b0f71aab5a2821dd
+If an attacker knows your name and your order, the message looks more believable.
+
+=== f76005c5f8b21db9
+Review: privacy and data protection
+
+=== 07bae37a1ec12525
+## Checkpoint
+
+Review what you know about personal data, post settings and what to do after a leak. The main idea: **share less, control more.**
+
+=== 9683fe21ddb8b889
+What counts as sensitive data?
+
+=== 96c1219618d169ec
+Health data
+
+=== 4dc00c78c2684b90
+Bank account details
+
+=== c5b7874589aede3f
+Favorite color
+
+=== 1db5b975a7874665
+Health, finances and biometrics are sensitive data.
+
+=== 13be12445ffe413b
+What should you do if an app asks for an unnecessary permission?
+
+=== 6f3da69dadce4c71
+Refuse
+
+=== 0e1c100370787783
+Accept
+
+=== 8889fb9be1b1c4fa
+Ignore it
+
+=== 138b5c99d015bb4e
+A permission should match the app's task.
+
+=== cfaa1740d0f90084
+The first three steps after a data leak.
+
+=== cd9cbd6e4547bf90
+Change the password
+
+=== bc27fa0a4b37a974
+Contact the bank (if a card is affected)
+
+=== 85dd209ae786c41c
+First protect your login, then the financial side.
+
+=== 356c2cbf5874ee35
+Keeping location always on is safe for privacy.
+
+=== 17a479f3350ef0dc
+Constant location reveals your habits.

@@ -1,0 +1,161 @@
+=== 7cfb78e8dbd5a277
+The cleanup was incomplete: the `support-admin` keys or instances were still there. Three days later the attacker came back with that key and created a new Lambda function.
+
+=== 1b80dfb34d19415e
+Login API review
+
+=== 6687b5416295a71e
+The team wants to release a new login API. From the design:
+
+```
+users.password   = md5(password)
+POST /login      → {"token": "<JWT>"}   (the frontend writes it to localStorage)
+POST /login      → the number of attempts is not limited
+```
+
+The database already holds 40,000 users.
+
+=== 0ef94970b4b415bf
+What is the problem with how passwords are stored?
+
+=== 5d6bfa3799853626
+MD5 is too long
+
+=== 71b06b37c5aff658
+There is no problem, a hash can't be reversed
+
+=== b01500fb2b662ca9
+MD5 is encryption, not a hash
+
+=== a7aaeb72a53c5d76
+MD5 is fast and unsalted: after a leak the passwords are quickly recovered. Use bcrypt/Argon2
+
+=== d2d37c62c07b50e8
+A fast hash and no salt mean rainbow tables and GPU brute force.
+
+=== 39c1397bbaf76595
+What is dangerous about storing the token in localStorage?
+
+=== fbba89d9438fbdae
+The token expires sooner
+
+=== 377bb105510fb447
+Any XSS can read the token and hijack the session; an HttpOnly cookie is safer
+
+=== ce825165409d0128
+localStorage has little space
+
+=== c7ad1288a9b07b4c
+Mobile browsers don't support it
+
+=== b1d191b368a5c8da
+localStorage is fully accessible to JavaScript.
+
+=== 918b48c239d5fb57
+From the frontend code:
+
+```js
+const { token } = await res.json();
+localStorage.setItem('token', token);
+// comments: el.innerHTML = comment.text
+```
+
+=== 1f066e00d70f1b3d
+You kept MD5. In one night, the pre-release security test recovered 71% of the 40,000 hashes from a database backup on a GPU.
+
+=== ba999e75e3794105
+Which attack does unlimited login attempts lead to, and what should you do?
+
+=== 0a782e611c5563b3
+Brute force and credential stuffing; rate limit, temporary lockout and MFA
+
+=== 2f2cb12d8a85bb8a
+XSS; add a CSP
+
+=== f89b8155ad3bc199
+SQL injection; use parameters
+
+=== e90e33bc757fb4ba
+None, the password is hashed anyway
+
+=== a1cb019ccd655ef9
+Automated login with leaked password databases is one of the most common attacks.
+
+=== de4a835dc3f5a091
+Staging server log (1 hour):
+
+```
+POST /login  401  ×18 400   from 192.0.2.0/24 (240 IPs)
+POST /login  200  ×37
+```
+
+=== 6eb0a407e8d27716
+The token stayed in localStorage. In the test, tokens were sent to a foreign domain through XSS in the comments: the sessions were hijacked.
+
+=== 98b31eb5145517b9
+How do you migrate the 40,000 existing MD5 hashes without forcing everyone to change their password?
+
+=== 08070ae167a56dc4
+I'll recover all the MD5 hashes and hash them with bcrypt
+
+=== b493eeb3e6f9a1a2
+I'll keep MD5 for everyone
+
+=== 16d5b0043601ec6a
+I'll wrap each one in bcrypt(md5) now, and rehash to plain bcrypt(password) at the next login
+
+=== 21b9e8a9fdb529b3
+I'll send everyone new passwords
+
+=== 4a84713bc0ed0bf1
+The wrapper protects right away, and rehashing finishes the migration gradually.
+
+=== 0e8078cc75afb1ac
+Product manager:
+
+> "If we force 40,000 users to change their password, half of them won't come back. Is there another way?"
+
+=== 1c2682538bba48e9
+No limit was set: the attack continued, and another 120 accounts were taken over with passwords from leaked databases.
+
+=== e2b0f1310c3dbc2c
+Missing headers
+
+=== 965184f2e13d6744
+Write a function `solve(headers)`. `headers` is a dictionary (`dict`) of HTTP response headers; the keys can be in any case.
+
+Return the headers from the list that are **missing**, **in exactly this order and spelling**:
+
+`Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`.
+
+A header with an empty value, or only spaces, also counts as missing.
+
+=== 839e00b1d1c60f3e
+`0 ≤ len(headers) ≤ 100`; the values are strings.
+
+=== d94c0d3e51d12560
+Incident response
+
+=== 6c30571a4a82b18b
+Types of attacks
+
+=== 09947e28df8ddeff
+Phishing analysis
+
+=== 9b6dec90da95366c
+Reconnaissance and scanning
+
+=== 7757c94d3e538dae
+Exploitation
+
+=== 8a9bfe2a76a21ea5
+Web vulnerabilities
+
+=== 217df23577ceebbb
+Ethics and reporting
+
+=== 32766885109bac99
+Hardening
+
+=== 4cf842defe35eec9
+Python scripts

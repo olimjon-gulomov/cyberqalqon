@@ -1,0 +1,113 @@
+=== 53d55f35332ea154
+Core security concepts, threats and defense.
+
+=== 7c6d69c6d3574880
+Explain the principles of confidentiality, integrity and availability
+
+=== 689354c2e560610e
+Tell common threats and types of malware apart
+
+=== ace84e9cc5c57a7d
+Describe the idea of defense in depth
+
+=== 015fd75d138cd99c
+Account security and authentication
+
+=== f217173985378b6f
+Passwords, two-step verification, sessions and access rights.
+
+=== bbcaa839df605cf9
+Explain why strong passwords and 2FA matter
+
+=== 56fca1e293f2f764
+Understand how passwords are stored (hashing)
+
+=== b1e67c2f8cd62c61
+Find flaws in sessions and access control
+
+=== 56634f7944c768ca
+You spot tricky messages and respond the right way.
+
+=== 981e4882f3685608
+Check a suspicious message step by step
+
+=== 766dcad7b8fe3e99
+Name social engineering techniques
+
+=== 9bdb3386d74357c6
+Handle links and files safely
+
+=== d9fa655cca62f432
+Web security basics
+
+=== 8439b3de9be0c218
+Common web application vulnerabilities and how to defend against them.
+
+=== 76c38940e5a22d8d
+Explain the logic of SQL injection and XSS
+
+=== 73e7e00fb35019fd
+Apply input validation and CSRF protection
+
+=== 78670883ced54884
+Know what security headers are for
+
+=== ef0b17785da05b1e
+Network security basics
+
+=== d503045b1e5cfb77
+How a network works and how to protect it.
+
+=== eafaef08a45ea13f
+Explain how IP, DNS, TCP/UDP and HTTP(S) work
+
+=== c295b683a3b721d6
+Tell the roles of a firewall, VPN and NAT apart
+
+=== 9f811001e4af6319
+Assess the protection of a network and its devices
+
+=== cb21351b42441af5
+Linux and command-line security
+
+=== fc4eb6b75028ad42
+The terminal, permissions, users and secure settings.
+
+=== b2581498f159d204
+Work with the file system using core commands
+
+=== 51dcd27a527118e3
+Set up permissions and users correctly
+
+=== add694e44b50cb55
+Check system health through logs and services
+
+=== 417f18e640d6a91b
+Privacy and data protection
+
+=== b367ec3713ff1f78
+Protecting personal data and posts, and responding to leaks.
+
+=== 59c097da917cf0e1
+Tell personal data and sensitive data apart
+
+=== 2e41459de2ede4ac
+Manage privacy settings and permissions
+
+=== 3d4d82ac27970b7e
+Act correctly when data is leaked
+
+=== 5e02aa66389d3ca4
+Incident detection and response
+
+=== 7153ad86212eb637
+Monitoring, alerts, vulnerabilities and incident response stages.
+
+=== e093d87b38c7f361
+Read SIEM logs and alerts
+
+=== e789e430b6fabeb3
+Prioritize vulnerabilities by risk
+
+=== 0d2372301a8dde9f
+Carry out the stages of incident response

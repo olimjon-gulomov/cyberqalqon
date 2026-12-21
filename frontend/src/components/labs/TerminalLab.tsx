@@ -63,7 +63,7 @@ export default function TerminalLab({ lang, onSolved }: LabProps) {
         onClick={() => !window.getSelection()?.toString() && input.current?.focus()}
         className="h-80 cursor-text overflow-y-auto rounded-md bg-surface-950 p-4 font-mono text-sm leading-relaxed"
       >
-        <p className="text-text-muted">{t('Boshlash uchun ls yozing va Enter bosing. Buyruqlar roʻyxati: help', 'Введите ls и нажмите Enter. Список команд: help')}</p>
+        <p className="text-text-muted">{t('Boshlash uchun ls yozing va Enter bosing. Buyruqlar roʻyxati: help', 'Введите ls и нажмите Enter. Список команд: help', 'Type ls and press Enter. List of commands: help')}</p>
         <div aria-live="polite">
           {lines.map((l, i) => (
             <div key={i} className="mt-1.5">
@@ -79,7 +79,7 @@ export default function TerminalLab({ lang, onSolved }: LabProps) {
             value={value}
             onChange={e => setValue(e.target.value)}
             onKeyDown={onKey}
-            aria-label={t('Buyruq', 'Команда')}
+            aria-label={t('Buyruq', 'Команда', 'Command')}
             autoCapitalize="off"
             autoCorrect="off"
             autoComplete="off"
@@ -89,12 +89,12 @@ export default function TerminalLab({ lang, onSolved }: LabProps) {
         </label>
       </div>
       <Tasks
-        label={t('Topshiriqlar', 'Задания')}
+        label={t('Topshiriqlar', 'Задания', 'Tasks')}
         items={[
-          { done: done.has('list'), text: <>{t('Papkada nima borligini koʻring', 'Посмотрите, что в папке')}: <code>ls</code></> },
-          { done: done.has('hidden'), text: <>{t('Yashirin faylni toping va oʻqing', 'Найдите и прочитайте скрытый файл')}: <code>ls -la</code>, <code>cat</code></> },
-          { done: done.has('log'), text: <>{t('auth.log dan muvaffaqiyatsiz kirishlarni ajrating', 'Выберите из auth.log неудачные входы')}: <code>grep</code></> },
-          { done: done.has('chmod'), text: <>{t('Maxfiy kalitni faqat egasiga oching', 'Оставьте ключ доступным только владельцу')}: <code>chmod 600 .ssh/id_rsa</code></> },
+          { done: done.has('list'), text: <>{t('Papkada nima borligini koʻring', 'Посмотрите, что в папке', 'See what is in the folder')}: <code>ls</code></> },
+          { done: done.has('hidden'), text: <>{t('Yashirin faylni toping va oʻqing', 'Найдите и прочитайте скрытый файл', 'Find and read the hidden file')}: <code>ls -la</code>, <code>cat</code></> },
+          { done: done.has('log'), text: <>{t('auth.log dan muvaffaqiyatsiz kirishlarni ajrating', 'Выберите из auth.log неудачные входы', 'Pick out the failed logins from auth.log')}: <code>grep</code></> },
+          { done: done.has('chmod'), text: <>{t('Maxfiy kalitni faqat egasiga oching', 'Оставьте ключ доступным только владельцу', 'Make the key accessible only to its owner')}: <code>chmod 600 .ssh/id_rsa</code></> },
         ]}
       />
     </div>

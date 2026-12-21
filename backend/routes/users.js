@@ -7,11 +7,12 @@ const { forget: forgetSession } = require('../lib/sessions');
 const { SLUGS: AGE_SLUGS, isAgeGroup, isMinor } = require('../curriculum/ageGroups');
 const { DAY_START, WEEK_START, APP_TZ } = require('../lib/time');
 const { trendFromCounts } = require('../lib/stats');
+const { newCode, cleanCode, CLAIM_WINDOW_DAYS } = require('../lib/invites');
 
 const router = Router();
-// The frontend ships uz/ru dictionaries only (lib/i18n.ts). Accepting more
-// here would let a client persist a locale the UI cannot render.
-const LANGS = ['uz', 'ru'];
+// The languages the frontend ships (lib/i18n.ts). Accepting more here would
+// let a client persist a locale the UI cannot render.
+const { LANGS } = require('../lib/lang');
 
 // Every /me route is private. Registered once here rather than per-handler.
 router.use(requireAuth);
@@ -148,9 +149,73 @@ router.patch('/me', async (req, res, next) => {
 });
 
 // GET /users/me/stats — everything the dashboard/profile screens need in one call.
+const claimLimiter = rateLimit({ windowMs: 15 * 60_000, max: 20, standardHeaders: true, legacyHeaders: false });
+
+/**
+ * GET /users/me/invite — the learner's invite code (made on first ask), how
+ * many people joined with it, and who invited them, if anyone.
+ */
+router.get('/me/invite', async (req, res, next) => {
+  try {
+    let { rows: [u] } = await pool.query(
+      `SELECT u.invite_code, i.id AS inviter_id, i.display_name AS inviter_name,
+              (SELECT COUNT(*)::int FROM users WHERE invited_by = u.id) AS invited_count
+         FROM users u LEFT JOIN users i ON i.id = u.invited_by
+        WHERE u.id = $1`,
+      [req.user.id]
+    );
+    if (!u) return res.status(404).json({ error: { code: 'USER_NOT_FOUND', message: 'User no longer exists.' } });
+    for (let tries = 0; !u.invite_code && tries < 5; tries++) {
+      try {
+        const { rows } = await pool.query(
+          `UPDATE users SET invite_code = COALESCE(invite_code, $2) WHERE id = $1 RETURNING invite_code`,
+          [req.user.id, newCode()]
+        );
+        u.invite_code = rows[0].invite_code;
+      } catch (err) {
+        if (err.code !== '23505') throw err; // another learner has that code: draw again
+      }
+    }
+    res.json({
+      code: u.invite_code,
+      invited_count: u.invited_count,
+      inviter: u.inviter_id ? { id: u.inviter_id, display_name: u.inviter_name } : null,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /users/me/invite/claim { code } — records who invited this learner.
+ * Once only, within CLAIM_WINDOW_DAYS of sign-up, never one's own code.
+ */
+router.post('/me/invite/claim', claimLimiter, async (req, res, next) => {
+  try {
+    const code = cleanCode(req.body?.code);
+    const fail = (status, c, message) => res.status(status).json({ error: { code: c, message } });
+    if (!code) return fail(404, 'INVITE_NOT_FOUND', 'No such invite code.');
+    const { rows: [inviter] } = await pool.query(`SELECT id, display_name FROM users WHERE invite_code = $1`, [code]);
+    if (!inviter) return fail(404, 'INVITE_NOT_FOUND', 'No such invite code.');
+    if (inviter.id === req.user.id) return fail(409, 'INVITE_SELF', 'That is your own invite code.');
+    const { rows } = await pool.query(
+      `UPDATE users SET invited_by = $2
+        WHERE id = $1 AND invited_by IS NULL
+          AND created_at > now() - interval '${CLAIM_WINDOW_DAYS} days'
+          AND NOT EXISTS (SELECT 1 FROM users WHERE id = $2 AND invited_by = $1)
+        RETURNING id`,
+      [req.user.id, inviter.id]
+    );
+    if (!rows.length) return fail(409, 'INVITE_CLOSED', 'An invite can only be used once, in the first week after sign-up.');
+    res.json({ inviter: { id: inviter.id, display_name: inviter.display_name } });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/me/stats', async (req, res, next) => {
   try {
-    const lang = ['uz', 'ru'].includes(req.query.lang) ? req.query.lang : 'uz';
+    const lang = LANGS.includes(req.query.lang) ? req.query.lang : 'uz';
     const userId = req.user.id;
 
     const [profile, xp, attempts, achievements, domains, recent, skillDomains, trend] = await Promise.all([
@@ -180,7 +245,7 @@ router.get('/me/stats', async (req, res, next) => {
            JOIN modules mod ON mod.id = m.module_id
            JOIN domains d ON d.id = mod.domain_id
           WHERE m.user_id = $1
-          GROUP BY d.slug, d.icon, d.title_uz, d.title_ru`,
+          GROUP BY d.slug, d.icon, d.title_uz, d.title_ru, d.title_en`,
         [userId]
       ),
       pool.query(

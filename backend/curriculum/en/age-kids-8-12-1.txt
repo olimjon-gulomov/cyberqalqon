@@ -1,0 +1,271 @@
+=== d318b3a1df50ad61
+A strong password
+
+=== fcc0f776435b72cb
+## What makes a password strong
+
+A password is the key to your account. A strong password is **long**.
+
+- Join a few random words together: **blue-elephant-flies-cloud**.
+- Don't use your name, your birth year or "12345".
+- Make up a **different** password for every game and app.
+- Never tell anyone your password, not even your best friend.
+
+> If someone finds out your password: change it right away and tell your parents.
+
+=== d8f7964b6bd188de
+Which password is stronger?
+
+=== 1eeb01efb23fb587
+Ali2012
+
+=== b88a565b609c5221
+blue-elephant-flies-cloud
+
+=== 7c222fb2927d828a
+12345678
+
+=== 95a2bd0a208c69e7
+A long password made of random words is hard to guess but easy to remember.
+
+=== a5a19961b8d63cda
+You can tell your best friend your password.
+
+=== 468a5977dfd7ad0b
+Friendships can change, but a password is private. Only you and your parents should know it.
+
+=== f057758716a267e3
+What makes a password stronger? (choose several)
+
+=== bf4c48db4ccbf5a0
+Make it long, with several words
+
+=== 1040c4f4fbe2746c
+Add your own name
+
+=== 09ea63f5eaa059ee
+A different password for every app
+
+=== ece9b6261372bf75
+Use the same one as a friend
+
+=== 87566aa67fade24a
+Length and a separate password for every place matter most. Your name and a shared password are dangerous.
+
+=== 3e39cd1484ad1859
+Tricky messages and "prizes"
+
+=== 30adff99e5c215a9
+## "Free" is not always free
+
+Messages like "Free game coins!" or "You won!" are often a **trick**. Here are the signs:
+
+- It sounds **too good to be true**.
+- It **rushes you**: "only 5 minutes left!"
+- It asks for your **password, a code or a bank card**.
+- It tells you to click an unfamiliar **link**.
+
+**What to do:** don't click, don't type anything, close the window and show a grown-up.
+
+=== beab5a8333ba83a0
+Which signs show a trick? (choose several)
+
+=== 09068cb44864be27
+"Free coins, only 5 minutes left!"
+
+=== 41edb8207b8f938c
+"To get it, enter your password"
+
+=== a9a76cc9a4dc32d8
+The teacher sent the timetable to the class chat
+
+=== a8066074a90d0338
+Asks you to click an unfamiliar link
+
+=== 9ad44d609867879c
+Rushing you, asking for a password and a stranger's link are classic signs of a trick.
+
+=== dc36333e333f8a58
+A message in your game says "1000 crystals for free, enter your password". What do you do?
+
+=== f093ed8f4456c711
+I don't enter my password, I show a grown-up
+
+=== abae128e3c7e9687
+I enter my password
+
+=== 1deefb7d88f53cde
+I send it to my friends
+
+=== 8ab956fe97f7df8a
+A real game never asks for your password like this. Showing a grown-up is the safe way.
+
+=== 55cf60fb7ae91f6d
+A real game company may ask for your password in a message.
+
+=== 3b9532e8308d0724
+No real service asks for your password in a message.
+
+=== 7ab64be33b5cb99d
+Staying safe in game chat
+
+=== 056c34d9ff398602
+## A "friend" from a game is still a stranger
+
+A person you have only met online is a **stranger**, even if they are great at the game.
+
+- Use a **nickname**, not your real name.
+- **Don't share:** your full name, school, address, phone number or photos.
+- If someone writes something unkind, use the **"block"** and **"report"** buttons.
+- If they ask you to "move to another app" or to "not tell your parents", **say no** and tell your parents.
+
+> Someone who asks you to hide things from grown-ups is a warning sign.
+
+=== 5af1455219bbdd63
+A stranger from a game writes: "Let's go to another app, don't tell your parents." What do you do?
+
+=== 48631ed2d72308c1
+I say no, block them and tell my parents
+
+=== d0ff3e9a6a09b387
+I go there, but keep it a secret
+
+=== af410679843d8872
+I send them my photo
+
+=== cddc0df660709d8c
+A request to keep a secret from grown-ups is a warning sign. The right thing to do: say no, block them, tell a grown-up.
+
+=== 5501ebdff987c5e3
+What must you not share in game chat? (choose several)
+
+=== 4b2ab1ba2c9bde93
+Your full name
+
+=== 17cdd62df180268e
+Your favorite game hero
+
+=== 29ee0bf72a47a305
+Your home address
+
+=== 37b7dc7dfe5c55a7
+Your name, school and address could help someone find you. A favorite hero is harmless.
+
+=== 192c2dbc57730f53
+Someone you only know online and who plays well is still a stranger.
+
+=== 8a4e02d956f23565
+Online, a person can pretend to be someone else. That is why we must be careful.
+
+=== b9cd4138a6a4811c
+If someone is mean to you online
+
+=== f79ea5eefcefd066
+## What to do about unkind messages
+
+Bullying online means teasing, scaring or sharing embarrassing photos. **It is not your fault.**
+
+**If the messages are sent to you:**
+1. Don't reply.
+2. Save a **screenshot** of the messages.
+3. **Block** the person who is writing.
+4. **Show** a trusted grown-up.
+
+**If someone else is being bullied:** don't join in, don't forward photos, support them and tell a grown-up.
+
+=== cbf9738ff8673877
+You got an unkind message. Put the steps in order.
+
+=== 9e4335722fe5002f
+I don't reply
+
+=== 1d97916bded04700
+I save a screenshot
+
+=== e95cf44b1e64675a
+I block the person who is writing
+
+=== 0e3fb04b26a7b8b3
+I show a trusted grown-up
+
+=== e4909f32a266706c
+Don't reply, save the proof, block and tell a grown-up: that is the right order.
+
+=== afd017f12b052f3b
+Forwarding photos that embarrass someone to your friends is a harmless joke.
+
+=== 1ce4da9b566b7109
+If you forward it, you join in the bullying. Don't forward it, and tell a grown-up.
+
+=== 44637498037aeab3
+A classmate is being laughed at in a chat. What do you do?
+
+=== 0e32a8b77d8c66bd
+I don't join in, I support them and tell a grown-up
+
+=== 313b5b602de32a5f
+I laugh too
+
+=== 3e0debca35eff972
+I stay quiet
+
+=== a590e64088743013
+Support and telling a grown-up help a lot for someone who is being bullied.
+
+=== f580569b78425364
+Safe downloads
+
+=== d1c02f0be7cd2ea6
+## Not every file is safe
+
+- Download apps **only from the official store**, together with a grown-up.
+- "Free **cheats**", "mods" and "hacks" often hide **viruses**.
+- A window saying "Your phone has a virus!" is usually a **trick**. Close it and show a grown-up.
+- Even if a friend sent the file, **don't open it without asking**: their account may have been hacked.
+
+> If you are not sure, **don't open it, don't download it, ask**.
+
+=== 73dc88b7131e8d94
+A friend sent you a "free cheat" file. What do you do?
+
+=== 80c60bf6def1b9fd
+I don't open it, I ask a grown-up first
+
+=== 92092d8869b70876
+I open it right away
+
+=== 473f42def6382ba8
+I send it to other friends
+
+=== a54190d33ff1cbe7
+Cheats can hide viruses, and your friend's account may have been hacked.
+
+=== 8c9d6805ee4b7bbb
+"Free mods" from outside the official store are safe.
+
+=== 3fb1b53959c7b0d2
+Sources outside the official store are not checked and can be harmful.
+
+=== 3dd6a182af4b36f4
+Match each situation with the right action.
+
+=== d59ff21642e81e85
+Official app store
+
+=== 0ec189360dfeac83
+I download with a grown-up
+
+=== 20da85451106cb02
+A "cheat" file from a link
+
+=== 4f921165e2ba96cd
+I don't open it
+
+=== b32ba0cfbc2a0a14
+A "Your phone has a virus!" window
+
+=== df4f1da55a4c0256
+I close it and show a grown-up
+
+=== 20bba77a0a84d11f
+Use only the official source and download together with grown-ups. Don't open anything suspicious.

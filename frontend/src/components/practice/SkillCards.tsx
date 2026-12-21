@@ -46,7 +46,7 @@ export function TopicCard({ skill: s }: { skill: Skill }) {
           </span>
           {done && (
             <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-xs font-bold text-onaccent">
-              <CheckIcon size={13} /> {t('Tugallandi', 'Пройдено')}
+              <CheckIcon size={13} /> {t('Tugallandi', 'Пройдено', 'Completed')}
             </span>
           )}
         </div>

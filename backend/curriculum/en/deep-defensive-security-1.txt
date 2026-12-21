@@ -1,0 +1,439 @@
+=== 6bbff053ced81306
+## One phishing email and five layers
+
+Imagine this: an accountant receives an email with a fake invoice. Open each layer and answer two questions: how does it stop the attack, and what is left if it lets the attack through?
+
+```stack
+title: Layers in the path of a phishing attack
+Mail filter | Catches a fake sender | SPF, DKIM and DMARC check that the email really came from that domain. If the attacker buys a new, similar-looking domain, the email may get through.
+Employee and MFA | A stolen password is not enough | Even if the password was typed into a fake page, the attacker needs a second factor. FIDO2 keys and passkeys will not work on a foreign domain at all.
+Computer | Patches, EDR, normal rights | If a malicious file is opened, EDR notices the strange process. Without administrator rights, it is harder for the program to settle into the system.
+Network | Segmentation | The accounting computer cannot connect directly to the database. The attack stays in one segment.
+Monitoring and backups | Logs, SIEM, offline copy | Even if every barrier falls, the attack will be noticed and the data restored.
+```
+
+## Keep out, notice, respond
+
+A layer is not only a wall. In every important place you need three kinds of measures.
+
+| Where | Keeps out | Notices | Responds |
+|---|---|---|---|
+| Account | MFA | An alert about a login from an unusual country | End the sessions, change the password |
+| Server | A patch, a closed port | File change monitoring | Isolate it from the network |
+| Data | Encryption, narrow rights | An alert about an unusually large download | Restore from a backup |
+
+Build a table like this for your own system. An empty cell shows you what to work on next.
+
+## When layers fall together
+
+Layers must be **independent**. If the firewall, the server and the backups all open with the same administrator password, you don't have three layers, you have one.
+
+> **A real case.** In 2017, data of about 147 million people was stolen from the credit bureau Equifax. A patch for Apache Struts had already been released, but it was not installed on the vulnerable portal. The internal network was poorly divided, and passwords were stored in plain text in a file, so the attackers reached dozens of other databases. The certificate had expired on the device that inspected traffic, and for a long time nobody saw the leak.
+
+Four layers failed here: patches, segmentation, password storage and monitoring. If even one had held, the damage would have been smaller.
+
+## Remember and test yourself
+
+- For every layer, ask: if it fails, what will stop the attack next?
+- Keeping attackers out is not enough: you also need to notice and recover.
+- A shared password or a shared admin account turns all the layers into one.
+
+## Stop the attack step by step
+
+A fictional attack on a company moves across a map. At each step, choose the layer that will notice or stop it.
+
+```lab
+attack
+```
+
+```check
+Q: The mail filter catches 99 percent of phishing. Why do we still need MFA?
+A: Out of 1000 such emails, 10 still get through. One is enough to steal a password, but with MFA a password alone is useless.
+Q: Backups are in the same network and under the same admin account as the main server. Why is this dangerous?
+A: By taking over the server administrator, the attacker will encrypt or delete the backups too. You need a separate account and offline or immutable storage.
+```
+
+=== cda4faf31f40e828
+## Reading one log line
+
+Below are three lines from the SSH log of a Linux server. At first glance they look the same, but the third one tells a completely different story.
+
+```text
+Mar  4 02:14:07 web01 sshd[4121]: Failed password for invalid user admin from 198.51.100.77 port 51022 ssh2
+Mar  4 02:14:09 web01 sshd[4123]: Failed password for root from 198.51.100.77 port 51030 ssh2
+Mar  4 02:16:31 web01 sshd[4188]: Accepted password for postgres from 198.51.100.77 port 51190 ssh2
+```
+
+| Part | What it means |
+|---|---|
+| `Mar  4 02:14:07` | The time. To keep the clocks on all servers in sync, use NTP and UTC |
+| `web01 sshd[4121]` | Which server, which program and the process number |
+| `invalid user admin` | There is no such user, someone is guessing names |
+| `198.51.100.77` | The address the connection came from |
+| `Accepted password` | The password was right, the login is open |
+
+The address that was wrong for two minutes then logged in as `postgres`. This is no longer an attempt, it is an **incident**.
+
+## Find the attacker
+
+Nobody reads thousands of lines by eye. A command counts the errors by address:
+
+```bash
+$ grep "Failed password" /var/log/auth.log | grep -oE "from [0-9.]+" | sort | uniq -c | sort -nr
+    214 from 198.51.100.77
+      3 from 10.0.0.8
+```
+
+`uniq -c` counts repeats, and `sort -nr` puts the big numbers on top. Three errors look like a person who forgot their password, while 214 is the work of a program. On Red Hat family systems the file is called `/var/log/secure`, and in Windows a failed login is event 4625 and a successful one is 4624.
+
+Now do it yourself: filter the log, find the attacking IP and the account it logged into, then choose the first step.
+
+```lab
+logs
+```
+
+Blocking the IP will slow down the guessing. But if there is an `Accepted` line, that is not enough: the attacker is already inside and can come back from another address.
+
+## Why a copy goes to another server
+
+```flow
+title: The attacker erased the log, but the trace remains
+actors: Attacker, web01, Log server, Analyst
+1x>2: 214 password guesses | Each attempt is written to the log file on web01.
+2=>3: A copy of every line over TLS | Each line immediately goes to the central server too.
+1x>2: The log file is deleted | The attacker logged in and is erasing their tracks on web01.
+4->3: What did 198.51.100.77 do? | The analyst asks not the hacked server but the central copy.
+3->4: 214 errors and 1 login | The web01 account can only write here, not delete.
+```
+
+Do not write **passwords, tokens or card numbers** into logs.
+
+> **A real case.** In May 2018, Twitter asked more than 330 million users to change their passwords. Because of a bug in the software, passwords ended up in an internal log in plain text, before they were hashed.
+
+## Remember and test yourself
+
+- Take four things from a line: when, where, who and from where.
+- One `Accepted` after many errors is the most important line.
+- A log must not contain secrets, and its copy must be kept on another server.
+
+```check
+Q: The clocks of two servers differ by 7 minutes. How does this get in the way of an investigation?
+A: The order of events gets mixed up: it looks like the login happened before the attack. That is why all servers take their time from one source using NTP.
+Q: Logs from a server suddenly stopped arriving, and there are no errors either. Is that a good sign?
+A: No. Either the agent broke or someone turned off logging. You need an alert for silence too.
+```
+
+=== dccb7cac92e18229
+## The path of a signal: from the server to the analyst
+
+During the night shift, one alert came in. Look step by step at what happened before it appeared on the screen.
+
+```flow
+title: How an attack on SSH becomes an alert
+actors: Attacker, web01, SIEM, Analyst
+1x>2: 60 wrong passwords in 5 minutes | In the web01 log, each error is a separate, ordinary-looking line.
+2=>3: Logs go over TLS | The SIEM splits the line into fields: time, IP, user, result.
+1x>2: Attempt 61: the password fits | For the server itself, this is an ordinary successful login.
+2=>3: Accepted password for postgres | A rule links the errors and the login from one IP.
+3->4: HIGH: login after guessing | The alert has the IP, the account, the server and the relevant log lines.
+4->3: Where else was this IP seen? | The analyst checks all servers with one query.
+4=>2: Account locked, session ended | The check is over, incident response begins.
+```
+
+## Reading the rule line by line
+
+This is a simplified rule. In Splunk, Microsoft Sentinel or the Sigma format the syntax is different, but the idea is the same.
+
+```yaml
+name: ssh_bruteforce_then_login
+source: linux_auth
+group_by: src_ip
+window: 10m
+condition: failed >= 20 then accepted >= 1
+severity: high
+exclude_ip: [10.0.5.10]
+```
+
+- `group_by`: each IP is counted separately. Otherwise the errors of the whole company would add up.
+- `window`: the 20 errors must fit within 10 minutes, not a month.
+- `condition`: the signal is not the errors themselves but **a login after them**.
+- `exclude_ip`: our own scanner. The exception is made for one address, not for the whole network.
+
+A slow attack will not be seen by such a rule: two attempts an hour never reach the threshold. For that you need a second rule with a window of one day.
+
+## Triage: the signal came, what next?
+
+Example: 200 alerts a day at 5 minutes each. That is almost 17 hours of work, and one person cannot handle it.
+
+| Verdict | Example | Action |
+|---|---|---|
+| A real attack | An unfamiliar IP, a login at night | Open an incident |
+| The signal is right, the cause is harmless | An administrator was running a planned test | Close with a comment |
+| A false signal | A script connects with an old password | Fix the script or the rule |
+
+Now you are on duty. Check the log behind the signal: who attacked, which account did they log into, and what do you do first?
+
+```lab
+logs
+```
+
+> **A real case.** At the end of 2013, data of about 40 million payment cards was stolen from the Target store chain. The security system raised an alert about malware, but nobody responded to it in time.
+
+## Remember and test yourself
+
+- A good alert answers: who, where, when and why it is suspicious.
+- An exception must be narrow: one IP, one rule, a written reason.
+- A missed attack (*false negative*) does not show up in reports. So test your rules with a practice attack.
+
+```check
+Q: Every night at 02:00 the rule fires because of a backup script. Should we turn it off?
+A: No. Add an exception for exactly that script's IP and account, and write down the reason. For everyone else the rule keeps working.
+Q: 60 different IPs each sent one wrong password to a single account. Will the rule above see this?
+A: No, it groups by IP, and each one sent only one error. You need another rule that groups by username.
+```
+
+=== cfcf630850ea4d42
+## How to read firewall rules
+
+Many firewalls read rules **from top to bottom** and stop at the first one that matches. The list for a web server:
+
+| No. | Source | Port | Action |
+|---|---|---|---|
+| 1 | all | 443 | allow |
+| 2 | `10.0.5.0/24` (admins) | 22 | allow |
+| 3 | all | all | deny |
+
+Rule 1 opens the website to everyone. Rule 2 gives SSH only to the administrators' network. Rule 3 closes everything else. If rule 3 ends up at the top, the website will not open for anyone: the packet simply never reaches the lower rules.
+
+In the lab, the rules are in the wrong order. Reorder or disable them and send packets: the website must open for everyone, and SSH only for administrators.
+
+```lab
+firewall
+```
+
+## An attack from inside: who will catch it?
+
+```flow
+title: From an infected laptop to the database
+actors: Attacker, Laptop, EDR, Network firewall, Database
+1x>2: A Word document with a macro | The email passed the filter and the employee opened the file. The outer firewall did not stop this.
+2->3: Word launched PowerShell | The EDR agent watches the chain of processes and raises an alert.
+2x>4: Connection to 10.0.20.5:5432 | The malware looks for the database from the laptop.
+4->2: Denied | There is no path to the database from this segment. Only the application server connects to it.
+3=>2: Laptop isolated from the network | Only the link to the EDR server remains, and the investigation goes on.
+```
+
+Three things worked together here: EDR noticed, segmentation blocked, and isolation ended the attack.
+
+## What EDR sees
+
+Antivirus mostly looks at the file. EDR also sees **who launched whom**:
+
+```text
+WINWORD.EXE         schet-faktura.docm
+  powershell.exe    -WindowStyle Hidden -EncodedCommand <encoded text>
+    svc_upd.exe     C:\Users\Public\svc_upd.exe, connection: 198.51.100.23:443
+```
+
+The first line is normal work. The second is suspicious: a word processor has no reason to open a hidden PowerShell window. In the third, an unknown program from a shared folder connects outward.
+
+| Tool | Sees | Does not see |
+|---|---|---|
+| Firewall | Address, port, protocol | An attack inside an allowed connection |
+| IDS/IPS | Known patterns in traffic | The contents of undecrypted TLS |
+| EDR | Processes, files, connections | A camera or printer without an agent |
+
+> **A real case.** In May 2021, Colonial Pipeline shut down a major fuel pipeline in the US for several days. The DarkSide group entered the network through an old VPN account: its password had leaked, and MFA was not turned on.
+
+## Remember and test yourself
+
+- The order of rules changes the meaning, and the last rule closes everything.
+- A device inside a segment should also reach only the ports it needs.
+- Every tool has a blind spot, so they are used together.
+
+```check
+Q: Port 443 is open to everyone, everything else is closed. Will the firewall protect against SQL injection on the website?
+A: No. The attack goes inside the allowed port 443. Secure code stops it, and a WAF helps in addition.
+Q: EDR cannot be installed on the office cameras. What should we do?
+A: Move them to a separate segment, allow connections only to the video server, and watch that segment's traffic with an IDS.
+```
+
+=== f7205b809c995cdf
+## What is open on the server?
+
+Hardening starts not with guesses but with a list. The `ss` command shows the programs that are waiting for connections (output shortened):
+
+```bash
+$ sudo ss -tlnp
+State   Local Address:Port   Process
+LISTEN  0.0.0.0:22           sshd
+LISTEN  0.0.0.0:443          nginx
+LISTEN  0.0.0.0:3306         mysqld
+LISTEN  127.0.0.1:6379       redis-server
+```
+
+- `0.0.0.0`: the program accepts connections from any network, and `127.0.0.1`: only from the server itself.
+- 443 should be open, it is the website.
+- 3306 is a mistake: the database is needed only by the application on the same server. In the MySQL settings, write `bind-address = 127.0.0.1`.
+- 6379 is fine: Redis is not visible from outside.
+
+Stop an unneeded service completely: `sudo systemctl disable --now cups`. Here `cups` is the printing service, and a web server has no use for it.
+
+## SSH: before and after
+
+Three lines in the `/etc/ssh/sshd_config` file make password guessing pointless:
+
+| Setting | Before | After | What changes |
+|---|---|---|---|
+| `PermitRootLogin` | `yes` | `no` | Everyone logs in under their own name, and it shows in the log |
+| `PasswordAuthentication` | `yes` | `no` | SSH key only, the password cannot be guessed |
+| `AllowGroups` | none | `ssh-users` | An account outside the group cannot connect |
+
+First check the file with `sudo sshd -t`, then reload the service. Don't close the old session: log in with your key from a new window. If there is a mistake somewhere, you won't be left outside the door. Ready-made lists of settings are in the **CIS Benchmarks** documents.
+
+## A patch is rolled out in stages
+
+```stack
+title: How a patch reaches all computers
+Test server | First on a copy | Do login, reports and payment work? The rollback plan is checked here too.
+Small group | Then 5-10 percent of computers | Real users from different departments will find what the test did not show.
+Everyone | Automatically, at a set time | People are warned about the install and reboot in advance. If the vulnerability is already being exploited, the stages are compressed to hours.
+Verification | Check the version | A new kernel starts working only after a reboot. Installed does not yet mean protected.
+```
+
+> **A real case.** Microsoft released the patch MS17-010 for a vulnerability in SMB on March 14, 2017. WannaCry began spreading on May 12, 59 days later, and encrypted computers that did not have the patch. In the UK, hospitals had to cancel appointments and operations.
+
+## Remember and test yourself
+
+- Every open port must have an owner and a reason.
+- SSH: there is a key, there is no password and no root.
+- On the day a patch comes out, the attacker also learns about the problem: they study the patch and find the vulnerability.
+
+```check
+Q: A kernel patch was installed a week ago, but the server has not been rebooted for 200 days. Is it protected?
+A: No, unless live patching is used: the old kernel is still running in memory. Reboot the server and check the version with uname -r.
+Q: There are no patches for an old medical device, and it cannot be replaced. What should we do?
+A: Move it to a separate segment, open only the needed addresses and ports, and watch its traffic. The risk will not go away, but it will be smaller.
+```
+
+=== 7f4f2e215fdc20a5
+## What is left after each stage
+
+The names of the stages are easy to remember. More important is that each one produces a concrete result. If there is none, it is too early to move on.
+
+```stack
+title: Stage and its result
+Preparation | A phone list and a plan | Who makes decisions, who works with the servers, who writes to the clients. The plan exists on paper too: the network may be down.
+Detection | A confirmed fact and its scale | Which server, which account, since what time. Facts and guesses are written down separately.
+Containment | The attack no longer spreads | The server is isolated, the account is locked. The service may stop for a while.
+Eradication | The way in is closed | You remove not only the virus but also the vulnerability it came in through, foreign accounts and hidden tasks.
+Recovery | The system runs from a clean copy | The copy is taken from a date before the attack. For the first weeks the system is watched more closely than usual.
+Lessons learned | Tasks with an owner and a deadline | The goal is not to find who is to blame but to make sure the mistake does not repeat.
+```
+
+## The first hour: a sample journal
+
+Example: the SIEM reported a suspicious login to the server `web01`. The team writes down every action with a time.
+
+| Time | Action | Why |
+|---|---|---|
+| 02:20 | The alert is confirmed, a lead is assigned | One person makes the decisions |
+| 02:30 | `web01` is isolated from the network but **not turned off** | Processes and keys in memory are preserved |
+| 02:45 | A copy of RAM is taken, then of the disk | What disappears faster is taken first |
+| 03:05 | The `postgres` account is locked, keys are replaced | The attacker cannot log in to other servers |
+| 03:20 | The attacker's IP is searched for in all logs | Is one server hacked or five |
+
+As soon as the disk copy is ready, its hash is calculated:
+
+```bash
+$ sha256sum web01-disk.img
+9f2c...e41a  web01-disk.img
+```
+
+This value goes into the journal. If the hash matches later too, the evidence has not been changed.
+
+## Mistakes made in a panic
+
+- Rebooting the server: the evidence in RAM disappears forever.
+- Discussing the plan in hacked email or chat: the attacker may be reading. Choose a backup communication channel in advance.
+- Locking one account without knowing the scale: the attacker will notice and switch to another path.
+
+> **A real case.** On June 27, 2017, NotPetya paralyzed the company Maersk. Almost all the domain controllers were destroyed. One survived in Ghana: the power had gone out there, so it was off the network. Recovery began from that copy: in ten days they reinstalled 4000 servers and 45,000 computers. The lesson: an offline copy must be part of the plan, not a stroke of luck.
+
+## Remember and test yourself
+
+- Isolate, but do not turn off. RAM first, then the disk.
+- Every action is written in the journal with a time.
+- Before recovery, the way in must be closed.
+
+```check
+Q: The server was restored from a backup, and the next day it was hacked again. What was missed?
+A: The eradication stage. The way in (a vulnerability or a stolen password) was still open, or the malware was already in the backup itself.
+Q: Files on a laptop are being encrypted right now. Should we wait to take a RAM copy?
+A: No, first disconnect it from the network. If the encryption continues, turning it off may also be the right call: the files that survive are worth more than the data in RAM. Write the reason in the journal.
+```
+
+=== e681a6221392e63d
+## Reading a scanner report
+
+Every publicly known vulnerability gets a **CVE** number, for example CVE-2021-44228. Its severity is measured by a **CVSS** score from 0 to 10. Behind the score is a short record:
+
+```text
+CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H   9.8 Critical
+```
+
+| Part | Meaning |
+|---|---|
+| `AV:N` | It can be attacked over the network |
+| `AC:L` | No special conditions are needed |
+| `PR:N` | No account or password is needed |
+| `UI:N` | The user does not need to click anything |
+| `S:U` | The consequences stay within this program |
+| `C:H/I:H/A:H` | Confidentiality, integrity and availability are all fully affected |
+
+CVSS tells you **how bad the vulnerability is**, but does not tell you whether anyone is exploiting it right now. For that there are two open sources: **CISA KEV** (a list of vulnerabilities used in real attacks) and **EPSS** (the probability of use in the next 30 days).
+
+## The queue: why does 7.5 come before 9.8?
+
+Example: a scanner found four problems. The deadlines are illustrative, and each organization sets its own.
+
+| Queue | System | CVSS | Visible from the internet | In KEV | Deadline |
+|---|---|---|---|---|---|
+| 1 | VPN gateway | 7.5 | yes | yes | 48 hours |
+| 2 | Online store | 8.8 | yes | no | 7 days |
+| 3 | Closed test server | 9.8 | no | no | 30 days |
+| 4 | Internal wiki | 5.4 | no | no | scheduled update |
+
+The VPN gateway is first: everyone can see it, and this vulnerability is being exploited right now. The test server has a higher score, but it can't be reached from outside and has no important data on it.
+
+## From a finding to a closed task
+
+```flow
+title: The life of one vulnerability
+actors: Scanner, Security, System owner, VPN gateway
+1->4: What version do you have? | The scanner compares the version with a list of known vulnerabilities.
+1->2: CVE found, CVSS 7.5 | This is not a task yet, only a finding.
+2->3: Task: 48 hours, reason KEV | A finding with no owner and no deadline will not get closed.
+3->4: Patch installed | If there is no patch yet, turn off the vulnerable feature or limit access.
+3->2: Done | This word is not proof yet.
+1=>4: Rescan | The scanner sees the new version.
+1=>2: Finding closed | Now the task can be closed.
+```
+
+> **A real case.** In December 2021, Log4Shell was announced (CVE-2021-44228, CVSS 10.0). The vulnerable Log4j library was hiding inside thousands of Java programs. Many teams first spent time not on patches but on the question of where they even had it.
+
+That is why a list of servers, programs and the libraries inside them (an **SBOM**) must be ready in advance.
+
+## Remember and test yourself
+
+- CVSS is severity, KEV is real attacks, EPSS is probability.
+- You can't close a vulnerability in something you don't know about.
+- If a risk is accepted for a while, record who accepted it and until when.
+
+```check
+Q: A scanner found a vulnerability, but there is no patch yet. Should we wait?
+A: No. Turn off the vulnerable feature, limit access to the needed addresses, add a WAF or IPS rule and watch the logs. When the patch comes out, install it.
+Q: A manager asks to remove everything below 9 points from the report. What is the risk?
+A: Many attacks use vulnerabilities with a lower score that are exposed to the internet. The VPN gateway from the example (7.5) would simply drop out of the report.
+```
+

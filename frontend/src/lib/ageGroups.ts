@@ -30,47 +30,52 @@ export interface AgeGroupInfo {
 export const AGE_GROUPS: AgeGroupInfo[] = [
   {
     slug: '1-4', icon: 'baby', minor: true, under13: true, audience: 'parent',
-    title: { uz: '1-4 yosh', ru: '1-4 года' },
-    who: { uz: 'Ota-onalar uchun', ru: 'Для родителей' },
+    title: { uz: '1-4 yosh', ru: '1-4 года', en: 'Ages 1-4' },
+    who: { uz: 'Ota-onalar uchun', ru: 'Для родителей', en: 'For parents' },
     description: {
       uz: 'Kichkintoy bilan raqamli dunyoga xavfsiz qadam: ekran vaqti, qurilma va rasmlar.',
       ru: 'Безопасные первые шаги малыша в цифровом мире: экран, устройство и фотографии.',
+      en: 'Safe first steps for little ones in the digital world: screens, devices and photos.',
     },
   },
   {
     slug: '5-7', icon: 'smiley', minor: true, under13: true, audience: 'child',
-    title: { uz: '5-7 yosh', ru: '5-7 лет' },
-    who: { uz: 'Kattalar bilan birga', ru: 'Вместе со взрослым' },
+    title: { uz: '5-7 yosh', ru: '5-7 лет', en: 'Ages 5-7' },
+    who: { uz: 'Kattalar bilan birga', ru: 'Вместе со взрослым', en: 'Together with an adult' },
     description: {
       uz: 'Qisqa va oddiy qoidalar: maxfiy so‘z, kattalardan so‘rash va mehribonlik.',
       ru: 'Короткие простые правила: секретное слово, спросить взрослого и быть добрым.',
+      en: 'Short, simple rules: a secret word, ask a grown-up and be kind.',
     },
   },
   {
     slug: '8-12', icon: 'backpack', minor: true, under13: true, audience: 'child',
-    title: { uz: '8-12 yosh', ru: '8-12 лет' },
-    who: { uz: 'Maktab o‘quvchisi', ru: 'Школьник' },
+    title: { uz: '8-12 yosh', ru: '8-12 лет', en: 'Ages 8-12' },
+    who: { uz: 'Maktab o‘quvchisi', ru: 'Школьник', en: 'Schoolchild' },
     description: {
       uz: 'Parollar, yolg‘on xabarlar, o‘yin chatlari va internetda o‘zini himoya qilish.',
       ru: 'Пароли, обманные сообщения, игровые чаты и как защитить себя в интернете.',
+      en: 'Passwords, tricky messages, game chats and how to protect yourself online.',
     },
   },
   {
     slug: '13-17', icon: 'student', minor: true, under13: false, audience: 'teen',
-    title: { uz: '13-17 yosh', ru: '13-17 лет' },
-    who: { uz: 'O‘smir', ru: 'Подросток' },
+    title: { uz: '13-17 yosh', ru: '13-17 лет', en: 'Ages 13-17' },
+    who: { uz: 'O‘smir', ru: 'Подросток', en: 'Teen' },
     description: {
       uz: 'Raqamli iz, hisobni himoya qilish, firibgarlik va bosimga qarshi harakatlar.',
       ru: 'Цифровой след, защита аккаунтов, мошенничество и что делать при давлении.',
+      en: 'Digital footprint, account protection, scams and what to do under pressure.',
     },
   },
   {
     slug: '18+', icon: 'shield-check', minor: false, under13: false, audience: 'adult',
-    title: { uz: '18+ yosh', ru: '18+ лет' },
-    who: { uz: 'Kattalar', ru: 'Взрослые' },
+    title: { uz: '18+ yosh', ru: '18+ лет', en: 'Ages 18+' },
+    who: { uz: 'Kattalar', ru: 'Взрослые', en: 'Adults' },
     description: {
       uz: 'To‘liq kiber xavfsizlik kursi: asoslardan etik testgacha.',
       ru: 'Полный курс кибербезопасности: от основ до этичного тестирования.',
+      en: 'The full cybersecurity course: from the basics to ethical testing.',
     },
   },
 ];

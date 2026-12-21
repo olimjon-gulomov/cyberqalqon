@@ -27,15 +27,15 @@ function ReviewItem({ item, n, tr, lang, probes = [] }: { item: Reviewable; n: n
     <div className="flex gap-3">
       <span
         className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ${item.correct ? 'bg-success/15 text-success' : answered ? 'bg-danger/15 text-danger' : 'bg-surface-700 text-text-muted'}`}
-        aria-label={item.correct ? tr('ivCorrectCount') : answered ? t('xato', 'ошибка') : tr('ivNoAnswer')}
+        aria-label={item.correct ? tr('ivCorrectCount') : answered ? t('xato', 'ошибка', 'wrong') : tr('ivNoAnswer')}
       >
         {item.correct ? <CheckIcon size={14} /> : answered ? <CloseIcon size={14} /> : <span className="text-xs font-bold">-</span>}
       </span>
       <div className="min-w-0 flex-1">
         {isEntry(item) && (
           <p className="mb-1 flex flex-wrap items-center gap-1.5 text-[0.6875rem] font-semibold">
-            {probe && <span className="rounded-full bg-warning/15 px-2 py-0.5 text-warning">{t('«Nega?» savoli', 'Вопрос «почему?»')}</span>}
-            {item.level && <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 text-cyan-300">{t('Daraja', 'Уровень')} {item.level} · {t(...LEVEL_NAME[item.level])}</span>}
+            {probe && <span className="rounded-full bg-warning/15 px-2 py-0.5 text-warning">{t('«Nega?» savoli', 'Вопрос «почему?»', '“Why?” question')}</span>}
+            {item.level && <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 text-cyan-300">{t('Daraja', 'Уровень', 'Level')} {item.level} · {t(...LEVEL_NAME[item.level])}</span>}
             {answered && (
               <span className={`rounded-full px-2 py-0.5 ${item.confidence === 3 && !item.correct ? 'bg-danger/10 text-danger' : 'bg-surface-800 text-text-muted'}`}>
                 {t(...CONFIDENCE[item.confidence])}
@@ -158,7 +158,7 @@ export default function InterviewReportPage() {
               </span>
               {ad && (
                 <span className="flex items-center gap-1">
-                  {t('Eng yuqori daraja', 'Высший уровень')}: <span className="font-semibold text-cyan-300">{ad.peak_level} · {t(...LEVEL_NAME[ad.peak_level])}</span>
+                  {t('Eng yuqori daraja', 'Высший уровень', 'Top level')}: <span className="font-semibold text-cyan-300">{ad.peak_level} · {t(...LEVEL_NAME[ad.peak_level])}</span>
                 </span>
               )}
               {report.late && (
@@ -197,23 +197,23 @@ export default function InterviewReportPage() {
 
       {/* Adaptive insights: how the interview moved, how sure you were, how deep. */}
       {ad && (
-        <section aria-label={t('Moslashuv tahlili', 'Анализ адаптации')} className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
+        <section aria-label={t('Moslashuv tahlili', 'Анализ адаптации', 'Adaptation analysis')} className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
           <div data-anim="rise" className="rounded-xl border border-border bg-surface-900 p-5 shadow-card">
-            <h2 className="text-sm font-bold text-text-primary">{t('Daraja yoʻli', 'Путь сложности')}</h2>
-            <p className="mt-0.5 text-xs text-text-muted">{t('Nazariya bosqichida savollar qanday oʻzgargani.', 'Как менялись вопросы в теоретическом этапе.')}</p>
+            <h2 className="text-sm font-bold text-text-primary">{t('Daraja yoʻli', 'Путь сложности', 'Difficulty path')}</h2>
+            <p className="mt-0.5 text-xs text-text-muted">{t('Nazariya bosqichida savollar qanday oʻzgargani.', 'Как менялись вопросы в теоретическом этапе.', 'How the questions changed during the theory stage.')}</p>
             <div className="mt-3">
               <DifficultyPath path={path} lang={lang} />
             </div>
           </div>
           <div data-anim="rise" className="rounded-xl border border-border bg-surface-900 p-5 shadow-card">
-            <h2 className="text-sm font-bold text-text-primary">{t('Ishonch va natija', 'Уверенность и результат')}</h2>
+            <h2 className="text-sm font-bold text-text-primary">{t('Ishonch va natija', 'Уверенность и результат', 'Confidence and result')}</h2>
             <div className="mt-3">
               <Calibration path={path} calibration={ad.calibration} lang={lang} />
             </div>
           </div>
           <div data-anim="rise" className="rounded-xl border border-border bg-surface-900 p-5 shadow-card">
-            <h2 className="text-sm font-bold text-text-primary">{t('Tushunish chuqurligi', 'Глубина понимания')}</h2>
-            <p className="mt-0.5 mb-3 text-xs text-text-muted">{t('«Nega?» savollari taxminni tushunishdan ajratadi.', 'Вопросы «почему?» отделяют понимание от догадки.')}</p>
+            <h2 className="text-sm font-bold text-text-primary">{t('Tushunish chuqurligi', 'Глубина понимания', 'Depth of understanding')}</h2>
+            <p className="mt-0.5 mb-3 text-xs text-text-muted">{t('«Nega?» savollari taxminni tushunishdan ajratadi.', 'Вопросы «почему?» отделяют понимание от догадки.', '“Why?” questions tell understanding apart from guessing.')}</p>
             <Depth depth={ad.depth} lang={lang} />
           </div>
         </section>

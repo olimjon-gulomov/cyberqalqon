@@ -43,8 +43,8 @@ export default function LabPanel({ id, onSolved, heading = true }: { id: LabId; 
       <div className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
         <ContentIcon name={meta.icon} size={20} className="shrink-0 text-cyan-300" />
         <p className="min-w-0 flex-1 text-base font-bold text-text-primary">{heading ? meta.title[lang] : meta.goal[lang]}</p>
-        {solved && <span className="pop-in inline-flex items-center gap-1.5 text-sm font-semibold text-success"><CheckIcon size={16} />{lang === 'ru' ? 'Решено' : 'Yechildi'}</span>}
-        <button type="button" onClick={() => { setRun(run + 1); setSolved(false); }} aria-label={lang === 'ru' ? 'Начать заново' : 'Qaytadan boshlash'} className="grid h-9 w-9 place-items-center rounded-md text-text-muted transition-colors hover:bg-surface-800 hover:text-text-primary">
+        {solved && <span className="pop-in inline-flex items-center gap-1.5 text-sm font-semibold text-success"><CheckIcon size={16} />{lang === 'en' ? 'Solved' : lang === 'ru' ? 'Решено' : 'Yechildi'}</span>}
+        <button type="button" onClick={() => { setRun(run + 1); setSolved(false); }} aria-label={lang === 'en' ? 'Start over' : lang === 'ru' ? 'Начать заново' : 'Qaytadan boshlash'} className="grid h-9 w-9 place-items-center rounded-md text-text-muted transition-colors hover:bg-surface-800 hover:text-text-primary">
           <RefreshIcon size={17} />
         </button>
       </div>

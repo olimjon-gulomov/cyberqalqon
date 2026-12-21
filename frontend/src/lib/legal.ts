@@ -26,6 +26,9 @@ const NOTE_UZ =
 const NOTE_RU =
   'Этот текст подготовлен на основе технического задания и не проходил юридическую проверку. Перед запуском его должен проверить юрист.';
 
+const NOTE_EN =
+  'This text was prepared from a technical brief and has not been through legal review. A lawyer should review it before launch.';
+
 export const LEGAL: Record<LegalKind, Record<Lang, LegalDoc>> = {
   privacy: {
     uz: {
@@ -148,6 +151,66 @@ export const LEGAL: Record<LegalKind, Record<Lang, LegalDoc>> = {
       ],
       note: NOTE_RU,
     },
+    en: {
+      title: 'Privacy Policy',
+      updated: 'Last updated: 2026',
+      intro: [
+        'CyberQalqon is an educational platform that teaches cybersecurity through lessons and tasks. This page describes what data the platform collects and where it is sent.',
+      ],
+      sections: [
+        {
+          heading: 'What data is stored',
+          paragraphs: [],
+          bullets: [
+            'At registration: username, email address, name and a password hash (bcrypt)',
+            'The password is never stored in plain text',
+            'Learning activity: answers, completed lessons, check results, XP, streak and achievements',
+            'When you submit solutions to code tasks: your code and the result are saved in your account',
+            'In your browser: the sign-in token, language and theme settings, and drafts of unfinished code',
+            'Your age group (for example, 8-12), if you choose one. Date of birth is not requested and not stored',
+            'A phone number is not required and not collected',
+          ],
+        },
+        {
+          heading: 'What it is used for',
+          paragraphs: [
+            'Data is used only to run the platform: signing in, showing lessons, checking answers, saving progress and building the leaderboard. Your email is used only to send the password reset link.',
+          ],
+        },
+        {
+          heading: 'Leaderboard',
+          paragraphs: [
+            'The leaderboard is public. Other users can see your name and your XP. You can turn off your appearance on the leaderboard in your profile settings.',
+          ],
+        },
+        {
+          heading: 'Children and teenagers',
+          paragraphs: [
+            'Choosing an age group is optional and is used only to show a suitable learning path. For children under 13, we recommend that a parent or guardian creates the account. The section for ages 1-4 is written for parents.',
+            'Accounts of children and teenagers (under 18) are never shown on the public leaderboard, and children under 13 are not offered code tasks. These rules are also enforced on the server.',
+          ],
+        },
+        {
+          heading: 'Third-party services',
+          paragraphs: [
+            'The platform uses the services listed below. No advertising or tracking scripts are loaded, and data is not sold.',
+          ],
+          bullets: [
+            'Password check: at registration, the Have I Been Pwned service tells us whether a password has appeared in data leaks. The password itself is not sent: only the first 5 characters of its SHA-1 hash are',
+            'Code tasks: the files needed to run Python (Pyodide) are loaded from the jsDelivr network. Your code runs on your own device',
+            'Hosting: the website is on GitHub Pages, and the server and database are on Render',
+            'The password reset email is sent through the Resend service (if it is configured)',
+          ],
+        },
+        {
+          heading: 'Deletion',
+          paragraphs: [
+            'You can delete your account completely at any time in your profile settings. All learning data, submitted code and leaderboard entries will be deleted.',
+          ],
+        },
+      ],
+      note: NOTE_EN,
+    },
   },
   terms: {
     uz: {
@@ -231,6 +294,47 @@ export const LEGAL: Record<LegalKind, Record<Lang, LegalDoc>> = {
         },
       ],
       note: NOTE_RU,
+    },
+    en: {
+      title: 'Terms of Use',
+      updated: 'Last updated: 2026',
+      intro: [],
+      sections: [
+        {
+          heading: 'Purpose of the platform',
+          paragraphs: [
+            'CyberQalqon is a learning tool. It is not a reference work, an academic textbook or a professional certificate. The platform does not provide a professional qualification in cybersecurity.',
+          ],
+        },
+        {
+          heading: 'Learning materials',
+          paragraphs: [
+            'Lessons and questions are written for educational purposes. If you copy, edit or use the materials in other sources, credit their source.',
+          ],
+        },
+        {
+          heading: 'Code of ethics',
+          paragraphs: [],
+          bullets: [
+            'Use the platform for learning',
+            'Do not interfere with other users\' accounts or results',
+            'Do not try to raise your leaderboard rank artificially with bots or automated requests',
+          ],
+        },
+        {
+          heading: 'Leaderboard',
+          paragraphs: [
+            'The leaderboard is calculated automatically. If a technical fault or an incorrect result is found, the platform reserves the right to correct the leaderboard.',
+          ],
+        },
+        {
+          heading: 'Availability',
+          paragraphs: [
+            'The platform is available as is and may change. Modules, XP values and leaderboard rules may be changed.',
+          ],
+        },
+      ],
+      note: NOTE_EN,
     },
   },
 };

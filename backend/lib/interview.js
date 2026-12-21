@@ -18,7 +18,7 @@ const { ROLES, SKILLS, FORMAT } = require('../curriculum/interviews');
 const { loadModules } = require('../curriculum');
 
 const bySlug = new Map(ROLES.map(r => [r.slug, r]));
-const pickLang = q => (q === 'ru' ? 'ru' : 'uz');
+const { pickLang } = require('./lang');
 const MAX_CODE_BYTES = 12_000;
 /** Seconds of slack on top of the format's total before a session counts as late. */
 const GRACE_S = 180;

@@ -25,7 +25,7 @@ const lessonLimiter = rateLimit({ windowMs: 60_000, max: 30, standardHeaders: tr
 
 /* ── helpers ───────────────────────────────────────────────────────────── */
 
-const pickLang = q => (['uz', 'ru'].includes(q.lang) ? q.lang : 'uz');
+const { pickLang } = require('../lib/lang');
 
 const publicLocalized = localizeExercise;
 
@@ -33,7 +33,7 @@ async function loadModule(slug) {
   const { rows } = await pool.query(
     `SELECT m.id, m.slug, m.kind, m.xp_reward, m.order_index, m.exercises, m.domain_id,
             d.slug AS domain_slug, d.icon AS domain_icon, d.title_uz AS domain_title_uz,
-            d.title_ru AS domain_title_ru
+            d.title_ru AS domain_title_ru, d.title_en AS domain_title_en
        FROM modules m
        LEFT JOIN domains d ON d.id = m.domain_id
       WHERE m.slug = $1 AND m.is_published`,

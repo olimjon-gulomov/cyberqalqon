@@ -1,0 +1,357 @@
+=== 590b3334d34c673e
+## What the browser and the server exchange at sign-in
+
+HTTP is a protocol **without memory** (*stateless*): the server does not remember your previous request. A **cookie** reminds it. All the messages below travel inside TLS, so they are encrypted.
+
+```flow
+title: A user signs in to a site over HTTPS
+actors: Browser, Server
+1=>2: GET /login | The browser requests the sign-in page.
+2=>1: 200 OK and an HTML form | The server returns a response code, headers and the page itself.
+1=>2: POST /login: username and password | The password travels in the request body. In the URL it would stay in server logs and browser history.
+2=>1: 302 and Set-Cookie: session=... | The password is correct. The server issues a session number and redirects to another page.
+1=>2: GET /kabinet and Cookie: session=... | The browser adds the cookie to every request by itself.
+2=>1: 200 OK: the personal page | The server recognized you not by the password, but by the session value.
+```
+
+An important conclusion follows: whoever has the session cookie is treated by the site as **you**. So a cookie is guarded as carefully as a password.
+
+## Reading headers with curl
+
+```bash
+$ curl -I http://example.com
+HTTP/1.1 301 Moved Permanently
+Location: https://example.com/
+
+$ curl -I https://example.com/kabinet
+HTTP/2 200
+content-type: text/html; charset=utf-8
+strict-transport-security: max-age=31536000
+set-cookie: session=8f2c41; Secure; HttpOnly; SameSite=Lax
+```
+
+- `301` and `Location`: the site redirects from HTTP to HTTPS. That is how it should be.
+- `strict-transport-security` (**HSTS**): 31536000 seconds, which is 1 year, during which the browser will open this site only over HTTPS.
+- `Secure`: the cookie will not be sent over unencrypted HTTP.
+- `HttpOnly`: JavaScript on the page cannot read the cookie.
+- `SameSite=Lax`: the cookie will not be added to most requests coming from other sites.
+
+A few more codes that appear in logs:
+
+| Code | Meaning | What to watch for |
+|---|---|---|
+| `401` | Sign-in required | Many in a row: looks like password guessing |
+| `403` | You are recognized, but access is denied | An attempt to enter someone else's section |
+| `429` | Too many requests | The limit kicked in |
+| `503` | Service temporarily unavailable | Load or DDoS |
+
+## What HTTPS hides and what it does not
+
+An observer on the path cannot see the rest of the page address, the password, the cookie or the text. But they can see the server's IP, usually the **site name** too (through DNS and SNI at the start of TLS), and the amount of data.
+
+There is another limit: HTTPS says nothing about the owner's honesty. A phishing site can also get a certificate and work with encryption. Read the domain name.
+
+> **A real case.** In October 2010 the browser extension Firesheep came out. On open Wi-Fi it intercepted neighbors' Facebook and Twitter cookies and signed in to their accounts with one click. The reason: the sites encrypted only the password page and served the rest over HTTP. After this, large sites began to move fully to HTTPS.
+
+## Remember and test yourself
+
+- The password is checked once, and after that the session cookie represents you.
+- A good site: a redirect from HTTP to HTTPS, HSTS, cookies with `Secure` and `HttpOnly`.
+- An encrypted connection can also lead to a fake site.
+
+```check
+Q: In a log, one IP produced 900 responses of 401 on /login in 5 minutes, and a single 302 at the end. What could have happened?
+A: The password guessing succeeded: 302 may mean a successful sign-in. End the session, change the password, turn on MFA and a limit on attempts.
+Q: A site serves the password page over HTTPS and everything else over HTTP. Why is this dangerous?
+A: On the HTTP pages the session cookie travels in the open. Whoever intercepts it gets into the account without a password.
+```
+
+=== c684e2a0ae97ee8a
+## The TLS 1.3 handshake
+
+The browser and the server have never met, and outsiders may be listening along the way. Yet within a few dozen milliseconds they agree on a shared secret key.
+
+```flow
+title: TLS 1.3: key agreement and certificate
+actors: Browser, Server
+1->2: ClientHello: ciphers, key share | The browser lists the ciphers it knows and sends its public key share. The site name (SNI) is usually visible here.
+2->1: ServerHello: chosen cipher and share | Now both sides compute the same secret key. The key itself is never sent over the network.
+2=>1: Certificate, signature, Finished | From here on everything is encrypted. The signature proves the server has the private key for the certificate.
+1=>2: Finished | The browser checked the name, the dates and the CA signature. On an error it stops here.
+1=>2: GET /kabinet | The first HTTP request has gone out.
+```
+
+In TLS 1.3 the encrypted request goes out after one round trip, and in TLS 1.2 after two. A new key is created for every connection. So even if the server's private key is stolen tomorrow, traffic recorded today cannot be decrypted (*forward secrecy*).
+
+## Reading a certificate
+
+```bash
+$ openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+subject=CN=example.com
+issuer=O=Example CA, CN=Example CA R1
+notBefore=Oct  1 08:00:00 2026 GMT
+notAfter=Dec 30 07:59:59 2026 GMT
+X509v3 Subject Alternative Name:
+    DNS:example.com, DNS:www.example.com
+```
+
+- `issuer`: who signed it. Usually this is an **intermediate CA**. It was itself signed by a **root CA**, which the browser or the system trusts.
+- `notBefore`, `notAfter`: the validity period, here 90 days.
+- `Subject Alternative Name`: this is the list where the browser looks for the site name. `shop.example.com` is not here, so there will be a warning for it.
+
+Validity periods keep getting shorter: from March 15, 2026, new public certificates are issued for 200 days at most, and from March 15, 2029 they will be issued for 47. So they must be renewed not by hand, but automatically (for example, through ACME).
+
+## What a warning means
+
+| Chrome error | Cause | What to do |
+|---|---|---|
+| `ERR_CERT_DATE_INVALID` | The certificate expired or the computer's clock is wrong | Check the clock, tell the owner |
+| `ERR_CERT_COMMON_NAME_INVALID` | The certificate was issued for a different name | Reread the address |
+| `ERR_CERT_AUTHORITY_INVALID` | The signing CA is unknown | Do not enter a password, leave the site |
+
+A fake server can copy a certificate, but it does not have the private key, so it will fail the signature step. The danger arises when the CA itself is hacked.
+
+> **A real case.** In 2011 the Dutch certificate authority DigiNotar was hacked, and attackers issued a fake certificate for Google's domains. It was used to intercept the traffic of users in Iran. Browsers withdrew trust in DigiNotar, and the company went bankrupt the same year.
+
+Today, issued certificates go into public **Certificate Transparency** logs. A domain owner can watch them and notice a stranger's certificate. And the `CAA` DNS record limits which CAs may issue a certificate.
+
+## Remember and test yourself
+
+- The key is not sent over the network: each side computes it on its own.
+- There are three checks: name, dates, chain of signatures.
+- A certificate confirms the domain name, not the site's honesty.
+
+```check
+Q: A certificate has example.com and www.example.com. What happens if you open mail.example.com?
+A: The browser warns that the name does not match. You need to add mail.example.com to the SAN list or get a certificate for *.example.com.
+Q: An error ERR_CERT_AUTHORITY_INVALID appears on a company's internal site, and a colleague says "just click continue". Why is this a bad habit?
+A: In a real attack the same window will appear. The right solution: the IT department installs the internal CA certificate on the computers, and the warning disappears.
+```
+
+=== 9644369b288ce3e9
+## How NAT knows who to give the reply to
+
+At home there are 10 devices and one public IP. The router tells them apart by **port number**: for each connection it creates a separate row in its table.
+
+```flow
+title: A laptop connects to a site through NAT
+actors: Laptop, Router, Server, Stranger's host
+1->2: 192.168.1.34:51514 → 198.51.100.7:443 | The laptop hands the packet to the router. The sender address is internal.
+2->3: 203.0.113.5:40001 → 198.51.100.7:443 | The router puts in its own public IP and records: 40001 = 192.168.1.34:51514.
+3->2: 198.51.100.7:443 → 203.0.113.5:40001 | The server sees only the router's public address.
+2->1: 198.51.100.7:443 → 192.168.1.34:51514 | The router finds 40001 in the table and passes the reply to the laptop.
+4x>2: Unexpected packet to 203.0.113.5:8080 | There is no such row in the table. The router does not know who to give the packet to and drops it.
+```
+
+The full name of this method is **PAT**, or *NAT overload*. The last step explains why NAT looks like protection: it is not a security rule, the table simply has no entry.
+
+## Reading the routing table
+
+```bash
+$ ip route
+default via 192.168.1.1 dev eth0
+10.8.0.0/16 dev tun0 scope link
+10.8.5.0/24 via 10.8.0.1 dev tun0
+192.168.1.0/24 dev eth0 scope link src 192.168.1.34
+```
+
+- `192.168.1.0/24 ... scope link`: neighboring devices, the packet goes without a router.
+- `10.8.0.0/16 dev tun0`: the work network is reachable through the VPN.
+- `default via 192.168.1.1`: the packet goes here if there is no other suitable path.
+
+For `10.8.5.9`, three rows fit: `default`, `/16` and `/24`. **The most exact path wins**, that is the longest prefix: `/24`. This rule is called *longest prefix match*.
+
+`traceroute` (`tracert` on Windows) shows the whole path:
+
+```bash
+$ traceroute -n example.com
+ 1  192.168.1.1   1.2 ms
+ 2  100.64.0.1    8.4 ms
+ 3  * * *
+ 4  203.0.113.20  84.0 ms
+```
+
+`* * *` does not mean a break: the third router simply did not answer. With a break there would be no fourth line either.
+
+## Where NAT and routes do not protect
+
+| Situation | Why it is dangerous | Protection |
+|---|---|---|
+| *Port forwarding* or UPnP is on | A permanent hole appears in the table | Delete unneeded rules, turn off UPnP |
+| A virus connects from the inside | NAT itself opens the path for an outgoing connection | Limit outgoing traffic with a firewall |
+| IPv6 is used | Devices usually get a public address without NAT | An IPv6 firewall on the router |
+| A false route announcement | Internet traffic goes into someone else's network | RPKI: checking the route owner |
+
+> **A real case.** On February 24, 2008, Pakistan Telecom wanted to block YouTube inside the country and announced a `/24` route for its addresses. The announcement leaked outside. YouTube itself announced a wider `/22`, so routers around the world chose the more exact `/24`, and YouTube did not open for about two hours.
+
+## Remember and test yourself
+
+- The NAT table: external port = internal IP and port.
+- If several paths fit, the longest prefix is chosen.
+- NAT stops only unexpected incoming packets, not traffic going out from inside.
+
+```check
+Q: The table has 10.0.0.0/8 and 10.20.0.0/16. Which path will a packet to 10.20.3.4 take?
+A: Through 10.20.0.0/16. Both fit, but /16 is more exact.
+Q: A friend wants to open a port on the router to watch a home camera from outside. How can this be done more safely?
+A: Connect to the home network through a VPN. An open port is visible to the whole internet, and bots find it quickly.
+```
+
+=== f588d15bdfa435bf
+## How one connection passes through a firewall
+
+A modern firewall is usually **stateful**: it remembers an allowed connection and lets the reply through by that entry.
+
+```flow
+title: Going out is allowed, a stranger's entry is closed
+actors: Laptop, Firewall, Server, Stranger's host
+1->2: SYN: to 198.51.100.7:443 | A rule exists: going out to port 443 is allowed from inside. The firewall adds the connection to the state table.
+2->3: SYN allowed through | The packet went on to the server.
+3->2: SYN-ACK: the reply | No separate rule is needed for the reply: it belongs to a connection in the table.
+2->1: The reply allowed through | The conversation continues.
+4x>2: SYN: to port 3389 | This is a new connection, and nobody asked for it. There is no matching rule, so it is denied and logged.
+```
+
+Many firewalls read the rules **from top to bottom** and stop at the first match. At the end of the list sits "deny everything else", called *default deny*. A denial comes in two kinds: `drop` silently throws the packet away, `reject` sends back a refusal.
+
+## Writing rules and reading the log
+
+On an Ubuntu server with `ufw`:
+
+```bash
+$ sudo ufw default deny incoming
+$ sudo ufw allow from 10.0.5.0/24 to any port 22 proto tcp
+$ sudo ufw allow 443/tcp
+$ sudo ufw enable
+$ sudo ufw status numbered
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    10.0.5.0/24
+[ 2] 443/tcp                    ALLOW IN    Anywhere
+[ 3] 443/tcp (v6)               ALLOW IN    Anywhere (v6)
+```
+
+SSH is open only to the administrators' subnet, and the site is open to everyone. Add the SSH rule **before** `enable`, or you will lock yourself out of the server.
+
+A blocked packet looks like this in the log (the line is shortened):
+
+```
+[UFW BLOCK] IN=eth0 SRC=198.51.100.23 DST=203.0.113.20 PROTO=TCP SPT=41822 DPT=3389 SYN
+```
+
+`SRC` is from whom, `DPT` is to which port, `SYN` is a new connection. So someone probed the remote desktop (RDP) port. One such entry is normal. But attempts from one address to dozens of ports are scanning.
+
+In the lab the rules are in the wrong order. Fix them:
+
+```lab
+firewall
+```
+
+## Where rules fail
+
+| Mistake | Consequence | The right way |
+|---|---|---|
+| "Any → any: allow" was added for a while and forgotten | There is a firewall, but no protection | Give every rule an owner and an expiry date |
+| The database port is open to everyone | Password guessing and data theft | Allow only the application server's IP |
+| A broad allow stands above a precise deny | The deny never triggers | Move the precise rules to the top |
+| Outgoing traffic is not limited at all | Malware calmly carries data out | Open only the needed addresses to servers |
+
+> **A real case.** In 2019, data was stolen from the cloud of the bank Capital One. An attacker used a misconfigured WAF to send a request to an internal service and got temporary keys. About 106 million people in the US and Canada were affected. A protection tool must also run with minimal rights.
+
+## Remember and test yourself
+
+- Deny everything first, then open only what is needed.
+- A stateful firewall does not need a separate rule for replies.
+- Review rules regularly: an outdated allow is an open door.
+
+```check
+Q: Rule 1: allow tcp any → any 22. Rule 2: deny tcp 198.51.100.23 → any 22. Will this address connect over SSH?
+A: Yes, if the firewall stops at the first matching rule. Rule 1 will let it through. The deny must be moved higher.
+Q: A firewall allows port 443. Will it stop an SQL injection?
+A: An ordinary one will not: it sees the address and port, but not the content of the request. Fix the code and add a WAF as an extra layer.
+```
+
+=== ee03731f95e5a2d1
+## What happens to a packet in the tunnel
+
+A VPN program encrypts each packet whole and puts it inside a **new packet** that goes to the VPN server.
+
+```flow
+title: A laptop opens a site through a VPN
+actors: Laptop, ISP, VPN server, Website
+1=>2: Encrypted packet for the VPN server | The provider or the Wi-Fi owner sees only the VPN server's address, the time and the volume.
+2=>3: The same packet passed on | Nobody can open it on the way.
+3->4: The packet is opened and sent to the site | The tunnel ends here. If the site uses HTTPS, TLS protects the content from here on.
+4->3: The reply arrived at the VPN server | The site sees the VPN server's IP address, not yours.
+3=>2: The reply is encrypted again | The server puts the reply into the tunnel again.
+2=>1: The reply reached the laptop | The VPN program opens it and gives it to the browser.
+```
+
+So a VPN does not remove the possibility of observation, it **moves** it to another place:
+
+| Who | Without a VPN (site on HTTPS) | With a VPN |
+|---|---|---|
+| The Wi-Fi owner, the provider | The site's name and IP | Only the VPN server's address |
+| The VPN service | Nothing | The site's name and IP |
+| The site | Your IP address | The VPN server's IP |
+
+The site will still recognize you by your account or cookie.
+
+## Checking that the tunnel works
+
+On a Linux computer with WireGuard:
+
+```bash
+$ sudo wg show
+interface: wg0
+  private key: (hidden)
+  listening port: 51820
+
+peer: (server's public key)
+  endpoint: 203.0.113.50:51820
+  allowed ips: 0.0.0.0/0
+  latest handshake: 41 seconds ago
+  transfer: 12.40 MiB received, 3.10 MiB sent
+```
+
+- `endpoint`: the VPN server's address, the only address the provider sees.
+- `latest handshake`: the key was refreshed recently, so the tunnel is alive. If this line is missing altogether, no connection was made.
+- `allowed ips: 0.0.0.0/0`: all **IPv4** traffic goes into the tunnel. There is no `::/0` line, so IPv6 traffic may go around the tunnel. This is called a *VPN leak*.
+
+If it says `10.0.0.0/8` there, only the work network goes through the tunnel (*split tunnel*). And a proxy is set for a single program:
+
+```bash
+$ curl -x http://10.0.0.5:3128 https://example.com
+```
+
+Here only the `curl` request goes through the proxy. For an HTTPS site, an ordinary proxy sees the domain name, but not the content.
+
+## VPNs get attacked too
+
+A corporate VPN server is open to the internet and serves as a door into the internal network.
+
+| Risk | Protection |
+|---|---|
+| A stolen or reused password | MFA, deleting accounts of people who left |
+| A VPN server without updates | Install fixes immediately |
+| After signing in through the VPN, everything is visible | Access only to the needed servers |
+| The VPN dropped and traffic went out openly | A *kill switch* feature |
+| A free VPN sells your history | Choose a service with a clear owner and clear rules |
+
+> **A real case.** In May 2021, attackers entered the network of the American company Colonial Pipeline through an old VPN account. The password had already leaked, and MFA was not turned on. The company shut down its fuel pipeline for several days and paid a ransom of about 4.4 million dollars.
+
+## Remember and test yourself
+
+- The VPN server becomes your new "provider": do you trust it?
+- A VPN does not protect against viruses and phishing.
+- For remote work, a VPN must always come together with MFA.
+
+```check
+Q: You turned on a VPN and signed in to your Google account. Will Google not recognize you?
+A: It will. A VPN changes only the IP address, and you introduced yourself when you signed in to the account.
+Q: An employee has split tunnel on: allowed ips = 10.0.0.0/8. In a cafe they opened an ordinary HTTP site. Will the VPN protect this traffic?
+A: No. Only the 10.x.x.x addresses go into the tunnel. The cafe's Wi-Fi owner can read HTTP traffic to a public site.
+```

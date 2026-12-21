@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const pool = require('../db');
+const { pickLang } = require('../lib/lang');
 const { optionalAuth } = require('../middleware/auth');
 const { KITS, kitFor, NOTHING } = require('../lib/kits');
 
@@ -8,7 +9,7 @@ const router = Router();
 /** GET /kits - prep kits with the signed-in learner's progress. */
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
-    const lang = req.query.lang === 'ru' ? 'ru' : 'uz';
+    const lang = pickLang(req.query);
     let mine = NOTHING;
     if (req.user) {
       const id = [req.user.id];

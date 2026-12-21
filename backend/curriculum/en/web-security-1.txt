@@ -1,0 +1,711 @@
+=== c10870280cb5281a
+What is SQL injection?
+
+=== 70a5bdeab9162e87
+## SQL injection (SQLi)
+
+**SQL injection**: a website inserts text typed by the user directly into an SQL query, and the user can "break" the logic of the query.
+
+A classic example: someone types this text into the password field:
+
+```
+' OR '1'='1
+```
+
+The logical condition is always true, so the login check is bypassed.
+
+**The right defense is parameterized queries (prepared statements):** the user's text never becomes code. It stays a value. An extra layer is input checking (validation).
+
+=== 647c6d0f4de8531d
+What is SQL injection?
+
+=== e9a79d1808648e01
+The user's text gets into the query code and "breaks" it
+
+=== a2570ba75e0f8919
+Trying passwords one after another
+
+=== 30388a58f6e8c742
+Flooding a server with a huge number of requests
+
+=== 904161736e063a8e
+Renewing a website's certificate
+
+=== 63aad9aa76b474de
+The problem with SQLi is that data (the user's text) ends up inside the code. Trying passwords one by one is brute force, and a flood of requests is DoS: those are different problems.
+
+=== 3622cfad3cdfe1fd
+What happens if you type this text into the password field of a vulnerable login form?
+
+=== f1020ae90538b6d7
+The query condition becomes always true, and the login check is bypassed
+
+=== e5cd9e488effd87f
+The account password gets updated
+
+=== 6fd34566dfaf997f
+The website design changes
+
+=== a51565813f304054
+Nothing: it's just ordinary text
+
+=== 72f0d0b9322fe77f
+This is the classic form of SQLi: '1'='1' is always true, so the "login = password" check is bypassed. The cure is not clever tricks but parameterized queries.
+
+=== 884dd86ac0dd6ae6
+What is the most reliable defense against SQL injection?
+
+=== f66465d80d527b9b
+Parameterized queries (prepared statements)
+
+=== cd4fa92690128ecd
+Make the password longer
+
+=== 295c2c61b3539f48
+Use only HTTPS
+
+=== c93befc09f3a1f58
+Use only one browser
+
+=== b529daf6ea259b63
+HTTPS protects the channel, but if the query is built unsafely on the server, SQLi remains. A password has nothing to do with this problem. The problem is on the server, so the solution is on the server too.
+
+=== d443a1ca85312a41
+Match each term with its explanation
+
+=== 2e8aa5e215077ea9
+The user's text becomes part of the query
+
+=== fabcb25642630f01
+Parameterized query
+
+=== 6b613c8aa5f80bfb
+Data is a value, not code
+
+=== a75156613fcd651c
+Input checking (validation)
+
+=== 8358291529a3d8e1
+Only allowed characters are accepted
+
+=== 9676180724364595
+SQLi is the problem (data gets into code), the parameterized query is the main solution, and validation is an additional, strengthening layer.
+
+=== 4c802f96ce25f473
+XSS basics
+
+=== bfa3b5c263dbe719
+## XSS - Cross-Site Scripting
+
+**XSS**: JavaScript entered by a user runs in other people's browsers, on behalf of the site itself.
+
+Types (in brief):
+- **Stored XSS**: the dangerous text is saved in the database (for example, a comment) and is visible to everyone.
+- **Reflected XSS**: the dangerous text arrives in a link and is immediately reflected on the page.
+
+Why is it dangerous? A `<script>` tag in a comment runs in another person's browser as if it came from the site itself, so their cookie and session can be stolen.
+
+**Defense:** escaping and sanitization: show the user's text as text, not as code.
+
+=== 0d531bc07acb766b
+What is XSS?
+
+=== 201f773b6adb0f1b
+A script entered by a user runs in other people's browsers through the site
+
+=== c2e6c0416d8b789b
+Hacking a database
+
+=== 489c9da6e76cafaa
+Sending a huge number of requests to a server
+
+=== 2587838345479948
+Recalculating passwords
+
+=== 2a33232937fb0065
+The key point of XSS is "running on behalf of the site". The script runs in someone else's browser, so it gets access to their cookie and session. SQLi lives on the server: these are different problems.
+
+=== f33a6bfae13e14d2
+A comment is stored in the database and then shown to all visitors. Which type of XSS is this?
+
+=== 896c4b12545eb0b1
+Stored XSS
+
+=== 3fedeab8ed5156fd
+Reflected XSS
+
+=== f0d7a4751de71435
+The key phrase is "stored in the database". Reflected XSS stores nothing: the text arrives in a link, is displayed, and disappears.
+
+=== 491f29e6d52e7400
+What helps protect against XSS? (choose several)
+
+=== d90df97520a26cb0
+Escaping and sanitization on output
+
+=== e6d662bcffa7121c
+Allow only permitted HTML tags (allowlist)
+
+=== 8e9748301bcd74e6
+Print the user's text directly onto the page
+
+=== fa19c9b41f90c98d
+Just make the password longer
+
+=== 253d858355e35507
+Escaping cleans code out of the text, and an allowlist lets through only the tags you need. Printing directly opens the door to XSS, and the password has nothing to do with it.
+
+=== c304fe5a214e72b0
+Short for Cross-Site Scripting (in English, three letters): ______
+
+=== fdeb284d63a7f434
+It's **XSS**. Three letters, but the risk is big: the script runs on the site itself, and the browser treats it as legitimate code of that site.
+
+=== 11d49a3e3d11039c
+## Phishing: the art of deception
+
+**Phishing** is collecting passwords, card numbers or files through a fake email, SMS or website. It is not a technical vulnerability. It is the art of convincing the victim.
+
+Red flags:
+- **Urgency:** "Your account will be closed in 24 hours!"
+- **Mismatched address:** support@g00gle-help.com
+- **Unexpected file:** hisob.pdf.exe
+- **Generic greeting:** "Dear user"
+
+**What to do:** without clicking the link, open the official website yourself and check the sender.
+
+**2FA:** even a stolen password does not lead to a break-in, because the second step blocks the attack.
+
+=== d0e84be624ca4b46
+Which address shows a sign of phishing?
+
+=== 13152328bf1e3b1e
+support@g00gle-help.com
+
+=== 44418628bd461b02
+news@telegram.org
+
+=== 51188d33bc09ff45
+no-reply@yourbank.uz
+
+=== 883c833b796cc2f5
+hello@company.com
+
+=== dae76a80b75554ed
+In the word "google" the letters "o" are replaced with zeros, and -help.com is added at the end. Google's real domain is different. The forged address alone is a warning sign.
+
+=== 0325e59901be46f2
+A bank never asks for your password by email.
+
+=== 7c073c938cda768b
+A real organization does not ask for a password in an email. It is needed only on the login page. Any email asking you to tell your password is phishing.
+
+=== bccfcd1da1fa6604
+Which signs give away a phishing email? (choose several)
+
+=== 70d0dccea1bbdcda
+Written in a hurry, with threats
+
+=== 54a88931b834ef56
+An unexpected program file (for example, .exe)
+
+=== bdf242ecb45047c7
+The address differs from the real domain
+
+=== 66e3a1bc22dc2bb4
+An official logo and nice design
+
+=== 91862c23e15b4e80
+Urgency doesn't let you think, .exe is a program, and a foreign domain shows directly who you are talking to. A logo can be pasted in by anyone, so it is not a sign of trust.
+
+=== 0a26c1d56c2741ef
+Put the actions for a suspicious email in order (the first is the most important)
+
+=== 68ee4fced445ddeb
+Don't open the link or the attachment
+
+=== b7b73c2330986e70
+Open the official website yourself and check
+
+=== 8b42acf7a297a5d8
+Delete the email or report it to the sender
+
+=== 1f74d29a181d6944
+First we remove the source of danger (a click = instant loss), then we check against the official website, and finally we delete the email. "Checking" by clicking is dangerous.
+
+=== 86ffb439f3554d68
+Input validation
+
+=== 922802df4190aa43
+## Input validation
+
+**Rule:** any data entered by a user is untrusted.
+
+Protection has two steps:
+
+- **Checking (validation)**: does the input match the expected form? Type, length, format.
+- **Encoding / sanitization**: is the input inserted safely where it is used?
+
+**Two approaches:**
+- **Allowlist:** accept only the known correct form. The most reliable.
+- **Denylist:** forbid known dangerous characters. Someone will always find a new trick.
+
+> **Security:** checking must always happen **on the server**. Checking in the browser (client side) is easy to bypass. It is only for convenience.
+
+=== e77501f9188fcbf6
+Which approach to input checking is the most reliable?
+
+=== 9b8f3561b12fcaec
+Allowlist: accept only the known correct form
+
+=== 73840aca6d7a8e0a
+Denylist: forbid dangerous characters
+
+=== b2af5a579b676d11
+Check only in the browser
+
+=== 2886d0a07011b9cc
+Don't check at all
+
+=== 1f6ce0c4fd0cae40
+An allowlist is safer: it lets through only the expected form. A denylist can't be complete, because every new trick gets around it.
+
+=== ec162503c5dcc7a3
+Checking in the browser is enough, because the user can't change it.
+
+=== a125f5e6ce2f6eb8
+Client-side checking is easy to bypass, because a request can be sent directly. Real checking happens on the server. Browser checking is only for convenience.
+
+=== d457d72e03cb82d0
+What should be controlled when checking input? (choose several)
+
+=== 7e4115e51c565a4a
+Type (number, text)
+
+=== 418144ac7045cba7
+Length
+
+=== c402702bf0cf0927
+Format (for example, email)
+
+=== 29b4a870d00a458c
+Only color
+
+=== 2e800eb89f9e382b
+Type, length and format show that the input is within expected limits. Well-checked input is also a solid base for other defenses (SQLi, XSS).
+
+=== dd74d182c641e4c7
+Validation
+
+=== 02629d7332471078
+Checking that the form is correct
+
+=== 5821fec7ee870501
+Encoding
+
+=== 8c4e873e69e31972
+Safely inserting data where it is used
+
+=== 71bf439385f67e65
+Allowlist
+
+=== 1dc997b17141502a
+Accept only the correct form
+
+=== 81ae691b38245eda
+Client-side checking
+
+=== 4075d01c05cb71c2
+Only convenience, not security
+
+=== 0ae0038487f67af1
+Validation checks the form, encoding makes insertion safe, an allowlist lets through only what is correct, and client-side checking is no guarantee of security.
+
+=== f19bc956314a418a
+CSRF: a request from another site
+
+=== e16b5d7ed93aa4d6
+## What is CSRF
+
+**CSRF (Cross-Site Request Forgery)**: sending a request on behalf of a logged-in user without their knowledge.
+
+Imagine you are logged in to your bank. Then you go to another (hostile) site. It secretly sends your bank a "transfer money" request. The browser automatically attaches the cookie, and the bank decides the request is from you.
+
+**Why it works:** the browser attaches cookies to every request by itself. The site knows who sent the request by the cookie, not by a password.
+
+**Defense:**
+- **CSRF token:** a hidden, unpredictable value; without it the request is rejected.
+- **SameSite cookie:** the cookie is attached only to requests coming from the same site.
+
+> **Security:** important actions (money, password change) must require a CSRF token.
+
+=== 4d03993a5d5d02f3
+What does an attacker rely on in CSRF?
+
+=== b5f25c3ffb196245
+The fact that the browser attaches the cookie to the request by itself
+
+=== a2fab3a29f02d88c
+Knowing the password
+
+=== 102186a737d8e738
+A slow server
+
+=== 77e049b8e6d62e2c
+The absence of HTTPS
+
+=== fa751dc888051089
+CSRF uses the fact that the browser attaches cookies automatically. The attacker doesn't know the password: the site recognized the request by the cookie.
+
+=== 87d80c44ad14cec8
+If HTTPS is used, CSRF stops completely.
+
+=== 7d5e9d9609dd0cb9
+No. HTTPS encrypts traffic, but CSRF works for another reason (the cookie is sent automatically). The CSRF token and SameSite are aimed exactly at this.
+
+=== 19f0b8bcf9065bac
+What helps protect against CSRF? (choose several)
+
+=== de2ab2668df12808
+CSRF token
+
+=== 5bdfd1a8214c6238
+SameSite cookie
+
+=== 63c801163d8ed528
+Re-confirmation for important actions
+
+=== 53de22baedff85b3
+Send all changes via GET
+
+=== 6a8d098a03cfc53f
+The token and SameSite show that the request came from the real form, and re-confirmation is an extra barrier. Moving changes to GET, on the other hand, raises the risk.
+
+=== 6e2cf53348a50f6c
+Confirms the form is genuine
+
+=== b5dced85fb9d2b42
+So the cookie doesn't come from another site
+
+=== 5ba5fc8acf487769
+A hidden request on behalf of the user
+
+=== 52b4a5ec0f433962
+Changes only through GET
+
+=== 5ba8696edc942152
+Makes the mistake even more dangerous
+
+=== 33d4f03bbbed42ce
+The token and SameSite protect the request, CSRF itself is an attack method, and making changes through GET breaks the protection.
+
+=== 7cbd8d0c3574de58
+Authentication and sessions
+
+=== 3b708edfafdf2cf6
+## Authentication and sessions
+
+**Authentication (authn)**: who are you? **Authorization (authz)**: what are you allowed to do? These are different things.
+
+**Session:** you log in once with a password, and after that the server recognizes you by a **cookie**. The password is not asked for on every request.
+
+**Risks and defense:**
+- **Session ID theft:** the ID must not be predictable. The `HttpOnly` flag hides the cookie from JavaScript.
+- **Session fixation:** the attacker imposes an ID in advance. The fix: **change the ID after login**.
+- **After logout** the session must be invalidated on the server (just deleting the cookie is not enough).
+
+> **Security:** the password must not appear in a URL or in logs; session cookies must have `HttpOnly` + `Secure`.
+
+=== c5c724c6b9d42646
+What is the difference between authentication and authorization?
+
+=== f57f04e9f53363e8
+Authn is who you are, authz is what you are allowed to do
+
+=== 3245638bfb22d093
+Authn is the password, authz is the login
+
+=== 27cc9b491cea054d
+Authz is only for administrators
+
+=== 3e6b950cbb0b87ca
+First comes authentication (confirming identity), then authorization (your rights). One does not replace the other.
+
+=== bfd60240852381b0
+On logout it is enough to delete the cookie. There is no need to invalidate the session on the server.
+
+=== c2774842b248e6cc
+Deleting the cookie works only in the browser, but a stolen session ID stays active on the server. That is why the session must be invalidated on the server too.
+
+=== 41a344c12b25d1a2
+Which measures for session security are correct? (choose several)
+
+=== 0c8135669752739d
+Set the cookie to HttpOnly and Secure
+
+=== 2eca21e50ca7405d
+Renew the session ID after login
+
+=== 2eb39fef0710c6e1
+Make the ID unpredictable
+
+=== b11dd3fd0ba3b0f9
+Pass the session ID in the URL
+
+=== b91d057839044dbb
+HttpOnly/Secure protect the cookie, changing the ID stops session fixation, and a random ID makes guessing harder. Passing the ID in the URL, on the other hand, exposes it in logs and history.
+
+=== 8c24872b62933b1e
+The cookie flag that hides the session ID from JavaScript: ______
+
+=== 71931191f16ea391
+It's HttpOnly. It makes the cookie unreadable from JavaScript, so stealing the session ID through XSS is harder.
+
+=== a30948583f58cbfe
+Broken access control (IDOR)
+
+=== 0d8ffe8d0aeb9d23
+## Broken access control (IDOR)
+
+**IDOR (Insecure Direct Object Reference)**: direct access to someone else's object.
+
+Example: your account is `?id=100`. If you change it to `101`, do you see someone else's data? If yes, the server **does not check permissions on every request**.
+
+**The main mistake:** the server accepts the ID as valid, but does not ask: "does this ID belong to you?"
+
+**Defense:**
+- Check permissions on **every** request (who is asking + what they are allowed to do).
+- Determine the owner of the object on the server, and don't trust the ID blindly.
+- The principle of least privilege.
+
+> **Security:** an ID entered by the user never replaces a permission check. An "unchecked" request is one of the most common vulnerabilities.
+
+=== 516bb4a19a6dd301
+What is the main cause of the IDOR vulnerability?
+
+=== 03daba3ea357b663
+The server does not check permissions on every request
+
+=== 379b1537ae343011
+A password that is too short
+
+=== d70b2fc617923a02
+No HTTPS
+
+=== 33328a164fed4bc4
+The database works slowly
+
+=== 0baeb44e8dac009a
+IDOR arises exactly from a lack of permission checks: the server finds the object, but does not check "does it belong to the person asking?"
+
+=== 3e67eb7d3c69ecdb
+A long, random user ID completely solves the IDOR problem.
+
+=== 5919ece76eb5a7a1
+A random ID makes guessing harder, but it is not a solution: if the link is forwarded or the ID is revealed, the problem returns. The real solution is to check permissions on every request.
+
+=== 6b085b022d7f8517
+What should be done to protect against IDOR? (choose several)
+
+=== 9f51da5c61d6451c
+Check permissions on every request
+
+=== 2a5b749073195755
+Determine the owner of the object on the server
+
+=== 9c8d111a13cfd542
+Apply least privilege
+
+=== 4ae5bf54b3caff83
+Trust the ID without checking
+
+=== c583312c6f7f341d
+Checking permissions, determining the owner on the server and least privilege together give protection. Trusting an ID without checking is exactly the cause of the vulnerability.
+
+=== f671f5a49543777b
+IDOR
+
+=== 23ee2b1681b6791e
+Access to someone else's object
+
+=== 4ec20ba804c0180a
+Permission check
+
+=== ee77dcc70e97926c
+Must be done on every request
+
+=== 5d75fa4d34835b3a
+Least privilege
+
+=== f656e8c4d34447a2
+Give only the necessary rights
+
+=== ccabe4dd0d0d39ef
+Blind trust in the ID
+
+=== e74c73dd051f12e6
+A mistake that leads to a vulnerability
+
+=== 660dfc70b6faae1e
+IDOR is an attack method, permission checks and least privilege are the defense, and blind trust in the ID is the root of the vulnerability.
+
+=== 1e45cbc8cd5e44c1
+Security headers
+
+=== 031d4ee2bb8e17fc
+## Security headers
+
+**HTTP headers** in the server's response tell the browser the protection rules.
+
+- **Content-Security-Policy (CSP):** which sources scripts and styles may be loaded from. Sharply reduces the damage from XSS.
+- **Strict-Transport-Security (HSTS):** the browser connects to the site only over HTTPS.
+- **X-Content-Type-Options: nosniff:** the browser must not "guess" the file type.
+- **X-Frame-Options / frame-ancestors:** the site cannot be opened inside someone else's `<iframe>` (protection against clickjacking).
+
+> **Security:** headers are not the only remedy, but they are a cheap and powerful layer. CSP especially is one of the most effective defenses against XSS.
+
+=== c49926d467a61c3e
+Which header is aimed at reducing the damage from XSS?
+
+=== a317358637c903cf
+Content-Security-Policy (CSP)
+
+=== b1d3f473c4802104
+X-Content-Type-Options
+
+=== f03a3ce9ab0ad0a8
+Strict-Transport-Security (HSTS)
+
+=== 6ba83d8699910039
+Content-Length
+
+=== 64616b194f86b422
+CSP restricts the sources scripts can be loaded from, so an injected foreign script often doesn't run. It is one of the strongest layers of defense against XSS.
+
+=== 6d29dcffd51447af
+Match each header with its job
+
+=== 3115498a58c30161
+CSP
+
+=== d4c5acff944efd3d
+Restricts script sources
+
+=== d2c2fd5369249338
+HSTS
+
+=== ee445910e09d0739
+Connect only over HTTPS
+
+=== 06d18ff7a6daa042
+X-Frame-Options
+
+=== b0aa9828c4ae5ad0
+Stops clickjacking
+
+=== f02bfb9b2c1f38bf
+nosniff
+
+=== 0d7515f0167f7733
+Don't guess the file type
+
+=== 89eeece0cdcb180a
+Each header does its own job: CSP restricts sources, HSTS forces HTTPS, X-Frame-Options blocks iframes, and nosniff stops type guessing.
+
+=== a1bdb334b4228a92
+Security headers directly stop SQL injection.
+
+=== 07fb5f533e7462eb
+No. Headers protect on the browser side (XSS, clickjacking, forced HTTPS). SQL injection is closed on the server, with parameterized queries.
+
+=== f58349fdaa604ba0
+What is true about security headers? (choose several)
+
+=== 18f3bbb5b4192041
+They are added to the server's response
+
+=== 93443673374cb9a2
+They tell the browser the protection rules
+
+=== dbb4dcdb69f8358d
+They reduce the risk of XSS and clickjacking
+
+=== 4dad3d53592e0a06
+They fix a bug in the server code by themselves
+
+=== 25b16bcec22d5ab0
+Headers are added to the response, tell the browser the rules and reduce a number of risks. But they do not fix a bug in the server code by themselves: the code must be written correctly.
+
+=== f4d4a386928011a2
+Check: Web security
+
+=== 26c0d344df9e0402
+## 🏆 Check
+
+Test your knowledge of web security: SQLi, XSS, input validation, CSRF, sessions, access control, security headers and phishing. Think before you answer.
+
+=== a1e8b79f90ab3936
+A programmer wrote the query like this. What is the danger?
+
+=== 434528d048923986
+The user's text is added directly to the query code
+
+=== 2f58947f389a7dce
+The code runs too slowly
+
+=== e99770e204d9ef12
+The code works with only one database
+
+=== 5496dc691fa2638a
+The code is safe, because HTTPS is used
+
+=== b9cbbbb0c3213c5c
+The text is glued to the code (concatenation), and that is the cause of SQLi. The solution: separate the input from the query and use a parameterized query. HTTPS does not solve this problem.
+
+=== 8aa2b31e63f34ca0
+Match each defense with the problem it protects against
+
+=== 4dfd09d090d8bbd5
+Parameterized queries
+
+=== 100e6c5f82d93588
+Escaping/sanitization
+
+=== ac3fdc2574907b39
+XSS: the text must not become code
+
+=== 2f8ce41b3e773dff
+2FA (two-factor authentication)
+
+=== 211978d6976f730d
+Protection when a password is stolen
+
+=== 4e688730e5adda02
+Each problem has its own remedy: SQLi needs parameters, XSS needs escaping, a stolen password needs a second factor. One does not replace the other.
+
+=== 93268159e5d2bb29
+Reflected XSS saves the dangerous text in the database and shows it to everyone.
+
+=== b6e9eaf92a5bd62d
+This is a sign of Stored XSS. Reflected stores nothing: the text arrives in a link, is shown once and disappears. Both are dangerous, but the mechanism is different.
+
+=== f88af7832d53fd63
+An extra layer that protects an account when a password is stolen (abbreviation): ______
+
+=== 5acfe51be7461af8
+It's **2FA** (a second step: SMS, an app or a key). Phishing can steal a password, but not a phone or a key, so 2FA reduces the effect of phishing.
+
+=== 9fc936d81d3933a7
+What makes a web application safer? (choose several)
+
+=== f2b5a298747d77e1
+Use parameterized queries
+
+=== d525d9aad91e9d5e
+Protect login with 2FA
+
+=== bcb58c53b5ecc15c
+Print the user's text directly into HTML
+
+=== a3a1c6545d88544b
+Parameters close off SQLi, escaping closes off XSS, and 2FA covers a stolen login. Printing directly into HTML is dangerous and cancels the protection.

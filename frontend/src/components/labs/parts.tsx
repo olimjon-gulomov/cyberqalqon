@@ -1,15 +1,16 @@
 'use client';
 import type { ReactNode } from 'react';
+import type { Lang } from '@/lib/i18n';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 
-export type LabLang = 'uz' | 'ru';
+export type LabLang = Lang;
 export interface LabProps {
   lang: LabLang;
   /** Called once every task in the lab is done. */
   onSolved: () => void;
 }
 /** Picks the text for the current language. Lab copy lives next to its lab. */
-export const pick = (lang: LabLang) => (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+export const pick = (lang: LabLang) => (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
 
 /** The lab's tasks with live ticks. */
 export function Tasks({ items, label }: { label: string; items: { text: ReactNode; done: boolean }[] }) {

@@ -1,0 +1,585 @@
+=== 008aeef20dd83d4c
+What is cybersecurity?
+
+=== 3b1ff9a81409d3e6
+## What is cybersecurity?
+
+Cybersecurity is the art of protecting data from unauthorized access, theft and damage.
+
+It is not only about "fighting hackers". Cybersecurity is:
+
+- **Protection** - preventing data theft
+- **Detection** - quickly spotting an attack in progress
+- **Recovery** - getting back to work after an attack
+
+> **Important:** security is not a product you buy once. It is an ongoing process, and 100% security does not exist. The goal is to reduce risk to an acceptable level.
+
+=== 1cc7546611f92b04
+What is the main goal of cybersecurity?
+
+=== c90c3d1fe81297c6
+Make the computer faster
+
+=== 8ebf69246e535790
+Protect data
+
+=== e0f4073f8c4ecb46
+Write a new app
+
+=== 138eb4e3609a0970
+Open access to the internet
+
+=== fbad06208acbc762
+Cybersecurity is about protecting data. Speeding things up is the administrator's job, and development is the programmer's job.
+
+=== 74948549ae1e8be3
+Cybersecurity is only needed by large companies.
+
+=== 65eb95d3bcfa9830
+Everyone has accounts, a phone and data. A thief does not choose by size: personal accounts are targets too.
+
+=== 7b2c1f59d3dc3ad3
+What is part of cybersecurity? (choose several)
+
+=== cd784718342a908c
+Detecting attacks
+
+=== 6a8d383ac3f9a61a
+Training users
+
+=== 4e2cb9350f75bd5f
+Making the WiFi password simpler
+
+=== 1e97f2a5602e9a24
+Detection, protection and training people are all part of security. A simple WiFi password creates a weakness.
+
+=== e7952d75df183209
+When an attacker tries to get access without permission, it is called an ______ (in English)
+
+=== f30090dd88e3e143
+In English it is **attack**. In security, an attack is a deliberate, unauthorized action.
+
+=== 9fc45adea1dd2f77
+The CIA triad
+
+=== 631c70120ee60621
+## The CIA triad
+
+Cybersecurity has three pillars. Their first letters spell **CIA**, and this is no accident:
+
+| Letter | Concept | Question |
+|---|---|---|
+| **C** - Confidentiality | Confidentiality | Who is allowed to see it? |
+| **I** - Integrity | Integrity | Has the data been changed? |
+| **A** - Availability | Availability | Is the system working right now? |
+
+Breaking any one of the three is a security breach. An unavailable system, a stolen password and a corrupted file are all the same kind of problem.
+
+=== 620e81d86541aa49
+A password was stolen and someone logged in to another person's account. What was violated?
+
+=== e3235a9453727a14
+Confidentiality
+
+=== 207a27a91fd8ae93
+Availability
+
+=== 16ffda7654868726
+Integrity
+
+=== 308693292dd8da59
+Nothing
+
+=== 52c89b1c1b3ea570
+Confidentiality means "only authorized people see it". A stranger got in, so exactly this was violated.
+
+=== 637e8c358d71417b
+A server is under attack and the website does not open. What was violated?
+
+=== 36f14413bf0a72bb
+Confidentiality
+
+=== 826f4222e5245a9b
+Integrity
+
+=== eb910e4c2b43f75d
+Availability
+
+=== 55f4899b8ee52aed
+Confidentiality and integrity
+
+=== dff93f726c1906be
+Availability: the system must work right now. The site is unavailable, so exactly this was violated.
+
+=== d903170af93e08fe
+Match each concept with its question
+
+=== 101757bf5d842705
+Who can see it?
+
+=== c6547dd32aed2543
+Has it been changed?
+
+=== d941614d894c3e73
+Is it working now?
+
+=== 66a146304a39162f
+Three questions, three pillars: who sees it (C), whether it was changed (I), whether it works (A).
+
+=== edaf14da991904c6
+If a file is damaged (changed), Integrity is violated.
+
+=== ed6e062299c25d45
+Integrity means data must be kept unchanged. Even a small edit breaks it.
+
+=== 1ccf3f5b228f5eb1
+Threat, vulnerability and risk
+
+=== 297afec0a8278807
+## Three terms: do not mix them up
+
+They sound alike, but they are different things:
+
+- **Threat** - something that can cause harm. For example, a hacker or ransomware.
+- **Vulnerability** - a weak spot that a threat uses. For example, outdated software or the password "123456".
+- **Risk** - the likelihood that a threat will use a vulnerability and cause damage.
+
+```
+Threat + Vulnerability = Risk
+```
+
+Once a vulnerability is closed, the risk drops sharply. That is why updates are not an "annoyance" but protection.
+
+=== 6e202cd64c39549f
+Match the term with its definition
+
+=== 850935ca619e5508
+Threat
+
+=== f0a3f55502fc467b
+Something that can cause harm
+
+=== bbd3728ef3dbcf48
+Vulnerability
+
+=== cfd132e5abdbddf6
+A weak spot that gets exploited
+
+=== 5a8f23f567cd8706
+Risk
+
+=== 3e2835aef7073910
+The likelihood of damage
+
+=== 32fa940a507af4ac
+A threat is the force, a vulnerability is the hole, and risk is the combination of the two.
+
+=== f16cc8efef6d44aa
+A company has an old server with no updates. What is this?
+
+=== 9b6f04498385e5a3
+It is not a vulnerability, it is protection
+
+=== e72f9a4e56597fc6
+An old server is a weak spot. A threat (for example, a hacker) can use it.
+
+=== 5a5a02ea841c513e
+Even after a vulnerability is closed, the risk does not always disappear completely.
+
+=== cf34a22fcb1f3319
+True: new vulnerabilities appear, and the human factor remains. Security is a process.
+
+=== ad8f798b3e15f587
+What helps reduce risk? (choose several)
+
+=== 4d8e1927d490bdb7
+Update software
+
+=== 77bb1306b7bb9693
+Use strong passwords
+
+=== 6cc3e30c7230e592
+Back up your data
+
+=== faf87ae4c5c4487b
+Use one password for everything
+
+=== baa77a28d1572cff
+Updates close vulnerabilities, passwords protect the login, and backups reduce losses during an incident.
+
+=== 8011255a2afb342b
+Malware basics
+
+=== abacbac43c091f3a
+## Malware: malicious software
+
+**Malware** (malicious software) is a program created to cause harm. The main types:
+
+| Type | Key feature |
+|---|---|
+| **Virus** | "Attaches" to another file and spreads when it runs |
+| **Worm** | Spreads by itself across the network, with no human involved |
+| **Trojan** | Arrives disguised as a useful program |
+| **Ransomware** | Encrypts files and demands money |
+
+> **Main rule:** backups are the most reliable protection against ransomware.
+
+=== 44b3e1b6d46dc4a7
+Which malware encrypts files and demands a ransom?
+
+=== 1d20a3d2819b9d8f
+Trojan
+
+=== 4b67173bd6c236f3
+Ransomware
+
+=== e4f81994fed009c2
+Cookie
+
+=== 5d002c2372177fe4
+Ransomware encrypts files and demands a ransom. A firewall is a protection tool, and a cookie is browser data.
+
+=== 85e1b2836ce580ae
+Match each type of malware with its feature
+
+=== 10e7006889348fe5
+Virus
+
+=== afbf029b9aa2e50c
+Attaches to a file
+
+=== 76b849f460640bc7
+Worm
+
+=== 0c0abc15903d77c8
+Spreads by itself across the network
+
+=== 1543752e5e2fe4b2
+Disguised as a useful program
+
+=== 92c4aba017120f70
+A virus attaches, a worm travels on its own, a trojan disguises itself.
+
+=== c81ea872492145d4
+A worm does not need a person to open a file.
+
+=== 386b88b6ef11b400
+Yes: a worm finds weaknesses in the network and spreads without a person. That is why it is more dangerous than a virus.
+
+=== 5db833dd9a7c833c
+What is the most reliable way to recover after a ransomware attack?
+
+=== dbc00620b127e70c
+Pay
+
+=== 718552e21e4b3c7f
+Restart the computer
+
+=== 1c94d4a952922f84
+Restore from a backup
+
+=== 5a69d7cd668a0800
+Change the password
+
+=== 91a87f6e527576c4
+Paying a ransom does not guarantee you get anything back (often the files are not returned). The reliable path is a backup. That is why backups are made regularly.
+
+=== a4b23712879694c5
+Passwords and MFA
+
+=== 2d331e9926a5a896
+## Passwords and MFA
+
+A password is the most common protection, so it is also the most common target.
+
+- **Length matters more than complexity:** "i-love-my-cat-2026" is stronger than "P@ss1".
+- **A separate password for each site:** a leak on one site opens access to others too (credential stuffing).
+- **Password manager:** you do not need to remember everything, just one master password.
+
+**MFA (multi-factor authentication)**: a password alone is not enough, you need a second step (an SMS code, an app code, a hardware key). Even if the password is stolen, the second step stops the attacker.
+
+> **Security:** password + MFA is the most effective protection. Even a perfect password is useless if it leaks even once.
+
+=== 21220cc60db4a245
+Which of these passwords is the strongest?
+
+=== 2b6b107dbf325e21
+i-love-my-cat-2026
+
+=== 7d7deaa2f516ac94
+P@ss1
+
+=== f415df421177820c
+parol
+
+=== e6b09193f260df1b
+A long phrase (passphrase) is stronger than a short complex password: it is harder to guess and easy to remember. Length gives the biggest gain.
+
+=== 8265ce625df1b7b1
+One long password on several sites is safe because it is long.
+
+=== 4c8f833565f2de46
+If one site leaks, the attacker will try the same password on other sites (credential stuffing). That is why each site needs its own password.
+
+=== f08a47597ddd39a8
+What is true about MFA? (choose several)
+
+=== 3c2afe7effb9a086
+Adds a second step to the password
+
+=== 26ae7a37c5e3c98c
+Protects even if the password was stolen
+
+=== 1c8ddbda4b31b545
+Completely replaces the password
+
+=== 47871bfa3781dd2b
+Can be an SMS, an app or a hardware key
+
+=== 86f914b5ce5bff5b
+MFA adds a second step on top of the password: if the first factor is compromised, the second one stops the attack. It does not replace the password, it strengthens it.
+
+=== eb0eccccab745940
+Match the term with its meaning
+
+=== b27960e1cce6aa97
+A second step of protection
+
+=== 575100b1ef9adfb3
+Password manager
+
+=== 4c733afe1f6e6ecb
+Stores all passwords safely
+
+=== 4e7c0cba871c6539
+Credential stuffing
+
+=== 397b2acdd0d0bf3e
+Trying a leaked password on other sites
+
+=== d85dffc12655d2e7
+Brute force
+
+=== 053fcb120a0a419f
+Guessing a password by trying every option
+
+=== 05972226f38a61dd
+MFA is a layer of protection, a manager is a memory helper, and credential stuffing and brute force are attack methods. Each has its own place.
+
+=== 1b31f650b1751584
+Backups and data protection
+
+=== 22fdc03bb44c8a29
+## Backups and data protection
+
+A **backup** is a copy of data that remains even if the original is lost.
+
+**The 3-2-1 rule:**
+- **3** - at least three copies (the original + two backups)
+- **2** - on two different media (for example, a computer and an external drive)
+- **1** - one copy in another place (the cloud or off-site)
+
+**When encryption is needed:**
+- **In transit** - when data is sent over a network (HTTPS, VPN).
+- **At rest** - when data sits on a disk (an encrypted disk, a protected file).
+
+> **Security:** the most reliable protection against ransomware is a **tested** backup. To be sure the copy exists, try restoring from it in advance.
+
+=== 9e4128ae372ef143
+What does the 1 mean in the 3-2-1 rule?
+
+=== db5e7cf80f1e7fce
+At least one copy is kept in another place
+
+=== f7ed3f79f0219c2f
+One copy is enough
+
+=== c6adb0cc1b19681d
+The backup is made once a day
+
+=== e5625741413ed7b3
+One password is enough
+
+=== 1cf914304515a02b
+1 means at least one copy must be in another place (the cloud or another building). Then a fire or a theft will not destroy all the copies at once.
+
+=== 15ce9d590ae01a84
+Put the data recovery steps in order (first is the very first step)
+
+=== 2f0b161c919e14dc
+The damage is assessed
+
+=== cc87fa0eb07cb320
+A clean (uninfected) copy is chosen
+
+=== 799c25fab0d0200c
+The files are restored
+
+=== f9300f605a57e993
+The system is checked to make sure it is fine
+
+=== d846a17dc329f7f8
+First you assess the scale of the damage, then choose a clean copy, restore the files and finally check that the system is fine, so the infection does not come back.
+
+=== acfce9a7953b6509
+It is enough that a backup exists: there is no need to test the restore.
+
+=== 1ac96c76d229cab1
+An untested backup is an unreliable backup. Damaged or incomplete copies are common, so it is worth trying the restore in advance.
+
+=== 4cd45cde0504f775
+What helps protect data? (choose several)
+
+=== 2f8d074664648e7d
+Encryption in transit (HTTPS, VPN)
+
+=== 0ff1f8e1f4f96aa8
+Storing data on disk in encrypted form
+
+=== c1e0435b9b8a9f61
+A regular and tested backup
+
+=== 9e48965e66bf9078
+Putting all files in an open shared folder
+
+=== 427fec4aa5c84cab
+Encryption in transit and on disk keeps data confidential, and a backup protects against loss. An open shared folder, on the contrary, creates risk.
+
+=== 84402d5e153d2e71
+Common types of attacks
+
+=== 759c01c9e07b19e8
+## The main families of attacks
+
+Attacks come in different ways. The most common are:
+
+| Attack | Goal |
+|---|---|
+| **Phishing** | Trick a person into giving up data |
+| **Brute force** | Guess a password by trying every option |
+| **DoS / DDoS** | Stop a service from working |
+| **MITM** | Get in the middle of a channel and eavesdrop |
+| **Zero-day** | Exploit a vulnerability that is not yet fixed |
+
+Many attacks start through a **person**, the weakest link. Even strong technology falls apart because of one click on the wrong link.
+
+> **Security:** DDoS hits availability (A), while MITM and phishing hit confidentiality (C). Different attacks need different defenses.
+
+=== c9ffd313a4b19536
+Which attack stops a service and makes it unavailable to users?
+
+=== 4e22c23b7a49597c
+DoS / DDoS
+
+=== 3e9e68a2f267f45f
+Phishing
+
+=== dd96994d01e723dd
+Backup
+
+=== 74cc6181a689beb0
+DoS/DDoS floods a service with requests and stops it. It is an attack on availability. Phishing and brute force have other goals.
+
+=== 7dce7d2828e1b8c3
+Match the attack with its description
+
+=== bc1e39d1371e43d9
+Tricking someone into handing over data
+
+=== 2a8baf4f2950c936
+MITM
+
+=== dd9a98b9ec51db1f
+Eavesdropping in the middle of a channel
+
+=== 2e1d2664ee8a7e7a
+Zero-day
+
+=== 4d2f5a53b6370dc0
+A vulnerability that is not yet fixed
+
+=== 3f5ffd0702fea73f
+Each term means a different attack method: deception, trial and error, eavesdropping and the use of a fresh vulnerability.
+
+=== 940ac4aa0be48b91
+What helps protect against MITM? (choose several)
+
+=== 1552a4decf9e4dff
+Use HTTPS/TLS
+
+=== b45ed061db55d239
+Do not enter sensitive data on open Wi-Fi
+
+=== 336f445520bf374a
+Use a VPN
+
+=== 0896f102f18b5d3d
+One password for all sites
+
+=== a27f6d75cb14b3fa
+TLS encrypts the channel, caution on open Wi-Fi and a VPN hide the traffic. One shared password, on the contrary, makes a stolen password useful everywhere.
+
+=== 23f5d27d1b451788
+Many attacks start not with a technical vulnerability but with a human mistake.
+
+=== 32b0432dc47ec844
+True: phishing and social engineering target exactly the person. That is why staff training is one of the most effective defenses.
+
+=== 46342f83cfdd2ec2
+Check: Basics
+
+=== 966869cb5d5fac53
+## 🏆 Check
+
+Test your knowledge of the basics: CIA, threats, malware, passwords, backups and attack types. Answer carefully.
+
+=== 248767e70fa8059a
+A company says: "Let all the data be open on the internet." What is violated?
+
+=== c37025d39467c6c0
+Everything open means no confidentiality. Data must be only for authorized people.
+
+=== fe12f558e500403c
+What are the features of a strong password? (choose several)
+
+=== 26aff01934bd7f02
+At least 12 characters
+
+=== 05adb3e150f3197e
+A mix of letters, digits and symbols
+
+=== da7d0c59cf9b1417
+The same as on other sites
+
+=== 4b6aeadc7bc5598c
+Hard to guess
+
+=== a51e6fb837f84ee8
+A long, complex and unguessable password is a good one. But the main thing is a separate password for each site.
+
+=== 86441497235589c4
+After a vulnerability is closed, you can forget about security.
+
+=== 845dd5da802ac1b8
+Security is a process. New threats and vulnerabilities appear every day.
+
+=== 77c4e6c5ee9f4891
+The first letters of the three pillars: confidentiality, integrity and ______ (the letter, in English)
+
+=== 0408dd85c544c917
+A means Availability. Together they form the CIA triad.
+
+=== c23f3ae6ee8ffbe4
+Put the ransomware defense steps in order (first is the most important)
+
+=== 72eb79fdf3dff4b3
+Make regular backups
+
+=== c5207e438a7af165
+Update the system and software
+
+=== 0a2e7296b7c53af4
+Run security training
+
+=== ed3061630ada723c
+Backups come first (they guarantee recovery), then updates (they prevent the attack), then training (it works against phishing).

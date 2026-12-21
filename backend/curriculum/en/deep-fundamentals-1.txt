@@ -1,0 +1,415 @@
+=== dc2107ba2f832e41
+## One computer, five layers
+
+Protection is not one tall wall. Every tool fails sometime, so protection is built in layers. This approach is called **defense in depth**. Let's take an accountant's computer in a small firm and open the layers one by one.
+
+```stack
+title: What protects the accountant's computer
+Person | An employee who recognizes a suspicious email | A scammer's email reaches the person first. If they recognize it and know who to tell, the attack ends here.
+Login | A password and a second confirmation | Even with a stolen password, nobody can get into the account without the second confirmation.
+Device | An updated system and antivirus | Known vulnerabilities are closed, and known malicious files do not run.
+Network | A firewall and segmentation | Even if one computer is infected, it has no direct path to the server and the cash register.
+Data | Encryption and a backup | The last layer: a stolen disk cannot be read, and a lost file is brought back from the copy.
+```
+
+## What an attack looks like in a log
+
+To detect an attack, someone (or some program) has to read the log. Here are three lines from the login log of a Linux server (an example):
+
+```
+Mar 14 02:11:07 web1 sshd[2114]: Failed password for root from 203.0.113.45 port 51122 ssh2
+Mar 14 02:11:09 web1 sshd[2114]: Failed password for root from 203.0.113.45 port 51122 ssh2
+Mar 14 02:16:40 web1 sshd[2390]: Accepted password for ali from 203.0.113.45 port 51544 ssh2
+```
+
+- `02:11` - the middle of the night, outside working hours.
+- `Failed password for root` - someone is guessing the administrator's password.
+- `Accepted password for ali` - five minutes later, someone logged in as Ali **from the same address**.
+
+The first two lines are normal background noise: bots check every server on the internet around the clock. The third line is already an incident. Ali's account must be blocked immediately, and you need to find out what was done after the login.
+
+## The signal was there, the reaction was not
+
+> **A real case.** At the end of 2013, data from about 40 million bank cards was stolen from the American retail chain Target. The attackers got into the network with the login and password of a contractor who maintained the refrigeration systems. The security system warned about malware, but nobody reacted in time.
+
+Two conclusions follow. First: a partner's weak password is your problem too. Second: if nobody reads the warnings, even the most expensive system will not help.
+
+## Do it today and check yourself
+
+| Task | A 10-minute step |
+|---|---|
+| Protection | Turn on two-step verification in your email and Telegram |
+| Detection | Open Telegram Settings → Devices and end any unfamiliar sessions |
+| Recovery | Copy your important photos and documents to an external drive |
+
+```check
+Q: The log has 500 failed logins and one successful one, all from one address. Which line matters more?
+A: The successful login. 500 errors alone are not yet damage, but a success after them means the password was guessed.
+Q: A firm has antivirus, but nobody reads its warnings. What is missing?
+A: Detection and response. You need a responsible person and a clear procedure: who watches, who they report to, what they shut down.
+```
+
+=== 36867ea8aeb497f1
+## One clinic, three different troubles
+
+Imagine a patient database. It can be harmed in three ways, and each has its own remedy.
+
+```stack
+title: The clinic database under three questions
+Confidentiality (C) | Only the patient and the doctor see a test result | If broken: the database ends up with strangers. Protection: access rights, encryption, MFA.
+Integrity (I) | A blood type record cannot change unnoticed | If broken: the doctor treats using wrong data. Protection: hash, digital signature, change log.
+Availability (A) | The doctor on duty can open a chart right now | If broken: the server is down and appointments stop. Protection: backup server, backup, DDoS filter.
+```
+
+One incident can hit several pillars at once. For example, ransomware encrypts files (A), and before that it often steals them too (C).
+
+## Check integrity by hand
+
+A **hash** is a short fingerprint of a file. If even one character in the file changes, the fingerprint becomes completely different. Here, between the first and second check, someone replaced `1` with `9`:
+
+```bash
+$ cat tolov.txt
+summa=100000
+$ shasum -a 256 tolov.txt
+041e23b0420ccc4f6c694c9ff9086f8184af9cfdc1b19abbeae0fe987186ede2  tolov.txt
+
+$ cat tolov.txt
+summa=900000
+$ shasum -a 256 tolov.txt
+7b6032639bce8234ad2489257d68cf3329a1ad8851d31d7b05e7457da91c5a24  tolov.txt
+```
+
+The file size is the same (13 bytes), and so is the name. But the hash immediately gives away the swap. On Linux this command is called `sha256sum`. Note that a hash hides nothing, it only shows that the file changed.
+
+## Three pillars, three real cases
+
+| Pillar | Case | What happened |
+|---|---|---|
+| C | Equifax, 2017 | Personal data of about 147 million people was stolen |
+| I | Stuxnet, discovered in 2010 | It changed the speed of centrifuges at a plant while showing the operator normal values |
+| A | WannaCry, 2017 | Computers in UK hospitals stopped working, and appointments were cancelled |
+
+The pillars can also get in each other's way. Put a separate password on every file and confidentiality grows, but in an emergency the doctor cannot open the chart. So you first decide what matters most for the system: in a bank transfer it is integrity, in an ambulance phone number it is availability.
+
+## Check yourself
+
+- Heard about an incident? Ask three questions: who saw it, what changed, what stopped working?
+- Encryption is responsible for confidentiality. It will not bring back a deleted file.
+- A backup restores availability, but it will not make stolen data secret again.
+
+```check
+Q: A student changed their grade of 3 to a 5 in the electronic gradebook. What was violated and what will give them away?
+A: Integrity. The change log will give them away, which records who changed the grade and when, or a comparison with an old copy.
+Q: After 3 wrong passwords the site blocks the account for a day. What is bad about this rule?
+A: An outsider can enter wrong passwords on purpose and leave the owner without an account. Protecting confidentiality hits availability, so usually a short delay is used instead.
+```
+
+=== a73bba320fdf0e5a
+## How risk is assessed
+
+You cannot fix everything at once, so you need a queue. The simplest method is **likelihood × damage**, each rated from 1 to 5. An example for a small online store:
+
+| Situation | Likelihood | Damage | Risk |
+|---|---|---|---|
+| The administrator password is `admin123` | 5 | 5 | **25** |
+| A website module has not been updated for a year | 4 | 4 | **16** |
+| A laptop with an encrypted disk is lost | 2 | 2 | **4** |
+
+You start with the row scoring 25. This is not an exact measurement but a way to set priorities. For each risk there are four answers: **reduce** it (update), **avoid** it (turn off an unneeded server), **transfer** it (insurance) or knowingly **accept** it. What remains after the measures taken is called **residual risk**.
+
+## The race after a discovery
+
+```flow
+title: What starts on the day an update is released
+actors: Researcher, Program author, Attacker, Your server
+1=>2: Private vulnerability report | An honest researcher first writes to the program's author and gives time to fix it.
+2->4: An update is released | The vulnerability is published under a CVE number. Now everyone knows about it.
+2->3: The attacker sees the patch too | By comparing the old and new versions, they can work out what exactly was fixed.
+3x>4: Searching for old versions | Bots scan the internet and collect servers that are not updated. Sometimes a few hours is enough.
+4=>4: The update is installed | The attack no longer works. Whoever gets there first wins.
+```
+
+## How to read a CVE entry
+
+A **CVE** is the number of a publicly known vulnerability, and **CVSS** is a rating of its severity (from 0 to 10). Here is the famous Log4Shell:
+
+```
+CVE-2021-44228 (Log4Shell)
+Product: Apache Log4j 2, versions 2.0-beta9 to 2.14.1
+CVSS:    10.0 Critical
+Vector:  CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
+```
+
+- `AV:N` - the attack is remote, over the network.
+- `AC:L` - no special conditions are needed.
+- `PR:N` and `UI:N` - no account and no click from anyone is needed.
+- `S:C` - the damage goes beyond a single program.
+- `C:H/I:H/A:H` - all three CIA pillars suffer badly.
+
+An important difference: CVSS tells you how severe a vulnerability is, **not what your risk is**. If a firm does not use Log4j at all, those 10 points do not threaten it.
+
+## The price of a late update
+
+> **A real case.** In March 2017 an update was released for Apache Struts (CVE-2017-5638). The credit bureau Equifax did not install it on one of its websites. In May the attackers got in through exactly that site and took the data of about 147 million people. By then the fix had been ready for two months.
+
+The practical lesson: make a list of everything you use. Whatever is not on the list, nobody will update.
+
+```check
+Q: A scanner found two vulnerabilities: 9.8 on a test server with no internet access and 7.5 on a customer-facing website. Which do you start with?
+A: Usually the customer-facing website. Anyone can reach it, and the damage is bigger, so the risk is higher. The CVSS score is only one factor.
+Q: An update came out a month ago but you did not install it. Why has the danger grown instead of shrinking?
+A: In that time the patch has been studied, ready-made attack tools have appeared, and bots are already looking for old versions.
+```
+
+=== 2b25f21c128f5acc
+## The timeline of a ransomware attack
+
+Encrypting files is not the start of an attack but its finale. By then the attacker may have been moving around the network for several days. In the example below the days are illustrative, but the order is usually just like this.
+
+```flow
+title: From one email to an encrypted server
+actors: Attacker, Employee, Computer, File server, Offline copy
+1x>2: Day 1: an "invoice" archive | The email comes in the name of a partner. The archive holds not a document but a program.
+2->3: Opened the file | Nothing seems to happen on the screen, but the malware is already running.
+3x>1: Contact with an outside server | The program waits for commands. Regular connections to an unfamiliar address are the first chance to spot the attack.
+1x>4: Days 2-6: copying documents | The attacker collects passwords, moves to the server and copies the files to themselves.
+1x>4: Day 7: encryption | First the backups on the network are deleted, then all the files are encrypted. This is often done at night or on a day off.
+5=>4: Restoring from the offline copy | The attacker could not reach the copy disconnected from the network. The firm keeps working without paying a ransom.
+```
+
+## Signs and the first minutes
+
+```
+$ ls hujjatlar/
+byudjet.xlsx.locked
+shartnoma.docx.locked
+README_TO_RESTORE.txt
+```
+
+An unfamiliar extension has been added to the file names, and next to them lies a text demanding money. If you see this, act in order:
+
+1. Disconnect the network: unplug the cable, turn off Wi-Fi.
+2. If possible, do not turn off the computer itself. Traces needed for the investigation remain in memory.
+3. Photograph the screen with your phone and call the IT department.
+4. **Do not connect** the backup disk to this computer, or it will be encrypted too.
+
+## Two epidemics in one year
+
+| | WannaCry | NotPetya |
+|---|---|---|
+| Date | 12 May 2017 | 27 June 2017 |
+| How it got in | Through an SMB vulnerability in Windows | Through an update of the Ukrainian accounting program M.E.Doc |
+| Who was hit | About 150 countries, including UK hospitals | Maersk and other large companies |
+| Lesson | The update had been out since March, but many did not install it | Paying was pointless: the files could not be restored |
+
+Both programs were a worm **and** an encryptor. In real life the types mix and do not separate as cleanly as in the table.
+
+## Your phone is a target too
+
+A message arrives in Telegram: "wedding invitation" or "is this you in the photo?" with an `.apk` file. A photo is never an APK: it is a program for Android. It asks for access to SMS and forwards your bank codes to the scammer. Install apps only from Google Play or the App Store, and if an unexpected file was sent by someone you know, call them: their account may have been stolen.
+
+## Malware from the inside
+
+Infiltration, execution, persistence and damage: each stage comes alive in the diagram. Then learn the kinds by their behavior.
+
+```lab
+malware
+```
+
+```check
+Q: The files are encrypted, and the backup was on a disk that is always connected to the server. Why might it not help?
+A: The attacker sees a connected disk too and will delete or encrypt it first. At least one copy must be disconnected.
+Q: You restored the system from a backup but did not find out how the attacker got in. What can happen?
+A: They will get in again by the same route or with a stolen password. First you close the way in and change the passwords.
+```
+
+=== c791f5a3bb297034
+## How long a password will last
+
+Imagine this: a website's database was stolen, the passwords were stored as a fast hash, and the attacker checks 10 billion guesses per second. That speed is realistic even for a single powerful graphics card.
+
+| Password | Number of options | Full brute force |
+|---|---|---|
+| 8 random lowercase letters | 209 billion | 21 seconds |
+| 8 random characters (letters, digits, symbols) | 6.6 × 10¹⁵ | About 8 days |
+| 6 random words from a list of 7776 words | 2.2 × 10²³ | 700,000 years |
+
+The table is true only for **random** passwords. `P@ssw0rd`, `Toshkent2026` or a child's name with a birth year are already in ready-made dictionaries and will be checked in the first few seconds.
+
+Make the password longer and watch how the rating changes. Type not your real password but a made-up one.
+
+```lab
+password
+```
+
+## Where the second step stops an attack
+
+```flow
+title: An account protected by a login code
+actors: You, Site, Code app, Attacker
+1=>2: Login and password | The first factor: something you know. The site compares the password with the hash.
+2->1: Enter the code | The password is right, but the door is still closed.
+3->1: 482 913 | The second factor: something you have. The app calculates a code from a secret key and the current time, and it changes every 30 seconds.
+1=>2: 482 913 | The site calculates the code with the same key and compares. The login is open.
+4x>2: A stolen valid password | The attacker found the password in a database leaked from another site.
+2->4: Enter the code | They do not have the app. The attack stops here.
+```
+
+## Second steps are not all equal
+
+| Method | Advantage | Weak spot |
+|---|---|---|
+| SMS code | Works on any phone | The code can be tricked out of you, and the SIM card can be reissued to someone else |
+| App code | Works without internet too | You can type it yourself into a fake website |
+| Push confirmation | A single tap is enough | Tired of a flood of requests, people tap "Yes" |
+| Passkey or hardware key | Tied to the domain, will not work on a fake site | You need a spare in case of loss |
+
+> **A real case.** In September 2022 an attacker got into Uber's network with a contractor's stolen password. Request after request for confirmation came to the contractor's phone, and in the end they accepted one. Always answer "No" to a request you did not make, and change your password.
+
+Do it today: in Telegram open Settings → Privacy and set a cloud password (two-step authentication). Without it, a single code is enough to log in to your account. And write the recovery codes down on paper.
+
+## Check yourself
+
+- The main password is the one for your email: through it, the passwords of your other accounts are reset.
+- A manager offers a password only on the right domain. If there is no suggestion, look at the website address.
+
+## The second factor at work
+
+Why will an account survive even if the password is stolen? Follow the attacker's path and see where they can be stopped.
+
+```lab
+twofa
+```
+
+```check
+Q: A login code arrived on your phone that you did not request. What does it mean?
+A: Someone is trying to log in with your number or password. Do not tell anyone the code, open the site yourself and change your password.
+Q: Why will a passkey not work on a fake site, while an app code can help the attacker?
+A: The browser gives a passkey only to the domain where it was created. A code, however, is typed by a person, and a fake page can pass it straight to the real site.
+```
+
+=== 4b7c246f5eb3cdb5
+## The 3-2-1 rule using one folder as an example
+
+A photo studio has a 200 GB folder of client photos. In practice the rule looks like this:
+
+```stack
+title: Three copies of one folder
+Original | The working folder on the studio computer | It changes every day. Accidental deletion, a disk failure and a virus hit here first.
+Second copy | An external drive connected once a week | A different medium. After copying, the drive is unplugged, so ransomware cannot reach it.
+Third copy | In the cloud, encrypted before upload | A different place. The photos survive even a fire or a theft at the studio. And because of the encryption, even the cloud service itself cannot see them.
+```
+
+Keep the encryption key separately too. If it was only on the burned computer, the cloud copy can no longer be opened.
+
+## Syncing is not a backup
+
+A Google Drive or Yandex Disk folder keeps files in the same state everywhere. Delete a file on your side and it disappears from the cloud too.
+
+| What happened | Synced folder | Disconnected drive | Cloud copy with versions |
+|---|---|---|---|
+| The disk broke | Will save you | Will save you | Will save you |
+| A file was deleted a month ago | Usually not | If the copy was made earlier | If the version is still stored |
+| Ransomware encrypted the files | The encrypted copies spread too | Will save you | The old version will save you |
+| A fire in the office | Will save you | If it is kept somewhere else | Will save you |
+
+The plan is set by two questions. How much work are you ready to lose (**RPO**)? If it is one day, you need a copy every day. How long can recovery take (**RTO**)? 200 GB over a slow internet connection can take a whole day to download.
+
+## Make a copy and restore it
+
+```bash
+$ tar -czf hujjatlar.tar.gz hujjatlar/
+$ shasum -a 256 hujjatlar.tar.gz > hujjatlar.sha256
+$ shasum -a 256 -c hujjatlar.sha256
+hujjatlar.tar.gz: OK
+$ mkdir sinov && tar -xzf hujjatlar.tar.gz -C sinov
+$ diff -r hujjatlar sinov/hujjatlar
+$
+```
+
+- `tar -czf` - packs the folder into one compressed archive.
+- `shasum ... > hujjatlar.sha256` - writes down the archive's hash.
+- `shasum -c` - calculates the hash again. `OK` means the archive is not damaged.
+- `diff -r` - compares the restored folder with the original. **If there is no output, there are no differences.**
+
+Repeat this check every three months.
+
+## The day when none of the five methods worked
+
+> **A real case.** On 31 January 2017 a GitLab engineer by mistake deleted the database folder on the production server instead of the backup one. It turned out that none of the five backup methods worked reliably. What saved them was a copy that had been made by hand by chance six hours earlier, and the changes from those six hours were lost. The company published an open report.
+
+```check
+Q: A firm copies its data every night to one external drive, and it is always connected. Find two weaknesses.
+A: Ransomware will encrypt the connected drive too. In a fire or a theft it will be lost together with the original. You need a disconnectable copy and a copy in another place.
+Q: The copy is made at midnight, and the server broke at 16:00. What is lost?
+A: Sixteen hours of work since midnight. If that is a lot, copies must be made more often, that is, the RPO must be reduced.
+```
+
+=== 39599309e41a1cbf
+## The man in the middle and the browser warning
+
+In a café you connected to a network called "Free WiFi". It may not be the café that provides it, but someone at the next table. Go through the steps and compare HTTP and HTTPS.
+
+```flow
+title: Two requests through a fake Wi-Fi
+actors: You, Fake Wi-Fi, Site
+1->2: HTTP: login and password | The data is not encrypted. Anyone along the way reads it as plain text.
+2x>3: Copy it and pass it on | The site works as usual, and you notice nothing.
+1->2: HTTPS: connection request | Now the site uses HTTPS.
+2x>1: A fake certificate | The man in the middle poses as the site, but does not have a real certificate.
+1=>1: The browser warns you | "Your connection is not private." If you continue, you turn off the protection yourself.
+1=>3: HTTPS over another network | You switched to mobile internet. Now only an encrypted stream is visible along the way.
+```
+
+## Recognizing an attack by its traces
+
+Three lines from a web server log (an example):
+
+```
+198.51.100.7 - - [14/Mar/2026:10:02:11 +0500] "POST /login HTTP/1.1" 401 512
+198.51.100.7 - - [14/Mar/2026:10:02:11 +0500] "POST /login HTTP/1.1" 401 512
+198.51.100.7 - - [14/Mar/2026:10:02:12 +0500] "POST /login HTTP/1.1" 302 0
+```
+
+- `198.51.100.7` - the address the request came from.
+- `POST /login` - a login form was submitted.
+- `401` - wrong password. Twice in one second: a person does not type that fast.
+- `302` - a redirect to another page. For a login form this usually means a **successful login**.
+
+| Trace in the log | Likely attack |
+|---|---|
+| Thousands of wrong passwords for one account | Brute force |
+| One or two passwords for thousands of accounts | Password spraying |
+| Login-password pairs leaked from another site | Credential stuffing |
+| Identical requests from thousands of addresses, the site is slow | DDoS |
+
+## What stops which attack
+
+| Attack | First measure | What will not help |
+|---|---|---|
+| Phishing | Checking the address, passkey | Trusting the padlock icon |
+| Brute force | Limiting attempts, MFA | Forcing a password change every month |
+| DDoS | A provider or CDN filter | Stronger passwords |
+| Zero-day | Turn off extra services, monitor the system, install the patch right away | Hoping one antivirus is enough |
+
+> **A real case.** On 28 February 2018 GitHub was hit by a DDoS of 1.35 terabits per second. The attackers sent fake requests to badly configured memcached servers, and those sent replies to GitHub's address, sometimes tens of thousands of times larger. The traffic was switched to a filtering service, and about 10 minutes later the site recovered.
+
+## Check yourself
+
+- First look at the trace, then name the attack: who is knocking, where and how fast?
+- One tool does not stop all attacks.
+
+## Check yourself: the escape room
+
+Four locked doors, each about one kind of attack. Open them with what you already know.
+
+```lab
+escape
+```
+
+```check
+Q: Overnight, just one password was tried on 3000 different accounts, and no account was locked. What is this?
+A: Password spraying. Each account gets only one attempt, so a lockout per account does not trigger. MFA and monitoring the total number of attempts help.
+Q: After connecting to Wi-Fi, a bank's site showed a certificate warning. What do you do?
+A: Do not continue. Turn off Wi-Fi and open the site over mobile internet. If the warning disappears, the problem is in that network.
+```

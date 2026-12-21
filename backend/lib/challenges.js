@@ -32,7 +32,7 @@ const MAX_CODE_BYTES = 12_000; // below the 16 kb JSON body limit so this check 
 
 const bySlug = new Map(CHALLENGES.map(c => [c.slug, c]));
 
-const pickLang = q => (q === 'ru' ? 'ru' : 'uz');
+const { pickLang } = require('./lang');
 
 /** Row for the challenge list: no tests, no solution. */
 function summary(c, lang) {

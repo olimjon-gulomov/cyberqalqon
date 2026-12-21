@@ -1,0 +1,374 @@
+=== fa6b5562f6c64524
+## The chain behind one SMS
+
+The message "Your card is blocked" is only the first step. A password is not enough for the scammer: he signs in to the real site **at the same time** as you.
+
+```flow
+title: How a fake page gets your SMS code
+actors: Scammer, You, Fake page, Real bank
+1x>2: SMS: your card is blocked | The message goes to thousands of numbers. Someone will surely click in a hurry.
+2->3: Login and password | The page looks very much like the bank's site, only the address differs.
+3x>1: Login and password | A second later the data is already with the scammer.
+1x>4: Sign-in with this login | The scammer enters your password on the bank's real site.
+4->2: SMS code: 48 21 07 | The bank works as usual and sends the code to you.
+2->3: You enter the code too | The fake page asks you to "enter the code to confirm".
+1x>4: Money transfer with this code | The code is valid for a few minutes, and that is enough for the scammer.
+```
+
+The chain can be broken in three places: do not click the link, read the address, do not enter the code. An SMS often says **what** the code is for, so read it to the end.
+
+## Reading an email's headers
+
+In Gmail, open the message and choose ⋮ → "Show original". The main lines of a suspicious email (example):
+
+```
+From: "Security Service" <support@bank-tekshiruv.example.net>
+Reply-To: yordam.bank@example.org
+Return-Path: <bounce@mailer.example.org>
+Authentication-Results: mx.example.com;
+  spf=pass smtp.mailfrom=mailer.example.org;
+  dkim=none;
+  dmarc=fail header.from=bank-tekshiruv.example.net
+```
+
+- `From`: the sender writes the name in quotes themselves. Look at the address.
+- `Reply-To`: your reply will go to a completely different domain.
+- `spf=pass`: the server has the right to send on behalf of **its own** domain (`mailer.example.org`). This does not mean the email is honest.
+- `dmarc=fail`: the domain in `From` does not match the one that passed the check.
+
+If a scammer sets up their own domain correctly, everything will show `pass`. So `fail` is a bad sign, but `pass` is not a guarantee.
+
+## Familiar scenarios in Telegram and SMS
+
+| Message | The real goal | What to do |
+|---|---|---|
+| "Your parcel has arrived, confirm your address" | Card number and code | Check the order number in the post office app or the store's app |
+| "Our niece is in a contest, please vote" | The login code for your Telegram | Call the acquaintance, do not enter the code |
+| "A payment has arrived for you, enter your card" | Card details and expiry date | Remember: to receive money, no SMS code is needed |
+
+Now try it yourself: mark the suspicious places in the emails.
+
+```lab
+phishing
+```
+
+## Experienced people make mistakes too
+
+> **A real case.** In March 2016, John Podesta, the chairman of a US election campaign, received a fake email from Google: "your password is with an outsider". A shortened link was hidden behind the button. Strangers got into the mailbox, and later thousands of emails were published on the internet.
+
+The rule is simple: a message may turn out to be true, but do not act through the **button inside it**. Open the app yourself.
+
+```check
+Q: In an email's headers, spf, dkim and dmarc all show pass. Can you trust the email?
+A: Not yet. It only means that the email really came from that domain. The domain itself may belong to a scammer, so spell out its name letter by letter.
+Q: You entered your password on a fake page, but you did not enter the SMS code. What now?
+A: Immediately open the real site or app yourself, change the password and end the active sessions. If you use that password anywhere else, change it there too.
+```
+
+=== 04a453fedcf71f5b
+## How a single call goes
+
+```flow
+title: A call from the "bank's service" and how to stop it
+actors: Scammer, You, Real bank
+1x>2: Greets you by name | The name and number come from a leaked database. This is to build trust.
+1x>2: Money is being taken right now! | Fear appears. The goal is to keep you from thinking.
+1x>2: Say the code to cancel it | In fact, this code confirms the transfer.
+2=>2: End the conversation | You do not have to be polite. Hanging up is your right.
+2=>3: Call the number on the back of your card | You choose the number, not the person who called you.
+3=>2: Your card is fine | The attack is over, the money is in place.
+```
+
+The number on the screen proves nothing: the caller can **fake** it. Knowing your passport number or your last purchase is not proof either: such data appears in leaked databases.
+
+## The buttons a scammer presses
+
+The scenarios differ, but the feelings they press on are always the same:
+
+| Button | How it sounds | The answer that stops it |
+|---|---|---|
+| Authority | "I am an investigator, the case is secret" | "Give me your name and department, I will call back myself" |
+| Urgency | "You have 5 minutes" | "If it is urgent, I will come to the branch" |
+| Pity | "It's Dilnoza, my phone is broken, lend me some money" | Call the old number and hear the voice |
+| Greed | "You won, just pay the fee" | You do not pay in advance for a prize |
+| Wish to help | "Hold the door, my hands are full" | "Let's walk to reception together" |
+
+There is one common sign: you are asked **not to tell anyone** or "not to hang up". An honest employee would not ask for that.
+
+## Voices and profiles are faked too
+
+If a friend's Telegram is stolen, the message will come from the real profile, right into your old conversation. A voice can be imitated with AI. The defense here is not technical but an agreement:
+
+- Choose a **secret word** in your family. When someone asks for money, ask for it.
+- Always check a request for money through another channel: if they wrote in Telegram, call.
+- At work, set a rule: if a partner's account number has changed, call the number from the contract, and a large payment is confirmed by two people.
+
+> **A real case.** On July 15, 2020, attackers phoned Twitter employees, tricked them and gained access to internal tools. The targets were 130 accounts, and a cryptocurrency scam was posted in the names of well-known people. The system was not hacked, people were talked into it.
+
+## Check yourself
+
+- Judge not who is calling, but **what they ask for**.
+- Do not scold someone who was deceived. If an employee is ashamed, they will hide the mistake, and time works for the scammer.
+
+## Solve it yourself
+
+How does pressure feel in a call and in a chat? In each situation, choose the safe move and name the technique.
+
+```lab
+social
+```
+
+```check
+Q: Someone calls from the "IT department" and asks you to install a remote access program. The screen shows an internal number. What do you do?
+A: The number could be faked. End the call, phone IT yourself at a number you know, and ask whether there was such a request.
+Q: You gave a scammer a code and realized it right away. What are the first three actions?
+A: Call the bank at the official number and block the card, change the password in the app, write down the time and number of the call and file an official report.
+```
+
+=== 7274fb17875beef9
+## Taking an address apart
+
+Here is one deceptive link and what it is made of:
+
+```
+https://bank.example.com@kirish.example.net:8443/login?next=bank.example.com
+```
+
+| Part | Name | What it means |
+|---|---|---|
+| `https://` | Protocol | The connection is encrypted. This does not prove the site is honest |
+| `bank.example.com@` | Username | Everything before the `@` sign is **not** the site's address |
+| `kirish.example.net` | Host | The real address. The owner is `example.net` |
+| `:8443` | Port | Rarely seen on ordinary sites |
+| `/login` | Path | Any word can be put here |
+| `?next=…` | Parameter | The bank's name here is just text |
+
+A quick method: find the first `/` after `https://` and read to the left from it. If there is an `@`, what matters is what is to the right of it. An exception: in zones like `com.uz` or `co.uk`, the owner is shown by **three** parts (`dokon.com.uz`).
+
+## Letters the eye does not notice
+
+`bаnk.example.com` and `bank.example.com` look the same, but in the first one the `а` is Cyrillic. For the computer it is a completely different name:
+
+```
+bаnk.example.com  →  xn--bnk-6cd.example.com
+```
+
+If you see `xn--` in an address, stop: there are non-Latin letters inside. It is also easy to confuse `rn` with `m`, and `l` with `1`. A password manager does not fall into this trap: it compares the domain letter by letter.
+
+In the lab, find the suspicious links and files in the emails.
+
+```lab
+phishing
+```
+
+## What a file pretends to be
+
+By default Windows hides known extensions, so `taklifnoma.pdf.exe` looks like `taklifnoma.pdf`. In File Explorer, turn on "File name extensions". The real type of a file is shown by its first bytes:
+
+```bash
+$ xxd -l 16 hisob.pdf
+00000000: 4d5a 9000 0300 0000 0400 0000 ffff 0000  MZ..............
+$ xxd -l 8 ariza.pdf
+00000000: 2550 4446 2d31 2e37                      %PDF-1.7
+```
+
+`MZ` is a Windows program, whatever it is called. A real PDF starts with `%PDF`. Do not open a suspicious file, send it to the IT department.
+
+## The APK chain and what to do if it is too late
+
+```flow
+title: What happens after "Invitation.apk"
+actors: Scammer, You, Phone, Bank
+1x>2: An APK file in Telegram | Often it comes from a friend's stolen account.
+2->3: Install and SMS access | Why would an invitation need to read SMS? This question stops the attack.
+1x>4: Sign-in with your number | The scammer opens the bank app on their own phone.
+4->3: Confirmation code | The code arrives on your phone.
+3x>1: The code is quietly forwarded | The malware reads the SMS and sends it to the scammer.
+```
+
+If you have already installed it: turn off the internet on the phone, call the bank from **another** phone and block the card, delete the app, change your passwords from a clean device.
+
+> **A real case.** In May 2000, the file `LOVE-LETTER-FOR-YOU.TXT.vbs` infected millions of computers. Windows hid `.vbs`, and people took it for ordinary text. This trick still works today.
+
+```check
+Q: A link looks like this: https://example.com.tolov.example.org/kirish. Whose site is it?
+A: The domain example.org. We read to the left from the first / sign. And example.com at the start is just the name of a subdomain.
+Q: An unexpected Word file arrives from a partner and asks you to "enable macros". What do you do?
+A: I will not enable them. A macro is a program inside a document. I will call the partner at a number I know and ask whether they sent the file.
+```
+
+=== 274e66098a61b224
+## A full profile from small details
+
+Each detail alone seems harmless. The danger appears when they are **put together**. Look at the example of Nodira, a made-up person:
+
+```stack
+title: What a stranger can collect about Nodira
+Telegram profile | Name, photo, phone number | The number is open to everyone. Now it can be searched in other services too.
+Social network | Workplace, birthday, child's school | A congratulations post gives away the date, and a photo in uniform gives away the school.
+Classifieds site | Home address and family plans | The ad "we are moving, selling furniture" lists the address and dates.
+Leaked database | Passport number and an old password | A shop's database turned out to be open. The phone number matched, and everything was linked to one person.
+```
+
+In the end the scammer calls and says your name, school and address. It is hard not to believe that. Remove any one piece and the chain gets weaker.
+
+## What can be replaced and what cannot
+
+Measure the value of data with one question: if it leaks, **can I change it**?
+
+| Data | Replacement | Conclusion |
+|---|---|---|
+| Password | A minute | Change it right away |
+| Bank card | A few days | Block it and get a new one |
+| Phone number | Possible, but all accounts are tied to it | Do not publish it openly |
+| Date of birth | Impossible | Do not use it as the answer to a security question |
+| Fingerprint, face | Impossible | Trust only a reliable device |
+
+> **A real case.** In 2015 it became known that data of 21.5 million people had been stolen from the database of the US government's personnel office (OPM), including the fingerprints of 5.6 million. A password can be changed, a finger cannot.
+
+The fingerprint in your phone works differently: it is stored in a protected part of the device and is not sent to websites.
+
+## Before you fill in a form
+
+Let us look at a registration form for a delivery service:
+
+```
+Name:             [required]
+Phone:            [required]
+Address:          [required]
+Date of birth:    [required]
+Passport photo:   [required]
+```
+
+The first three fields are needed by the courier. But a date of birth and a passport have nothing to do with delivery. Ask three questions: why is this needed, how long will it be stored, what happens if I do not give it? If there is no clear answer, choose another service.
+
+If you still have to send a copy of a document:
+
+1. Write across the copy in large letters: "Only for …, March 14, 2026".
+2. Cover unneeded lines with a **fully filled-in** rectangle. Blurring is unreliable.
+3. When it is done, delete the file from the conversation.
+
+## Check yourself
+
+- Create a separate email address for new services: if there is a leak, it will be clearer where it came from.
+- Close old accounts you do not use. What does not exist cannot leak.
+
+```check
+Q: A security question in your email asks: "In which city were you born?". Why is it better not to answer truthfully?
+A: The answer is easy to find on social networks. Make up a random answer and save it in a password manager.
+Q: A cafe asks for your name, phone and date of birth for Wi-Fi. What do you do?
+A: None of this is needed for internet access. Do not fill in what is optional, or use mobile internet.
+```
+
+=== 1ba647651524508a
+## What one photo tells
+
+A phone records invisible data (**EXIF**) in every photo. The program `exiftool` shows it (example):
+
+```
+$ exiftool rasm.jpg
+Make                            : Samsung
+Create Date                     : 2026:03:14 08:12:40
+GPS Position                    : 41 deg 18' 40.00" N, 69 deg 16' 47.00" E
+```
+
+- `Create Date`: 8:12 in the morning. It becomes clear where you are at this time.
+- `GPS Position`: a point on the map accurate to a few meters. If the picture was taken at home, this is your home address.
+
+When Telegram sends a picture **as a photo**, it compresses it and this data disappears. If you send it **as a file**, everything is kept. But even without EXIF, a lot is told by the view from a window, a car number or a barcode on a ticket.
+
+Setting: turn off "Geotags" in the camera app.
+
+## How a post slips out of your control
+
+```flow
+title: A "friends only" post
+actors: You, Your friend, A stranger
+1->2: 10 days at the seaside! | Only friends see the post. It seems everything is fine.
+2->3: Screenshot in another group | Your friend shared with no bad intent. The settings do not apply to a screenshot.
+1=>1: Post deleted | You no longer have it, but others still have a copy.
+3x>1: Learns nobody is home | Or calls your parents: "Your child is in trouble on vacation, money is needed."
+```
+
+So post vacation photos **after you return**. And before posting, ask yourself: what would a stranger do with this?
+
+## Five minutes in Telegram
+
+Open Settings → Privacy:
+
+| Setting | Recommendation | What it gives |
+|---|---|---|
+| Phone number | Nobody | Strangers in groups will not see your number |
+| Groups and channels | My contacts | You will not be added to a scammers' group |
+| Calls | My contacts | A stranger cannot call you through Telegram |
+| Last seen | My contacts | Your daily routine is not visible |
+| Devices (separate section) | End unknown ones | Closes sign-in on an old phone or someone else's computer |
+
+Then look at app permissions in your phone settings. For location, instead of "Always" choose **"Only while using"**, and leave the microphone and contacts only to apps that need them to work.
+
+## The traces of many people tell a story too
+
+> **A real case.** In November 2017, the Strava app released an anonymized map of its users' runs. In January 2018, researchers saw the outlines of military bases in the bright lines in the middle of a desert. There were no names on the map, the **place itself** gave the secret away.
+
+If you use a running app, turn on a "privacy zone" that hides the area around your home.
+
+```check
+Q: You sent photos of an apartment for sale as files. What might you have revealed?
+A: Exact coordinates and time may have stayed in the EXIF. Send pictures as photos, or delete the metadata beforehand.
+Q: A friend posted a photo of a whole plane ticket. Why is this dangerous?
+A: With the booking code and last name, on some airlines' websites the booking can be opened. Cover the codes or do not publish the ticket at all.
+```
+
+=== 36f8539019884bd1
+## How one leak spreads
+
+The database of a small forum was stolen. You had nothing important there, but your password was the same as your email password:
+
+```flow
+title: From the forum to the email, and from there everywhere
+actors: Attacker, Old forum, Your email, Online shop
+1x>2: Login and password database stolen | The forum may learn about it months later, or never.
+1x>3: The same login and password | A program automatically tries one pair on hundreds of sites.
+3->1: Access opened | The password matched, and the second step was not turned on.
+1x>4: "Forgot password?" | They do not need to know the shop password.
+4->3: Reset link | The email arrives in your mailbox, and it already belongs to the attacker.
+1x>4: A new password is set | You can no longer sign in to your own shop account.
+```
+
+That is why your **email** is protected first: its password must not be repeated anywhere, and the second step must be turned on.
+
+## Act according to what leaked
+
+| What leaked | In the first hour | In the following weeks |
+|---|---|---|
+| Password | Change it everywhere, end sessions | Switch to a password manager |
+| Phone number | Turn on two-step verification in Telegram | Do not believe calls "from the bank", and if you suddenly lose signal, go to your operator |
+| Card number | Block the card, order a new one | Check the statement every week |
+| Passport copy | Save the notification and the date | Check whether a loan has been taken out in your name |
+
+Changing the password alone is not enough. Check three more places in your email settings: the **mail forwarding** rules, the phone and address for recovery, and connected apps. If an attacker left a forwarding rule, they will keep reading your email even after the password change.
+
+## Check for a leak yourself
+
+Enter your email address on `haveibeenpwned.com` and the site will show which known leaks it appeared in. And the password check does not receive the password itself. Using `123456` as an example:
+
+```
+SHA-1:        7C4A8D09CA3762AF61E59520943DC26494F8941B
+Sent:         7C4A8
+Reply:        a list of hashes that start with these 5 characters
+```
+
+The remaining 35 characters are looked up in the list **on your device**, so the site does not know which password you checked. Many password managers do this check automatically.
+
+## The notification comes late
+
+> **A real case.** In 2012, a Dropbox employee's password, stolen on another site, also fit his work account. Four years later, in 2016, the emails and password hashes of 68 million users from that time appeared on the internet.
+
+So making passwords different must be done **in advance**, not after a notification. By the way, an email saying "your data has leaked, click here" can itself be phishing: open the website yourself.
+
+```check
+Q: A shop password leaked and you changed it. The same password was on your email too. What is left to do?
+A: Change the email password, turn on the second step, check the forwarding rules and active sessions. The email was more important than the shop.
+Q: A scammer correctly names your last order and asks for a code "to refund the money". How does he know about the order?
+A: Most likely from a leaked database. Correct details do not prove he is from the shop. Do not give the code, contact the shop yourself.
+```

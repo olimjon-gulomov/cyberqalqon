@@ -1,0 +1,101 @@
+=== 6d6ae3b91d8abb4e
+Sum of even numbers
+
+=== 464eb7bc08978841
+Write a function `solve(nums)` that returns the sum of the **even** numbers in the list `nums`. If there are no even numbers, return `0`.
+
+=== dacb2bb058db897c
+`0 ≤ len(nums) ≤ 1000`; the numbers are integers.
+
+=== 4bd62fc248fc3096
+Reverse a string
+
+=== b4129ff9a52c3d04
+The function `solve(s)` must return the string `s` in reverse order.
+
+=== a7c64c227f043f58
+`0 ≤ len(s) ≤ 1000`.
+
+=== ff40557eeadf1ed9
+Is it a palindrome?
+
+=== 288a5ea988ff170f
+`solve(s)` returns `True` if `s` is a palindrome, otherwise `False`. Ignore case and spaces.
+
+=== 53e93be801932c6a
+Count the vowels
+
+=== 7fad57e94e58c563
+`solve(s)` returns the number of English vowels (`a, e, i, o, u`, any case) in the string.
+
+=== fd064f6b6e1ff3d6
+Mask a card number
+
+=== 029e3091e01fe22f
+For privacy, replace every digit of a card number except the last 4 with `*`. `solve(card)` returns that string (the length does not change).
+
+=== 1b72f0b7c4151c65
+`4 ≤ len(card) ≤ 19`; digits only.
+
+=== 52fc9dca8e3bdbc9
+`solve(pw)` returns `True` if the password is strong: at least **8** characters, with at least one **uppercase** letter, one **lowercase** letter, one **digit** and one **symbol** (not a letter or a digit).
+
+=== cb1621d4c14a35a4
+`0 ≤ len(pw) ≤ 128`.
+
+=== 23f94ad9c95d1710
+Caesar cipher
+
+=== 1830b8ccb7fdbf82
+`solve(text, shift)` moves every English letter forward by `shift` positions in the alphabet (wrapping around). Keep the case; leave all other characters unchanged. `shift` can be negative.
+
+=== b08a612eff326013
+`0 ≤ len(text) ≤ 500`; `-100 ≤ shift ≤ 100`.
+
+=== 965de570f93e3f30
+Failed logins
+
+=== 0adc65a1c0b90616
+Log lines: `"<date> <STATUS> user=<name> ip=<ip>"`, where STATUS is `OK` or `FAIL`. `solve(lines)` returns a dictionary: for each user, the number of `FAIL` lines (only for users with at least one `FAIL`).
+
+=== 19948603296be278
+`0 ≤ len(lines) ≤ 1000`.
+
+=== 43171e409c868da3
+Valid IPv4
+
+=== 7a135d245e6a48f7
+`solve(s)` returns `True` if `s` is a valid IPv4 address: exactly 4 parts separated by dots, each an integer from `0` to `255` **with no leading zeros** (`"0"` is allowed, `"01"` is not).
+
+=== 3f24d805f88e9b2a
+`0 ≤ len(s) ≤ 50`.
+
+=== 8d190b3d70021e82
+Most common word
+
+=== 9229cdbf5a9d9791
+`solve(text)` returns the most common word in the text (in lowercase). Words are separated by spaces. If there is a tie, return the **first one alphabetically**. For an empty text, return `""`.
+
+=== 715e8d8e40f925cf
+`0 ≤ len(text) ≤ 2000`.
+
+=== cf0c43793a8b92c8
+Balanced brackets
+
+=== a8f0dd97391d4db9
+`solve(s)` returns `True` if the brackets `()`, `[]`, `{}` in `s` are opened and closed correctly. Ignore all other characters.
+
+=== 8bbbe661c42beea2
+Suspicious IP addresses
+
+=== f0a4a81140685a77
+Log lines: `"<date> <STATUS> user=<name> ip=<ip>"`. `solve(lines, limit)` returns a list of `(ip, count)` pairs for IP addresses with **at least `limit`** `FAIL` lines, sorted **by count in descending order** (ties by IP in ascending order).
+
+=== ecc9e6b5f96fa6e3
+`0 ≤ len(lines) ≤ 2000`; `1 ≤ limit ≤ 100`.
+
+=== eadc5bc7a9ac93e7
+Compress repeats
+
+=== 7e247926d891d4de
+`solve(s)` compresses consecutive identical characters into `character+count` (`"aaab"` → `"a3b1"`). For an empty string, return `""`.

@@ -9,7 +9,7 @@ const { drawQuestions, scoreAttempt, SUBMIT_GRACE_SECONDS } = require('../lib/as
 const { bumpStreak, recordXp } = require('../lib/gamification');
 
 const router = Router();
-const pickLang = q => (q.lang === 'ru' ? 'ru' : 'uz');
+const { pickLang } = require('../lib/lang');
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const trackOf = slug => TRACKS.find(t => t.slug === slug);
 

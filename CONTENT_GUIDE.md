@@ -57,6 +57,27 @@ Rules:
 
 Check with `cd frontend && npm test` (blocks, sections, tables) and `cd backend && npm test`.
 
+## English
+
+Content is written in Uzbek and Russian. English is kept beside it, in
+`backend/curriculum/en/*.txt`: each entry is a header line `=== <id>` followed by the English
+text, where the id is a hash of the Uzbek it translates (`backend/curriculum/english.js`).
+At boot every `{ uz, ru }` pair and `foo_uz` / `foo_ru` field gets its `en`. A pair without
+English falls back to Russian, and `cd backend && npm test` fails until it is translated.
+
+After adding or editing content:
+
+1. `cd backend && node scripts/i18n-extract.js --out /tmp/en-todo` lists what lacks English
+   and writes it as `[{ id, uz, ru }]` chunks.
+2. Translate each chunk into `curriculum/en/<name>.txt` (same blocks, headings, code line
+   counts, flow labels up to 42 characters and actor names up to 18).
+3. `node scripts/i18n-verify.js /tmp/en-todo/<name>.json curriculum/en/<name>.txt` must
+   report 0 errors.
+
+Editing the Uzbek of a pair changes its id, so its old English stops matching and the pair
+shows up in step 1 again. Inline copy in frontend components takes all three languages:
+`t('uz', 'ru', 'en')`.
+
 ## A coding challenge
 
 Add an object to `backend/curriculum/challenges.js` or `challenges-more.js` (Python), or to

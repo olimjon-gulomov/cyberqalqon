@@ -1,3 +1,4 @@
+import { pick, type Lang } from '../i18n.ts';
 /**
  * A small pretend shell for the terminal lab. Pure: `run` takes a state and a
  * line and returns output plus the next state. Nothing touches a real system.
@@ -20,11 +21,14 @@ const AUTH_LOG = [
   'Mar 12 08:02:03 web1 sshd[1204]: Accepted password for aziz from 10.0.0.31 port 52210',
 ].join('\n');
 
-export function initialShell(lang: 'uz' | 'ru'): ShellState {
-  const todo = lang === 'ru'
-    ? 'Что сделать сегодня:\n1. Найти скрытый файл в этой папке\n2. Проверить /var/log/auth.log\n3. Закрыть права на .ssh/id_rsa'
-    : 'Bugungi ishlar:\n1. Shu papkadagi yashirin faylni topish\n2. /var/log/auth.log ni tekshirish\n3. .ssh/id_rsa huquqlarini yopish';
-  const note = lang === 'ru' ? 'Скрытые файлы начинаются с точки. Вы нашли меня!' : 'Yashirin fayllar nuqta bilan boshlanadi. Meni topdingiz!';
+export function initialShell(lang: Lang): ShellState {
+  const t = pick(lang);
+  const todo = t(
+    'Bugungi ishlar:\n1. Shu papkadagi yashirin faylni topish\n2. /var/log/auth.log ni tekshirish\n3. .ssh/id_rsa huquqlarini yopish',
+    'Что сделать сегодня:\n1. Найти скрытый файл в этой папке\n2. Проверить /var/log/auth.log\n3. Закрыть права на .ssh/id_rsa',
+    'To do today:\n1. Find the hidden file in this folder\n2. Check /var/log/auth.log\n3. Lock down the permissions on .ssh/id_rsa',
+  );
+  const note = t('Yashirin fayllar nuqta bilan boshlanadi. Meni topdingiz!', 'Скрытые файлы начинаются с точки. Вы нашли меня!', 'Hidden files start with a dot. You found me!');
   return {
     cwd: HOME,
     files: {

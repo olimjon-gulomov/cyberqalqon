@@ -1,0 +1,47 @@
+=== 6e3604888c4b4ec0
+Python
+
+=== b5c85dcd369dd9fc
+Programming for logs, networks and security: from your first function to finding an attack.
+
+=== 151799aabc616979
+First steps
+
+=== 55a6155fbbebe2ae
+Working with text
+
+=== e96718a9384cbf04
+Lists and dictionaries
+
+=== 23f532f905290f82
+Logs and incidents
+
+=== 29d211cf048e180b
+Networking
+
+=== d7c65718eba461e8
+Web and access
+
+=== 6f9fecee71275286
+Cryptography
+
+=== 83ad8510bbd3f223
+Linux
+
+=== 2064cb643caa8d9e
+SQL
+
+=== 614b5d1880624e35
+One company's login and alert data: from a simple query to a full investigation.
+
+=== ce329e7d26d194db
+Selecting and sorting
+
+=== c521c5ad21c8d04a
+Grouping and counting
+
+=== dfc7095573353af9
+Joining tables
+
+=== 2c61e0513d310a46
+Investigation

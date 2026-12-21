@@ -62,7 +62,7 @@ export default function AuthGate({
   alarm: number;
   compact?: boolean;
 }) {
-  const t = (uz: string, ru: string) => (lang === 'ru' ? ru : uz);
+  const t = (uz: string, ru: string, en: string) => (lang === 'en' ? en : lang === 'ru' ? ru : uz);
   const svg = useRef<SVGSVGElement>(null);
   const rings = useRef<(SVGGElement | null)[]>([]);
   const packets = useRef<(SVGGElement | null)[]>([]);
@@ -164,10 +164,10 @@ export default function AuthGate({
   const nextId = useRef(0);
   const intro = (): Line[] =>
     [
-      t('HTTPS aloqa: shifrlangan', 'Соединение HTTPS: зашифровано'),
-      t('Parol ochiq saqlanmaydi, faqat xesh', 'Пароль не хранится открыто, только хеш'),
-      t('Parol terish urinishlari cheklangan', 'Попытки подбора пароля ограничены'),
-      t('Sessiya 30 kundan keyin tugaydi', 'Сессия истекает через 30 дней'),
+      t('HTTPS aloqa: shifrlangan', 'Соединение HTTPS: зашифровано', 'HTTPS connection: encrypted'),
+      t('Parol ochiq saqlanmaydi, faqat xesh', 'Пароль не хранится открыто, только хеш', 'The password is not stored in the open, only a hash'),
+      t('Parol terish urinishlari cheklangan', 'Попытки подбора пароля ограничены', 'Password guessing attempts are limited'),
+      t('Sessiya 30 kundan keyin tugaydi', 'Сессия истекает через 30 дней', 'The session expires after 30 days'),
     ].map(text => ({ id: nextId.current++, text, tone: 'ok' as const }));
   const [lines, setLines] = useState<Line[]>(intro);
   const say = (text: string, tone: Line['tone'] = 'info') =>
@@ -183,9 +183,9 @@ export default function AuthGate({
   }, [lang]);
 
   useEffect(() => {
-    if (field === 'email') say(t('email: faqat parolni tiklash uchun', 'email: только для восстановления пароля'));
-    if (field === 'username') say(mode === 'register' ? t('login: profil va reytingdagi nomingiz', 'логин: ваше имя в профиле и рейтинге') : t('identifikator kutilmoqda…', 'ожидаю идентификатор…'));
-    if (field === 'password') say(t('parol → bcrypt xesh (12 raund)', 'пароль → хеш bcrypt (12 раундов)'));
+    if (field === 'email') say(t('email: faqat parolni tiklash uchun', 'email: только для восстановления пароля', 'email: only for password recovery'));
+    if (field === 'username') say(mode === 'register' ? t('login: profil va reytingdagi nomingiz', 'логин: ваше имя в профиле и рейтинге', 'username: your name in the profile and leaderboard') : t('identifikator kutilmoqda…', 'ожидаю идентификатор…', 'waiting for the identifier…'));
+    if (field === 'password') say(t('parol → bcrypt xesh (12 raund)', 'пароль → хеш bcrypt (12 раундов)', 'password → bcrypt hash (12 rounds)'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [field]);
 
@@ -193,26 +193,26 @@ export default function AuthGate({
   useEffect(() => {
     if (keys === firstKeys.current || typedOnce.current) return;
     typedOnce.current = true;
-    say(t('har bir belgi shifrlangan paketda ketadi', 'каждый символ уходит в зашифрованном пакете'));
+    say(t('har bir belgi shifrlangan paketda ketadi', 'каждый символ уходит в зашифрованном пакете', 'every character leaves in an encrypted packet'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keys]);
 
   const lastScore = useRef(score);
   useEffect(() => {
-    if (mode === 'register' && score === 4 && lastScore.current < 4) say(t('parol kuchli: 4/4 qoida bajarildi', 'пароль надёжный: 4/4 правила'), 'ok');
+    if (mode === 'register' && score === 4 && lastScore.current < 4) say(t('parol kuchli: 4/4 qoida bajarildi', 'пароль надёжный: 4/4 правила', 'password is strong: 4/4 rules'), 'ok');
     lastScore.current = score;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [score]);
 
   useEffect(() => {
-    if (status === 'loading') say(t('server tekshirmoqda…', 'сервер проверяет…'), 'warn');
-    if (status === 'done') say(t('RUXSAT BERILDI · sessiya ochildi', 'ДОСТУП РАЗРЕШЁН · сессия открыта'), 'win');
+    if (status === 'loading') say(t('server tekshirmoqda…', 'сервер проверяет…', 'server is checking…'), 'warn');
+    if (status === 'done') say(t('RUXSAT BERILDI · sessiya ochildi', 'ДОСТУП РАЗРЕШЁН · сессия открыта', 'ACCESS GRANTED · session opened'), 'win');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
   useEffect(() => {
     if (alarm === firstAlarm.current) return;
-    say(t('RAD ETILDI · maʼlumotlarni tekshiring', 'ОТКАЗАНО · проверьте данные'), 'bad');
+    say(t('RAD ETILDI · maʼlumotlarni tekshiring', 'ОТКАЗАНО · проверьте данные', 'DENIED · check your details'), 'bad');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alarm]);
 
@@ -257,7 +257,7 @@ export default function AuthGate({
               <rect key={i} x={DEV.x - 19} y={DEV.y - 11 + i * 7} width={i === 2 ? 18 : 34 - i * 8} height="3" rx="1.5" fill={i === 2 && field ? C(400) : S(600)} className={i === 2 && field ? 'gate-blink' : ''} />
             ))}
             <path d={`M${DEV.x - 36} ${DEV.y + 20} h72 l-5 6 h-62 z`} fill={S(700)} />
-            <text x={DEV.x} y={DEV.y + 44} textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1.2" fill={S(300)} fontFamily="ui-monospace, monospace">{t('SIZ', 'ВЫ')}</text>
+            <text x={DEV.x} y={DEV.y + 44} textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1.2" fill={S(300)} fontFamily="ui-monospace, monospace">{t('SIZ', 'ВЫ', 'YOU')}</text>
           </g>
 
           {/* The server. */}
@@ -269,7 +269,7 @@ export default function AuthGate({
                 <rect x={SRV.x - 6} y={SRV.y - 23.5 + i * 20} width="22" height="3" rx="1.5" fill={S(600)} />
               </g>
             ))}
-            <text x={SRV.x} y={SRV.y + 44} textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1.2" fill={S(300)} fontFamily="ui-monospace, monospace">{t('SERVER', 'СЕРВЕР')}</text>
+            <text x={SRV.x} y={SRV.y + 44} textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1.2" fill={S(300)} fontFamily="ui-monospace, monospace">{t('SERVER', 'СЕРВЕР', 'SERVER')}</text>
           </g>
         </>
       )}
@@ -380,7 +380,7 @@ export default function AuthGate({
           </div>
           <span className="flex items-center gap-2 rounded-full border border-border bg-surface-950/60 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-text-muted">
             <span className={`h-1.5 w-1.5 rounded-full ${red ? 'bg-danger' : open ? 'bg-success' : 'bg-cyan-400'} motion-safe:animate-pulse`} />
-            {red ? t('Rad etildi', 'Отказано') : open ? t('Ochiq', 'Открыто') : status === 'loading' ? t('Tekshiruv', 'Проверка') : t('Himoyalangan', 'Защищено')}
+            {red ? t('Rad etildi', 'Отказано', 'Denied') : open ? t('Ochiq', 'Открыто', 'Open') : status === 'loading' ? t('Tekshiruv', 'Проверка', 'Checking') : t('Himoyalangan', 'Защищено', 'Protected')}
           </span>
         </div>
 
@@ -393,7 +393,7 @@ export default function AuthGate({
               red ? 'gate-glitch text-danger' : open ? 'rise-in text-success' : 'text-transparent'
             }`}
           >
-            {red ? t('Ruxsat yoʻq', 'Доступ запрещён') : open ? t('Ruxsat berildi', 'Доступ разрешён') : '.'}
+            {red ? t('Ruxsat yoʻq', 'Доступ запрещён', 'Access denied') : open ? t('Ruxsat berildi', 'Доступ разрешён', 'Access granted') : '.'}
           </p>
         </div>
 

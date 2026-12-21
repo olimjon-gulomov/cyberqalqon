@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { spring, stagger } from 'animejs';
 import { play } from '@/lib/anime';
 import { useApp } from '@/context/AppContext';
-import { makeT } from '@/lib/i18n';
+import { makeT, type Lang } from '@/lib/i18n';
 import { fill } from '@/lib/interview';
 import { pointsCount } from '@/lib/plural';
 import type { SkillTotals } from '@/lib/api';
@@ -33,7 +33,7 @@ export function Stars({ n, size = 16, className = '', animate = false }: { n: nu
 }
 
 /** "Ещё 35 очков до 1-й звезды", or the all-done line. */
-export function toNextStar(t: SkillTotals, lang: 'uz' | 'ru'): string {
+export function toNextStar(t: SkillTotals, lang: Lang): string {
   const tr = makeT(lang);
   if (t.next_at === null) return tr('prAllStars');
   return fill(tr('prToStar'), { p: pointsCount(t.next_at - t.points, lang), n: t.stars + 1 });

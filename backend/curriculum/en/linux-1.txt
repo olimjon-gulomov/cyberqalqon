@@ -1,0 +1,682 @@
+=== 2c87218815329302
+Linux Basics
+
+=== ee7389c58da07297
+## Linux Basics
+
+**Linux** is a kernel. Communities build ready-made systems on top of it, and these are called **distributions**.
+
+| Distribution | What it is known for |
+|---|---|
+| **Ubuntu** | The most popular for beginners |
+| **Debian** | Stable, with long support |
+| **Fedora** | New technologies are tested here first |
+
+Linux has two ways of working: the **GUI** (with a mouse) and the **terminal** (typing commands).
+
+Almost all servers run on Linux: open source, free, stable, and able to run for months without stopping.
+
+=== df7f9128b518ba74
+Why is Linux most often chosen for servers?
+
+=== 864dae996b61d326
+Open source, free and stable
+
+=== 5427f8aa21de6565
+It was made only for games
+
+=== ec061f181a2e6950
+It works only with a graphical interface
+
+=== fb37d3897ec4c161
+It does not need the internet
+
+=== a172dde541814c5b
+Linux is open source and free, so installing it on a server costs nothing. Stability lets the system run for weeks without stopping, which is the main requirement for a server.
+
+=== 459aa8a564bf7a97
+Ubuntu is a distribution based on the Linux kernel.
+
+=== 5df717aa747c744f
+Linux is only the kernel. Ubuntu adds programs, packages and an interface on top of it, turning the kernel into a ready-made system. So "Linux" and "Ubuntu" are not the same thing.
+
+=== d09d86e7fcf89c19
+Match the distribution with what it is known for
+
+=== a1c366cacdc2e4f2
+Ubuntu
+
+=== 6148ac24d3d8f757
+The most popular for beginners
+
+=== f775329a5b94da0d
+Debian
+
+=== 6381771aa1d8cf0f
+Stable, with long support
+
+=== bc5fc74a0c921be1
+Fedora
+
+=== bf5617f54deeef59
+A place for new technologies
+
+=== 05f700009fc61600
+Ubuntu is the entry point, Debian is stability, Fedora is the first testing of new things. All of them use the Linux kernel.
+
+=== 7169e96ad3e09514
+What is the name of the environment for working without graphics, only by typing commands? (in English)
+
+=== 545811f024a5b41c
+It is the **terminal**. Inside it, the shell accepts commands: `cd`, `ls`, `chmod`. The main work on a server happens right here.
+
+=== ba0b1b02391cebd4
+Command line: navigation
+
+=== 68f2653c31506baa
+## Command line: navigation
+
+In the terminal you are always inside some **folder (directory)**. The most needed commands:
+
+| Command | Purpose |
+|---|---|
+| pwd | Shows which folder you are in now |
+| ls | Lists the files in a folder |
+| cd /etc | Go to another folder |
+| cd .. | Go up one level |
+| man ls | Help about a command |
+
+Working with files: **cp** (copy), **mv** (move or rename), **rm** (delete), **cat** (show text).
+
+> **Security:** a command like `rm -rf /` can wipe the whole system. Be extremely careful with root. Check with `ls` before deleting.
+
+=== f48fe77a97c0b6dc
+Which command shows which folder you are in?
+
+=== 37fa265330ad83ea
+pwd
+
+=== ebfdec641529d4b5
+ls
+
+=== 034778198a045c1e
+cd
+
+=== 5cd7e29c88170aa3
+rm
+
+=== 9942f235d4b969ef
+pwd (print working directory) prints the path of the current folder. ls lists files, cd changes the folder, and rm deletes.
+
+=== 28edd6226d96037a
+Match the command with its purpose
+
+=== 3f81e91d69a8a61f
+cp
+
+=== 2d01df9cc1620cc5
+Copies a file
+
+=== 362d60cb3f6f8e96
+mv
+
+=== d7cff05bbea8d4ae
+Moves or renames
+
+=== 903c8d9fc96a95e2
+Deletes a file
+
+=== 9d989e8d27dc9e0e
+cat
+
+=== 7cc712e2736e46d0
+Prints the text of a file
+
+=== 0f317cda00aa6f4f
+cp copies (the original file stays), mv moves or renames, rm deletes, and cat shows the text.
+
+=== 6f3932a039c7514c
+Put the steps in order: go to a folder and look at a file (first is the very first)
+
+=== 36b9e273b5bfc508
+Go to the folder: cd /var/log
+
+=== a6ba6666a14e951d
+List the files: ls
+
+=== e4acb5fcf8360dfd
+Show the text of the file: cat syslog
+
+=== 3764d92e624bcdad
+First you go to the right folder, then look at its files, and finally read the file you need. This is the simplest sequence of work in a terminal.
+
+=== aa9f406aa4764b8e
+The command rm -rf / is safe: it deletes only temporary files.
+
+=== 6a617a9086f538f0
+This command tries to forcibly delete everything starting from the root (/). With root rights the system is destroyed completely, so with root you always double-check before rm.
+
+=== 7ba6769976fef28b
+File system structure
+
+=== 221db96e5559763c
+## File system structure
+
+In Linux everything starts from one tree: the root **/**.
+
+| Folder | What it holds |
+|---|---|
+| /etc | Settings files (config) |
+| /home | Users' personal folders |
+| /var | Logs and changing data |
+| /bin, /usr/bin | Commands (programs) |
+| /root | The home folder of the root user |
+
+A path can be **absolute** (it starts with /) or **relative** (from the current folder).
+
+> **Security:** /etc holds the settings for passwords and keys. The logs in /var/log show what happened in the system. They are the first thing checked when looking for a break-in.
+
+=== 45d4178032c4d3a1
+In which folder are system settings usually stored?
+
+=== c0bc6f00fb44f015
+/etc
+
+=== fb365c1216b59e1c
+/home
+
+=== f6ccd22812a19979
+/bin
+
+=== bac9fa8cd3145c99
+/var
+
+=== 4c63f60c040068da
+/etc is for settings. /home holds user files, /bin holds commands, and /var holds logs and changing data.
+
+=== 90d2c84c656613ec
+Match the folder with what it holds
+
+=== e8a508a9e6f0117a
+Settings
+
+=== cea953123e148b88
+Users' folders
+
+=== 09e8183756672b85
+/var/log
+
+=== 77523fd4fd0d7fbd
+Logs
+
+=== 5010d609410a6ed6
+Commands
+
+=== 03fb8b38de453b4b
+Each folder has its own purpose: settings in /etc, people's files in /home, logs in /var/log, and commands in /bin.
+
+=== 440a5a2cf514b763
+How is the root of the Linux file tree written? (one character)
+
+=== 24034d66a0a4dcb1
+The root is a single slash: /. Every absolute path starts with it: /etc, /home/ali, /var/log.
+
+=== e3fa576f26048387
+The /var/log folder holds system logs and service logs.
+
+=== ff459f9755b7ea4e
+Logs are in /var/log. They show what happened in the system and who logged in and when. This is the starting point of a security check.
+
+=== ba7a4363fc9847f1
+File permissions: chmod
+
+=== 4761c397a4758ddb
+## File permissions: rwx
+
+Every file has three groups of permissions: the **owner**, the **group** and **other** (everyone else).
+
+| Letter | Meaning | Number |
+|---|---|---|
+| **r** - read | reading | 4 |
+| **w** - write | writing | 2 |
+| **x** - execute | running | 1 |
+
+The numbers add up: **600** means the owner reads and writes (4+2), and the group and others can do nothing.
+
+Secret files (an SSH key, .env) are kept exactly like this: **chmod 600 id_rsa**.
+
+=== b2217aacb7082e74
+After this command, who has access to the file?
+
+=== ea596b7afe72ecbe
+Only the owner reads and writes
+
+=== 6599f406781bdd93
+Everyone can read the file
+
+=== 5e92b0283dff3261
+The owner runs, the group writes
+
+=== 9053e6d8bcdd6cc5
+The group reads and writes, the owner does not read
+
+=== d35acfddd4c8f282
+600 = owner 6 (4+2 = r+w), group 0, others 0. Others have no permissions at all, so an SSH key cannot be read from outside.
+
+=== 43c095d34b6e9b07
+The owner only reads and runs, the group and others can do nothing. The numeric permissions: ______
+
+=== ca8301375987383b
+The calculation is simple: r (4) + x (1) = 5 for the owner, 0 for the group, 0 for others. In total **500**, that is rwx------.
+
+=== e19a0bc8b0badbb0
+What is true about chmod 755? (choose several)
+
+=== 6f02534b06fef39b
+The owner has all three permissions (7)
+
+=== 3a25631ef873c805
+The group and others can read and run (5)
+
+=== 8ba742cc030c39a0
+Others cannot write the file
+
+=== ec59897fa1b3682c
+The group can write the file
+
+=== 5698b7334ec8c904
+7 = rwx (4+2+1), 5 = r-x (4+0+1). Nobody except the owner has the write permission (2), so only the owner can change the file. This is open but safe access.
+
+=== d9d01541da7a1f1b
+Put the steps for calculating permissions in order
+
+=== ea79ef0706a418aa
+Split into three groups: owner, group, others
+
+=== 14a511fca731e0a3
+For each group, add r=4, w=2, x=1
+
+=== 6bf010ae68f7b60d
+Write the three digits and apply chmod
+
+=== e3e0c121d9a928ae
+First you decide who owns the file, then add up the numbers for each group, and finally pass the finished result to chmod.
+
+=== ae1643ebb35751d2
+Users and groups
+
+=== a7a7b330b54d14e0
+## Users and groups
+
+Linux is a multi-user system. Every process runs as some user.
+
+- **id** shows your UID, GID and groups.
+- **whoami** prints the name of the current user.
+- **chown** changes the owner of a file: `chown ali file.txt`.
+- **chmod** changes the permissions of a file.
+
+Every user belongs to at least one **group**. A group is a convenient way to give the same permissions to several people at once.
+
+> **Security:** every service (for example, a web server) should run as a separate **service user**. If it is hacked, the attacker gets only those limited rights.
+
+=== 131e980f7778da75
+Which command changes the owner of a file?
+
+=== f9f4b9a5f607e09d
+chown
+
+=== ce1b7c1e7d1b9f2b
+chmod
+
+=== 87ea5dfc8b8e384d
+id
+
+=== ef4957ec5768fd4b
+whoami
+
+=== 66dc6c8873b16e39
+chown means change owner: it changes the owner. chmod changes the permissions. It is important not to mix these two commands up.
+
+=== 457cde14d1b03b55
+The command that shows the UID, GID and groups of the current user (2 letters): ____
+
+=== d83806aaf60dc9f6
+The id command prints your identifiers and groups in one line. whoami shows only the name.
+
+=== 60b044e0794c4160
+Changes the owner of a file
+
+=== 20785eb74f52861b
+Changes the permissions of a file
+
+=== 013cb7e4a1b183be
+The name of the current user
+
+=== 836c626d52f3fb2e
+sudo
+
+=== db3d96639e7aff05
+Temporarily gives root rights
+
+=== 700f06dfef492544
+chown controls the owner, chmod controls the permissions, whoami shows the name, and sudo temporarily raises your rights. Each command has its own job.
+
+=== e779e12d4e666d01
+Services like a web server are safer to run not as root but as a separate, restricted service user.
+
+=== 4d19e67edb4d5c82
+If a service runs as a restricted user, then when it is hacked the attacker gets only those restricted rights, not the whole system. This is the principle of least privilege.
+
+=== 99b2b85a7cba8267
+Processes and services
+
+=== 6b44ddd1596b1194
+## Processes and services
+
+A running program is a **process**. Each one gets a PID (a numeric identifier).
+
+| Command | Purpose |
+|---|---|
+| ps aux | Shows all processes |
+| top | Watches processes in real time |
+| kill 1234 | Stops the process with PID 1234 |
+| systemctl status ssh | Shows the state of a service |
+| systemctl restart ssh | Restarts a service |
+
+A **service (service or daemon)** is a program that runs all the time in the background: SSH, a web server, a database.
+
+> **Security:** unneeded services should be turned off, because every open service widens the attack surface. Keep track of what is running with `systemctl`.
+
+=== 7e130e0c4af65c21
+What is a program that runs all the time in the background called?
+
+=== 9e8cf36ecb79ad16
+A service (service/daemon)
+
+=== 7ae81d53cfcbb4cf
+A file
+
+=== 6bbce8b2c4267188
+A user
+
+=== e259d737e150dce8
+SSH, a web server, a database: these are all background services. They start when the system boots and keep waiting for requests.
+
+=== aa70af109f621099
+The abbreviation for a process's numeric identifier (3 letters): ____
+
+=== bd8bd643206c69c2
+PID (Process ID) is the number given to each process. It is what you pass to the kill command: kill 1234.
+
+=== c67f1ee17880030c
+ps
+
+=== e0c5df89eb98d7ce
+Prints a list of processes
+
+=== af2c7b4ca07ae6c7
+top
+
+=== fbf78b0a85321a91
+Watches in real time
+
+=== c80f5bc166cd6739
+kill
+
+=== 5f5f24794b08d723
+Stops a process
+
+=== 6f6ba558e6d876cb
+systemctl
+
+=== a7615eecc6045664
+Manages services
+
+=== 44ba001b5ed1983d
+ps gives a one-time list, top is live monitoring, kill stops a process, and systemctl starts, stops and restarts services.
+
+=== eb957d84d32a3d63
+Put the steps for fully starting a new service in order (first is the very first)
+
+=== aa5bfe46fdd0d31b
+Install: sudo apt install <service>
+
+=== f9d5eb491a69c9d9
+Start now: systemctl start
+
+=== b92507064815eb9f
+Add to autostart: systemctl enable
+
+=== 5a0f307a865b043b
+First the package is installed, then the service is started now, and finally enable makes it come up automatically at every boot.
+
+=== a8f9481bcd8acc39
+Packages and logs
+
+=== 11941ab9397bf664
+## Packages and logs
+
+Programs are installed and updated through a **package manager**.
+
+| Command (Debian/Ubuntu) | Purpose |
+|---|---|
+| sudo apt update | Refreshes the list of packages |
+| sudo apt install nginx | Installs a program |
+| sudo apt upgrade | Updates the installed packages |
+| sudo apt remove nginx | Removes a program |
+
+In Fedora and CentOS, **dnf** does this.
+
+**Logs** are a record of what happened in the system. In Ubuntu most logs are in **/var/log**, and service logs are viewed with the `journalctl` command.
+
+> **Security:** a regular `apt upgrade` closes vulnerabilities. And watching the logs helps you notice suspicious activity early (many login attempts, an unexpected service).
+
+=== 2a6a4b678d1e8801
+Which command updates the installed packages and closes vulnerabilities in Ubuntu?
+
+=== 420dab66bb66ce95
+sudo apt upgrade
+
+=== 07323a76d61d41e8
+sudo apt install
+
+=== 40e5c749112d4965
+sudo apt remove
+
+=== e43896ee98396403
+systemctl stop
+
+=== 525e423528b93e4a
+apt upgrade brings installed programs up to new versions and closes known vulnerabilities. apt install adds a new program.
+
+=== 8df7a9a87115709f
+Match the command or path with its purpose
+
+=== 030c5e388c3000e0
+apt update
+
+=== eecde5f3be1ca36c
+Refreshes the package list
+
+=== 7702039858586ab5
+apt install
+
+=== ee9a26d0d404ede0
+Installs a program
+
+=== f6ea9c55f96e3d7a
+journalctl
+
+=== 91588b971198cbca
+Views service logs
+
+=== 80362a2226e408e6
+The place for log files
+
+=== 0c3c24d6fad3b646
+update refreshes only the list, install installs a program, journalctl shows service logs, and /var/log is the folder where log files live.
+
+=== f726afd477889f94
+The name of the package manager in Fedora and CentOS (3 letters): ____
+
+=== ae3f7d686b470b42
+dnf is the package manager in the Fedora/CentOS family (the older name was yum). Debian/Ubuntu uses apt.
+
+=== 96df22980d95897e
+Logs show only errors and have nothing to do with security.
+
+=== 8172cc2c90b298a4
+Logs are very important for security: they show who logged in and when, failed attempts and suspicious services. That is why they are watched constantly.
+
+=== abf47ffd20c5ce1b
+Linux security basics
+
+=== 7c085e302af7864f
+## Linux security basics
+
+- **sudo**: an ordinary user gets rights only when needed and for a short time. Working as root all the time means one wrong step and the system is lost.
+- **Updates**: `apt update` and `apt upgrade` close vulnerabilities.
+- **SSH keys**: instead of a password you use a key pair; the private part is never sent anywhere.
+- **Firewall**: with `ufw` only the needed port is open and the others are closed.
+
+| Command | Why |
+|---|---|
+| sudo apt upgrade | Update the system |
+| ufw allow OpenSSH | Allow SSH |
+| ufw enable | Turn on the firewall |
+
+Security is made of layers: if one fails, the others will slow the attack down.
+
+=== 91c924164728f185
+Why is it better to use sudo than to work as root all the time?
+
+=== 73ace46a91ff3a66
+Rights are raised only when needed and for a short time
+
+=== d8f210199b3287b9
+sudo makes programs faster
+
+=== 413766d78c57b5c4
+sudo remembers passwords
+
+=== 4547e7a7f571a174
+Root does not work in Linux at all
+
+=== 5676c521ba680557
+This is the principle of least privilege: normally you are an ordinary user, and your rights are raised only for a moment with sudo. If you make a mistake, the damage is limited to the ordinary level.
+
+=== 6841423ebeac7def
+The private part of an SSH key is never sent anywhere. It always stays with you.
+
+=== 5ec314184316de37
+Only the public part is put on the server. If the private part goes to others, the point of the protection is gone, so it is never given away.
+
+=== 5af3a693e1d3dbe0
+What helps make SSH login safer? (choose several)
+
+=== 0e5b016969478495
+Use a key pair
+
+=== 7972b44a645e2b79
+Disable direct root login
+
+=== 7b5ae9bd9b1f456c
+Make the password short and simple
+
+=== cb50be00475f66b9
+Put a password (passphrase) on the key itself
+
+=== f00480a98de5c26b
+A key pair replaces the password, disabling root reduces the damage from a break-in, and a passphrase blocks a stolen key. A short password is the opposite: a weakness.
+
+=== 3cb45282ce43e8aa
+What does this firewall command do?
+
+=== e291eb8ed73060a2
+Allows access only for SSH
+
+=== 7eb568ec55d2c7a8
+Turns the firewall off completely
+
+=== 921fda5817473faa
+Opens all ports
+
+=== 4f83d71d72a26ec2
+Changes the SSH password
+
+=== 334278a07c7e1a8b
+allow means permit, OpenSSH is the SSH service. The other ports stay closed: nothing is open from outside, and the needed services are added one by one.
+
+=== 03eaed104fe2a7d5
+Check: Linux
+
+=== 3062e61595388e05
+## 🏆 Check
+
+Test your knowledge of Linux: commands, the file system, permissions, users, services, logs and safe settings all appear together. Answer thoughtfully.
+
+=== c557548648d22ab7
+What permissions does the group get in this command?
+
+=== d446f234b10b3288
+Read only (4)
+
+=== 7508755438866877
+Read and write (6)
+
+=== 75356e72cf95d04d
+Read and run (5)
+
+=== 6eb01989714df100
+None (0)
+
+=== 6cf928f9f82200cd
+640 → owner 6 (r+w), group 4 (only r), others 0. The group can read the file, but cannot write or run it.
+
+=== 88db1207be825152
+The numeric permissions of the file -rwxr-xr-x: ______
+
+=== 4fe95a3d161399b9
+We count each group separately: rwx = 4+2+1 = 7, r-x = 4+1 = 5, r-x = 5. In total **755**: the owner can do everything, the others read and run.
+
+=== 168f9d9295e6a6ac
+Which actions make a new server safer? (choose several)
+
+=== cafd26bcff23dcff
+Update the system regularly
+
+=== ea5f7ce058aae205
+Work as an ordinary user with sudo
+
+=== 1607fe86121c5cbf
+Turn on ufw and leave only the needed ports
+
+=== 83e4f078e4addd07
+Open all ports
+
+=== 1730179b662393e2
+Updates close vulnerabilities, an ordinary user with sudo limits the damage, and ufw keeps outside traffic outside. Opening all ports is not protection.
+
+=== 6c9f2677db6afe33
+Put the steps for setting up a new server in order (first is the most important)
+
+=== f0135cfcaa5b6031
+Create a new user and give them sudo
+
+=== 374eeefc4bddab15
+Update the system to the latest state
+
+=== 1055b7d3821fb334
+Turn on ufw and open only the SSH port
+
+=== d8e1c6b3cff294ad
+Set up SSH keys and disable password login
+
+=== 8af7734e635ac8e8
+First you create your own user (working as root is dangerous), then update the system, close the ports with the firewall, and only after that tighten SSH.
+
+=== 9758428724407a23
+sudo is a button that automatically gives any user all rights.
+
+=== bb7ec0364a43b44d
+sudo is available only to users in a special group (for example, sudo) and usually requires you to enter your own password. Otherwise anyone who logged in would become root.

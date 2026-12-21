@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ApiError, UNAUTHORIZED_EVENT, User, fetchMe, updateMe } from '@/lib/api';
+import { ApiError, UNAUTHORIZED_EVENT, User, claimInvite, fetchMe, updateMe } from '@/lib/api';
 import { Lang, LANGS } from '@/lib/i18n';
 import { AgeGroup, isAgeGroup } from '@/lib/ageGroups';
 import { safeStorage } from '@/lib/safeStorage';
@@ -34,8 +34,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // A shared link can carry the language it was shared in (?lang=en) and
+    // the sharer's invite code (?ref=CODE). The code waits in storage until
+    // the visitor has an account, then is claimed once (see below).
+    const params = new URLSearchParams(window.location.search);
+    const linkLang = params.get('lang');
+    const ref = params.get('ref');
+    if (ref && /^[A-Za-z0-9]{8}$/.test(ref)) safeStorage.set('cq_ref', ref.toUpperCase());
+
     const storedLang = safeStorage.get('cq_lang');
-    if (isLang(storedLang)) setLangState(storedLang);
+    if (isLang(linkLang)) {
+      setLangState(linkLang);
+      safeStorage.set('cq_lang', linkLang);
+    } else if (isLang(storedLang)) setLangState(storedLang);
     else if (navigator.language?.startsWith('ru')) setLangState('ru');
 
     if (safeStorage.get('cq_low_bw') === '1') setLowBandwidthState(true);
@@ -66,6 +77,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       })
       .finally(() => setReady(true));
   }, []);
+
+  // An invite code from a shared link is claimed as soon as there is an
+  // account to claim it for. The server only accepts it in the first week
+  // after sign-up, once; whatever it answers, the code is used up, unless
+  // the request never got an answer.
+  useEffect(() => {
+    if (!user) return;
+    const code = safeStorage.get('cq_ref');
+    if (!code) return;
+    claimInvite(code)
+      .then(() => safeStorage.remove('cq_ref'))
+      .catch(err => {
+        if (err instanceof ApiError && !err.isOffline) safeStorage.remove('cq_ref');
+      });
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the document in sync with the chosen language, and strip the
   // background texture entirely in low-bandwidth mode.

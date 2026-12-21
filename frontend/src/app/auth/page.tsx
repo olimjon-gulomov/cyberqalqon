@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
-import { makeT } from '@/lib/i18n';
+import { localeOf, makeT } from '@/lib/i18n';
 import { ApiError, authLogin, authRegister } from '@/lib/api';
 import { safeNextPath } from '@/lib/redirect';
 import { safeStorage } from '@/lib/safeStorage';
@@ -468,7 +468,7 @@ export default function AuthPage() {
                     {breach === 'checking'
                       ? tr('pwnedChecking')
                       : breach.status === 'pwned'
-                        ? `${tr('pwnedFound')} ${breach.count.toLocaleString(lang === 'ru' ? 'ru-RU' : 'uz-UZ')}`
+                        ? `${tr('pwnedFound')} ${breach.count.toLocaleString(localeOf(lang))}`
                         : breach.status === 'safe'
                           ? tr('pwnedSafe')
                           : tr('pwnedUnknown')}

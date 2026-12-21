@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const pool = require('../db');
+const { pickLang } = require('../lib/lang');
 const { optionalAuth } = require('../middleware/auth');
 const { TRACKS } = require('../curriculum/tracks');
 const { computeMastery, MIN_EXERCISES, MIN_ACCURACY } = require('../lib/mastery');
@@ -20,7 +21,7 @@ const NEEDS_REVIEW = new Set(loadModules().filter(m => m.needs_review).map(m => 
  */
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
-    const lang = req.query.lang === 'ru' ? 'ru' : 'uz';
+    const lang = pickLang(req.query);
     const userId = req.user?.id ?? null;
 
     const [mods, done, firsts] = await Promise.all([

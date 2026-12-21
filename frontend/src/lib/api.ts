@@ -289,12 +289,50 @@ export function submitReview(
 }
 
 // ── Leaderboard ───────────────────────────────────────────────────────────────
-export type LeaderboardBoard = 'week' | 'all' | 'streak';
+export type LeaderboardBoard = 'week' | 'all' | 'streak' | 'friends';
 
 export function fetchLeaderboard(board: LeaderboardBoard = 'week', limit = 50) {
   return req<{ leaderboard: LeaderboardEntry[]; my_rank: number | null; board: LeaderboardBoard }>(
     `/leaderboard?board=${board}&limit=${limit}`
   );
+}
+
+/** Where the signed-in learner stands this week (dashboard). */
+export type MyStanding =
+  | { listed: false }
+  | {
+      listed: true;
+      week: {
+        xp: number;
+        /** null until the learner earns XP this week. */
+        rank: number | null;
+        players: number;
+        /** The next learner up, and the XP it takes to pass them. */
+        ahead: { user_id: string; display_name: string; xp: number; gap: number } | null;
+      };
+      invited: number;
+    };
+
+export function fetchMyStanding() {
+  return req<MyStanding>('/leaderboard/me');
+}
+
+export interface InviteInfo {
+  code: string;
+  invited_count: number;
+  inviter: { id: string; display_name: string } | null;
+}
+
+export function fetchInvite() {
+  return req<InviteInfo>('/users/me/invite');
+}
+
+/** Records who invited this learner. Once, in the first week after sign-up. */
+export function claimInvite(code: string) {
+  return req<{ inviter: { id: string; display_name: string } }>('/users/me/invite/claim', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
 }
 
 /** What anyone may see about a learner on the board. 404 for anyone unlisted. */
@@ -570,6 +608,8 @@ export interface LeaderboardEntry {
   streak: number;
   modules_completed: number;
   badges: number;
+  /** Friends board only: this learner invited you. */
+  invited_me?: boolean;
 }
 
 export interface LearnerProfile {

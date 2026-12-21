@@ -1,0 +1,125 @@
+=== c698dd0b1bbadce8
+## Why a computer has several kinds of memory
+
+Fast memory is expensive and small. Cheap memory is large and slow. So a computer arranges them like a ladder: the data you need moves up, closer to the processor. The times below are approximate. To feel the difference, imagine that 1 nanosecond lasts 1 second.
+
+```stack
+title: From the processor to the disk: who waits how long
+CPU cache | 1 ns, a few MB | On our scale, 1 second. It holds what the processor is working on right now.
+RAM | 100 ns, 8-32 GB | On our scale, 100 seconds. It holds open programs and files, including passwords and encryption keys.
+SSD | 0.1 ms, from 256 GB | On our scale, about 28 hours. It has no moving parts, so it is much faster than an HDD.
+HDD | 10 ms, several TB | On our scale, about 116 days. It has to wait for the head to reach the right spot.
+```
+
+When RAM runs out, the system moves part of it to disk (*swap*). This is a common reason a computer "freezes": instead of RAM it waits for the disk, which is a thousand times slower and larger.
+
+## Reading your own computer
+
+```bash
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       6.0Gi       1.2Gi       412Mi       8.2Gi       8.9Gi
+Swap:          2.0Gi       128Mi       1.9Gi
+$ lsblk
+NAME        MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+nvme0n1     259:0    0 476.9G  0 disk
+├─nvme0n1p1 259:1    0   512M  0 part /boot/efi
+└─nvme0n1p2 259:2    0 476.4G  0 part /
+```
+
+- `available 8.9Gi`: how much is left for new programs. A small number in the `free` column is nothing to worry about: the system uses unused RAM as a disk cache and frees it at once when needed.
+- `Swap ... 128Mi`: only a little went to disk, which is normal. If swap is always full, you do not have enough RAM.
+- `476.9G`: this is a 512 GB disk. The manufacturer counts 1 GB as 1,000,000,000 bytes, while `lsblk` counts 1,073,741,824. No space has gone missing.
+- `/boot/efi`: in this partition UEFI finds the bootloader.
+
+In Windows, Task Manager → Performance shows the same thing.
+
+## Threats at the hardware level
+
+| Threat | What happens | Protection |
+|---|---|---|
+| A laptop is stolen | The disk is plugged into another computer and read without the system password | Disk encryption: BitLocker, FileVault, LUKS |
+| A found flash drive | It pretends to be a keyboard and types commands | Do not plug in strangers' USB devices |
+| The bootloader is replaced | Malicious code starts before the system | Secure Boot, UEFI updates |
+| An old disk is sold | Deleted files are recovered | Full wipe or encryption before selling |
+
+Deleting a file usually removes only its entry in the list, while the bytes stay on the disk until new data is written over them. On an SSD, TRIM clears that space faster, so recovering data there is harder.
+
+> **A real case.** In January 2018 the Meltdown and Spectre vulnerabilities were announced. The flaw was not in a program but in the way processors speed up their work: an ordinary program could read another program's memory. The fixes spread through updates to operating systems, browsers and processor microcode.
+
+## Remember and test yourself
+
+- By speed: CPU cache → RAM → SSD → HDD.
+- The system password does not protect the disk. Encryption does.
+- BIOS/UEFI is also a program, and it also needs updates.
+
+```check
+Q: A laptop was stolen. The Windows password is strong, but the disk is not encrypted. Are the files safe?
+A: No. It is enough to take out the disk and plug it into another computer. With BitLocker turned on, the files cannot be read without the key.
+Q: An investigator found a running computer. Why does the investigator not pull the plug right away?
+A: RAM holds open connections, processes and encryption keys, and without power they disappear. A copy of the RAM is taken first.
+```
+
+=== bb0e350cf0572df5
+## A program asks the kernel for a file
+
+A program cannot touch the disk by itself. The processor has two modes: the kernel runs in **kernel mode** with full rights, and ordinary programs run in the restricted **user mode**. When a program needs something, it makes a **system call** (*system call*).
+
+```flow
+title: The cat program opens two files
+actors: cat, Kernel, Disk
+1->2: openat: hisobot.txt | The program asks to open a file. The kernel first checks: is this user allowed to read it?
+2->3: Read this file's blocks | Access is allowed. The file system turns the name into the exact place on the disk.
+3->2: Bytes | The disk returns the data, and the kernel also puts it in the cache.
+2->1: File contents | The bytes are copied into the program's memory and shown on the screen.
+1x>2: openat: /etc/shadow | This file holds password hashes. An ordinary user must not read it.
+2->1: EACCES: Permission denied | The kernel refused. The program never even reached the disk.
+```
+
+All permission checks happen in one place, the kernel. That is why a bug in the kernel is much more dangerous than a bug in an ordinary program.
+
+## Reading the process tree
+
+Every process has a number (**PID**), a parent that started it (**PPID**), and an owner. Usually a program runs with the rights of its owner.
+
+```bash
+$ ps -eo pid,ppid,user,comm
+    PID    PPID USER     COMMAND
+      1       0 root     systemd
+    840       1 root     sshd
+    910       1 root     nginx
+    911     910 www-data nginx
+   4127     911 www-data sh
+```
+
+- `1 systemd`: the first process started by the kernel. All the others descend from it.
+- `911 nginx`: a web server worker process. It runs not as `root` but as the restricted `www-data`. This is the right setup.
+- `4127 sh`: stop here. Its parent is 911, which means **the web server opened a command shell**. An ordinary website does not do this, and most often it means someone is running commands through a vulnerability in the site.
+
+An analyst looks not at the process name but at the question "who started it?". If Word starts `powershell.exe` in Windows, that is the same warning sign. There the list is shown by Task Manager or `tasklist`.
+
+## From an ordinary user to administrator
+
+An attacker often gets in with the rights of an ordinary user and then tries to become root or administrator. This is called **privilege escalation** (*privilege escalation*).
+
+| Protection | What it gives |
+|---|---|
+| An ordinary account for daily work | A virus that runs will see only your files, not the whole system |
+| `sudo` and UAC | An important action needs a separate confirmation. If you did not start it, refuse |
+| Fast updates | They close known kernel bugs |
+| Turning off unneeded services | Fewer places remain to attack |
+
+> **A real case.** In October 2016 the Linux kernel vulnerability Dirty COW (CVE-2016-5195) was disclosed. It had lived in the kernel since 2007. Through it, an ordinary user could change a file that was read-only for them and get root rights. There was only one fix: update the kernel and reboot the system.
+
+## Remember and test yourself
+
+- Program → system call → kernel → hardware.
+- A process gets the rights of the user who started it.
+- With a suspicious process, look first at the PPID and USER columns.
+
+```check
+Q: A web server runs as root. What changes if a vulnerability is found on the site?
+A: The attacker's commands also run with root rights, and the attacker gets the whole server. With www-data the damage would be much smaller.
+Q: The server kernel was updated, but the machine was not rebooted. Is the vulnerability closed?
+A: Usually not. The old kernel is still running in memory. uname -r shows which version is running. A reboot or live patching is needed.
+```

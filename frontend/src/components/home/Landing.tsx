@@ -23,6 +23,12 @@ actors: Злоумышленник, Сайт, Ваш телефон
 2->3: Подтвердить вход? | Пароль верный, но сайт просит второе подтверждение.
 3=>2: Отклонено | Вы не входили, поэтому нажимаете «нет».
 2->1: Вход запрещён | Одного пароля не хватило. Теперь смените его.`,
+  en: `title: Two-step sign-in protects you even if your password is stolen
+actors: Attacker, Website, Your phone
+1x>2: Stolen password | The attacker found the password in a leaked database and typed it in.
+2->3: Approve this sign-in? | The password is right, but the site asks for a second confirmation.
+3=>2: Denied | You did not try to sign in, so you tap “no”.
+2->1: Sign-in blocked | One password was not enough. Now change it.`,
 };
 
 export default function Landing() {

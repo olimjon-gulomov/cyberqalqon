@@ -1,0 +1,913 @@
+=== ad7dd18d8945ff81
+Introduction to networks
+
+=== 22497b5fd2b27c9c
+## Introduction to networks
+
+A **network** is a set of devices connected to each other that exchange data. A computer, a phone, a printer: anything can be part of a network.
+
+- **LAN**: a small area such as a home, an office or a school. Fast and cheap.
+- **WAN**: long distances such as cities and countries. The whole internet also counts as a WAN.
+
+Two ways to organize a network:
+- **Client-server**: all requests go to a central server.
+- **P2P (peer-to-peer)**: every device is both a server and a client at the same time.
+
+> **Why this matters for security:** the more devices are connected, the more paths there are for an attack. One weak device can put the whole network at risk.
+
+=== 4a988027a2e079b4
+20 computers and one printer in an office are connected to each other. What type of network is this (by size)?
+
+=== 8c3cc5f3d944db92
+LAN (local area network)
+
+=== dec538a31cfa562a
+WAN (wide area network)
+
+=== 328353ddcd71414b
+P2P (peer-to-peer network)
+
+=== ac67c14b467f9cd2
+VPN (encrypted tunnel)
+
+=== fcb092ca740fb97e
+A LAN is a network within a small area (home, office, school). A WAN covers cities and countries, P2P is a way of organizing devices, and a VPN is a way of encrypting traffic: none of these is a network size.
+
+=== 358947437b94cb61
+In a P2P network, every device both shares data and receives it.
+
+=== e57faa8e9b28bbbb
+True. In P2P there is no central server: each participant (peer) is a server and a client at the same time. That is why torrent files are downloaded from other users.
+
+=== e5b4cf36a5a196d7
+Match the network type with its description
+
+=== 2ecd17a073dedc8b
+LAN
+
+=== e1c199bf893d2070
+Small area: home, office, school
+
+=== 329d58e881e7e601
+WAN
+
+=== 4fe64ea7d399f4f9
+Long distances: the whole internet
+
+=== 2b362630ca77973d
+P2P
+
+=== a2800ffa98493a1c
+No central server, devices connect directly
+
+=== 497d34cee138c543
+A LAN is a small area, a WAN covers long distances, and P2P is a direct connection between peers without a server.
+
+=== 33f0d4a41e133338
+A wide area network that covers the whole world: ______ (abbreviation of three Latin letters)
+
+=== d17e3177cf0bd73e
+WAN stands for Wide Area Network. The internet is exactly this kind of network: it covers cities and countries.
+
+=== 8032c102ba5b0b68
+IP addresses
+
+=== 6c16603c6f400140
+## IP addresses
+
+An **IP address** is a unique numeric address for every device on a network. It works like a postal code: a packet must reach exactly the right device.
+
+IPv4 is four numbers separated by dots (each from 0 to 255): **192.168.1.10**
+
+| Type | Example | Where it works |
+|---|---|---|
+| **Internal (private)** | **10.x.x.x**, **172.16-31.x.x**, **192.168.x.x** | Only inside the local network |
+| **Open (public)** | **8.8.8.8** | Across the whole internet |
+
+> **Security:** internal addresses are not visible from outside, which is a natural form of protection. On shared Wi-Fi all devices use the same internal subnet, so such a network is not trusted.
+
+=== 45fc749646e02906
+Which of these addresses is an internal (private) IP address?
+
+=== 1076f010e3d2a754
+192.168.10.25
+
+=== 53a636befcd6e304
+8.8.8.8
+
+=== 63e129ebb4886912
+93.184.216.34
+
+=== 5fd4783125711c0c
+203.0.113.7
+
+=== 152231eef5bc7d49
+192.168.x.x is part of an internal block (like 10.x.x.x and 172.16-31.x.x). The other three are public addresses: they are visible on the internet and routed globally.
+
+=== d41207b47e7e92ba
+Two devices on a network can safely use the same IP address.
+
+=== 0e0143715da6b5c7
+An IP address must be unique for each device. When two devices share one (an IP conflict), it is unclear where to deliver packets, and communication breaks.
+
+=== 37e4a1d6a4dd97ec
+Which addresses belong to the internal (private) blocks? (select several)
+
+=== 728ff2b66172bf95
+10.1.1.1
+
+=== 27bfb1be555a4d50
+172.16.0.1
+
+=== 674f36dc1d32d0f6
+172.32.0.1
+
+=== a6e8624a3bb83370
+192.168.100.100
+
+=== 3317cb697d86174a
+The internal blocks are 10.x.x.x, 172.16.x.x - 172.31.x.x and 192.168.x.x. The address 172.32.0.1 is outside 172.31, so it is a public address.
+
+=== 06bef88598d88d61
+Spell out IP in full: which two words does it stand for? (in English, lowercase)
+
+=== 1837d93fb77df7fd
+IP stands for Internet Protocol. This protocol gives every device a unique address and sends packets to their destination.
+
+=== 02f4fdecb4c7cc54
+Subnets: dividing a network
+
+=== e4331b7d56374adc
+## Subnets: dividing a network
+
+A large IP network can be divided into **subnets**. This is defined by the **subnet mask**.
+
+Example: **192.168.1.0/24**. The number /24 means: the first 24 bits of the address are for the network, and the remaining 8 bits are for devices.
+
+- /24 → 256 addresses in total (254 for devices)
+- /25 → 128 addresses (126 for devices)
+- /26 → 64 addresses (62 for devices)
+
+The **bigger** the prefix, the **fewer** devices fit in the subnet.
+
+> **Security:** subnets split the network into parts. Even if an attacker gets into one part, segmentation makes it harder to move into the others.
+
+=== ec2b52e74b8cf76f
+How many usable addresses for devices are there in a /26 subnet?
+
+=== 511a418e72591eb7
+62
+
+=== c66c65175fecc310
+64
+
+=== 114d4eefde1dae39
+126
+
+=== c9f13c16144065a9
+254
+
+=== 425913efea6dac41
+A /26 has 64 addresses in total. One is the network address and one is the broadcast address, which leaves 62 for devices. So we always subtract 2.
+
+=== ef4ad44ed5a4d82e
+The bigger the prefix number (for example /26 instead of /24), the more devices fit in one subnet.
+
+=== 6daa37b785884533
+The opposite: the bigger the prefix, the smaller the subnet. A /24 holds 254 devices, while a /26 holds only 62.
+
+=== 6c404f9a97e53ccf
+How many IP addresses are there in total in a /24 network? (enter just the number)
+
+=== 32fcc628eaec4890
+In a /24 the last 8 bits are for devices, so 2^8 = 256 addresses. In practice 254 of them are used.
+
+=== 883063e46676a2be
+What are the benefits of dividing a network into subnets? (select several)
+
+=== 04197fbde96167dc
+Reduces broadcast traffic
+
+=== d71ac5c94af7ebbc
+Splits the network into parts and improves security
+
+=== 41dde5885fd91e25
+Automatically changes the internet provider
+
+=== cc299ee1022aff84
+Makes the network easier to manage
+
+=== ab85da031bdb3fee
+Segmentation reduces broadcast traffic, improves security and makes the network easier to manage. It has nothing to do with changing the provider.
+
+=== 86ca810622097682
+MAC address, ARP and the switch
+
+=== be2ea441e70ef2b1
+## MAC address, ARP and the switch
+
+Every network card (NIC) has a **MAC address** set at the factory, for example **00:1A:2B:3C:4D:5E**. It is the "physical" address of the device.
+
+- **Switch**: uses a table of MAC addresses to send a packet only to the right port.
+- **Hub**: sends a packet to all ports (an old and insecure approach).
+- **ARP**: matches an IP address to a MAC address: "whose MAC address is 192.168.1.5?"
+
+> **Security:** ARP spoofing is when an attacker pretends to be another device and can intercept traffic. That is why large networks use Dynamic ARP Inspection.
+
+=== d2b28fead7bea42e
+By which address does a switch send a packet to the right port?
+
+=== b73d63475d309ddb
+MAC address
+
+=== 0a2d678297a06303
+Domain name
+
+=== 9bdbea3e3fb4ce35
+HTTP header
+
+=== 5df36018d2c1f5ec
+File name
+
+=== aa72f81855463a65
+A switch works at the data link layer and uses a table of MAC addresses. A router is the device that works with IP addresses.
+
+=== d6899dab0ac8c469
+The name of the protocol that links an IP address with a MAC address (three Latin letters): ____
+
+=== 4800df3288882b62
+ARP (Address Resolution Protocol) answers the question "which MAC address matches 192.168.1.5?" and stores the answer in the ARP table.
+
+=== 58207ef8a1317368
+A hub sends a packet only to the right port, not to all of them.
+
+=== ab462cae9e9473df
+No. A hub broadcasts the packet to all ports, so traffic grows and it is easier to intercept. A switch solves this problem.
+
+=== 7644ade9c6869d27
+The physical address of a device
+
+=== 3e44c920427e845d
+Switch
+
+=== 1a0813e21d6fa900
+Forwards by the MAC address table
+
+=== 0fbb7f7297d51908
+ARP
+
+=== 1aec4e3def2c67a6
+Links IP and MAC
+
+=== 228064dbf37337ad
+A MAC is the permanent address of a device, a switch uses it through its table, and ARP is the bridge between IP and MAC.
+
+=== 51d0ff13fa565108
+DNS basics
+
+=== 7ee904913cd86112
+## DNS: the phone book of the internet
+
+When we type google.com, we are really asking for the IP address of a server. The system that turns names into numbers is called **DNS** (Domain Name System).
+
+A simplified process:
+
+1. The user types the address **maktab.uz**
+2. The browser asks a **DNS resolver** (a special server)
+3. The resolver finds the right IP address and returns it
+4. The browser connects to that IP address
+
+DNS mostly works over **port 53**.
+
+> **Why this matters:** if the answer is forged (DNS spoofing), the user lands on the attacker's server instead of the real site, and checking the address bar will not help either.
+
+=== 28eaa0e20f646303
+What is the main job of DNS?
+
+=== c7add7306a6e935a
+To turn a website name into an IP address
+
+=== 683ab25db3cb8ae7
+To encrypt files
+
+=== d91b03d6a8479f4d
+To check how strong a password is
+
+=== 5d299161c9ed31e9
+To connect a network to Wi-Fi
+
+=== 8c0068b8b44843b7
+DNS is the phone book of the internet: it turns a human-readable name (google.com) into the IP address a machine needs. Encryption and passwords are other tasks.
+
+=== e205ae20bafb24d7
+Put the steps of opening a website in the correct order
+
+=== dcffc3e6a79dd921
+The browser asks the DNS resolver for the domain
+
+=== 26e56ebb965ffb48
+The resolver finds the right IP address
+
+=== e7c16aceb1169594
+The resolver returns the IP address to the browser
+
+=== c667b587d0cbbfc0
+The browser connects to that IP address
+
+=== f8d865cceccb6b02
+First the request to the resolver, then the lookup, then the answer is returned, and finally the connection. This is exactly how DNS works.
+
+=== 239c0a9db5b065b0
+In DNS spoofing, an attacker can return a fake IP address in the answer.
+
+=== c64048e207569d4f
+Yes. If the answer is forged, the user lands on the attacker's server instead of the real site. That is why important sites also verify DNS answers (DNSSEC).
+
+=== 0ad44efb31cbbef7
+Match the concept with its role
+
+=== 810b914739452f0f
+Turns a website name into an IP address
+
+=== 3628ac7243a37877
+DNS resolver
+
+=== 457d1c4679046138
+The server that carries out the DNS query
+
+=== be7e053072f77c22
+IP address
+
+=== cdcda9f6dd027536
+The numeric address of a device
+
+=== 48939e6b778e738d
+DNS is the system, the resolver is its working server, and the IP address is the result: the device's own address.
+
+=== 29dac8530d618a96
+TCP and UDP
+
+=== 16d14da5e2aedadb
+## TCP and UDP
+
+Data on a network is delivered through **ports**. They show which program a packet is meant for (80 is web, 22 is SSH).
+
+| | **TCP** | **UDP** |
+|---|---|---|
+| Connection | Sets it up first | Sends right away, no preparation |
+| Guarantee | Checks delivery | No guarantees, but fast |
+| Use | Web, email, file transfer | Video, audio, games, DNS |
+
+> **Important:** TCP is slower, but it controls every packet. Spoofing an address is easier with UDP, so secure systems more often choose TCP.
+
+=== b83405bdb1dbfc95
+Which protocol first sets up a connection and guarantees delivery of every packet?
+
+=== f544fb304c83e236
+TCP
+
+=== e9a6f622e340090f
+UDP
+
+=== f40b27d6b8b9a4fc
+HTTP
+
+=== ed07b66d517dd52a
+TCP is a connection-oriented protocol: it first creates a channel, then checks delivery of every packet. UDP does not do this, and HTTP and DNS run on top of TCP or UDP.
+
+=== 9db6004c5e503ee8
+Match the protocol or concept with its feature
+
+=== cf9f9af7d2a36300
+Sets up a connection and checks delivery
+
+=== d66ade7ba710bdb6
+Sends without a connection: fast, but no guarantees
+
+=== fe035157cda20b36
+Port
+
+=== a296b0bdf25b97fb
+Shows which program the data is for (for example, 80)
+
+=== bc727dd10d0ef075
+TCP means reliability and order, UDP means speed, and a port shows which program a packet is meant for.
+
+=== ab6e5eb368870d45
+What is TCP usually used for? (select several)
+
+=== e19c32e6fedfcb38
+Opening a web page (HTTP)
+
+=== a3c1612115707d26
+Sending an email (SMTP)
+
+=== 42d74094b7ad8cfd
+Live video streaming
+
+=== f9f4166ccf57fa99
+File transfer (FTP)
+
+=== a02f2a1b873c6caf
+For the web, email and file transfer, every byte must arrive, and that is TCP's job. In live video, delay matters more: a lost frame goes unnoticed, so UDP is used.
+
+=== ecfca789e2bc123f
+What English word does the letter "C" in TCP stand for? (one word)
+
+=== 2e7ec6ef562aa027
+C stands for connection. TCP sets up a connection first, which is why it is called connection-oriented.
+
+=== f4d9c6938dffdf4f
+The OSI and TCP/IP models
+
+=== e64193452bf291f1
+## The OSI and TCP/IP models
+
+When data travels across a network, it passes through **layers** step by step. There are two well-known models.
+
+**The OSI model** is the theoretical foundation, with 7 layers:
+1. **Physical**: cable, signal
+2. **Data link**: MAC address, switch
+3. **Network**: IP address, router
+4. **Transport**: TCP/UDP, ports
+5. **Session**: session management
+6. **Presentation**: encryption, encoding
+7. **Application**: HTTP, DNS, browser
+
+**The TCP/IP model** is used in practice, with 4 layers: link → internet → transport → application.
+
+> **Security:** every layer needs its own protection. From protecting the cable to encryption, a weakness at one layer affects the whole system.
+
+=== f38a7e44d1961803
+At which layer of the OSI model does a router work?
+
+=== 15d4454d3cd4a615
+Network
+
+=== ff4faee900c3351b
+Physical
+
+=== fb7414f9485ae17a
+Transport
+
+=== 0186c56f28dd25c5
+Application
+
+=== 35565e62595dbad6
+A router works with IP addresses and connects different networks: that is the network layer. A switch works at the data link layer, and a cable at the physical layer.
+
+=== d3759bb3a958cab2
+Match the OSI layer with its job
+
+=== 53ebc572b4a44802
+Network
+
+=== 7d384b613aa5e4b3
+IP addressing and routing
+
+=== c10d76c9a4b81c39
+Transport
+
+=== 0581c2129e9c3f67
+Ports, TCP/UDP
+
+=== b291beb8793f4f33
+Application
+
+=== 6ef1aed4848596d7
+HTTP, DNS: application protocols
+
+=== 52011e2f17613ec3
+Each layer has its own job: the network layer works with IP, the transport layer with ports, and the application layer with protocols like HTTP and DNS.
+
+=== 39b0d6885566b654
+Arrange the OSI layers from bottom to top in the correct order
+
+=== 919b82a0b4b5d589
+Physical
+
+=== 62d2c51984bccdf7
+Data link
+
+=== 8fffa2e644f3097b
+Data moves up from the bottom: Physical → Data link → Network → Transport → ... → Application. The sender splits the data across the layers, and the receiver puts it back together.
+
+=== cf77b5dbdd74a09b
+How many layers are there in the OSI model? (enter a number)
+
+=== bf7ccb4cb24c25e5
+OSI has 7 layers. TCP/IP is a simplified model with 4 layers, and it is the one used in practice.
+
+=== 919e32a769da49df
+HTTP and HTTPS
+
+=== 40dfdfc71d11c8d2
+## HTTP and HTTPS
+
+A browser and a server communicate using the **HTTP** protocol. **HTTPS** is the same protocol, but encrypted.
+
+| | HTTP | HTTPS |
+|---|---|---|
+| **Port** | 80 | 443 |
+| **Encryption** | None | Via **TLS** |
+| **Protection** | Text travels in the open | Even passwords are protected |
+
+**TLS** is a protocol that encrypts data so outsiders cannot read it (the padlock icon in the address bar).
+
+Methods: **GET** REQUESTS data from the server, **POST** SENDS data to the server.
+Codes: **200** means all is well, **404** means the page was not found, **500** means a server error.
+
+=== 9f6db006230bf54d
+Which port does HTTPS use?
+
+=== b888b29826bb53dc
+80
+
+=== ac3e7b007d7ab0ba
+443
+
+=== 92db6e411aced6f5
+HTTPS runs on 443, plain HTTP on 80. 53 is DNS, 22 is SSH. You also need the port number when writing firewall rules.
+
+=== 65173715de63cd54
+A password sent over HTTP travels as plain text, without encryption.
+
+=== 3d855e132cc899d5
+Yes. HTTP does not encrypt: any middleman (for example on open Wi-Fi) can read the traffic. That is why passwords are sent only over HTTPS.
+
+=== e64a1b9e140a80e5
+Match the HTTP response code with its meaning
+
+=== 9f9af029585ba014
+200
+
+=== aa1193865571b36f
+The request succeeded
+
+=== c35a9fc52bb556c7
+404
+
+=== 27e7c0d737a53721
+Page not found
+
+=== f83a383c0fa81f29
+500
+
+=== 5881ecdda891a283
+Internal server error
+
+=== fa23322d792bee48
+2xx means success, 4xx means an error on the user's side (for example, a page that does not exist), 5xx means an error on the server's side. These codes are often seen in logs.
+
+=== b03d5a87e2813808
+Write the name of the HTTP method used to send data to a server (case does not matter).
+
+=== f73484c9c34b300d
+POST sends data to the server (a password, a registration form). GET requests data from the server and is used only for reading.
+
+=== 9217bd9b69c4eca5
+HTTPS, TLS and certificates
+
+=== f71789b0bbd2a23b
+## HTTPS, TLS and certificates
+
+**HTTPS** is the HTTP protocol on top of **TLS** encryption. The padlock icon (🔒) in the browser tells you exactly this.
+
+TLS does two main things:
+1. **Encryption**: data cannot be read on the way.
+2. **Authentication**: confirming that the site really is who it claims to be.
+
+A **certificate** is the site's "passport". It is issued by a **certificate authority (CA)**. The browser trusts the certificate and only then starts the exchange.
+
+> **Security:** if you enter a password on an HTTP site without a padlock, it may travel as plain text. Always check that HTTPS is used.
+
+=== 93812a7f7580857e
+What does the padlock icon (🔒) in the browser mean?
+
+=== ed1b3ea2ec7e88cf
+The site uses HTTPS (TLS) and encryption
+
+=== 163a7e63e7950e4b
+The site is very fast
+
+=== 46ff545a64b7cc78
+The site has no ads
+
+=== 8dbcf48e6576293a
+The site was just created
+
+=== eda8587593a6a955
+The padlock means the connection is encrypted with TLS and the certificate has been verified. It has nothing to do with speed or ads.
+
+=== e0b7732f7da0f0aa
+What does TLS do? (select several)
+
+=== 8387c3360242f737
+Encrypts data
+
+=== f57479f3b687abef
+Authenticates a party
+
+=== f6de9cfd00106bf5
+Makes the site's design look nice
+
+=== be5cfcd9dfa273bc
+Checks data integrity
+
+=== 5063fcd440253087
+TLS does three things: encryption, authentication and an integrity check. Design has nothing to do with it.
+
+=== 4171d0912b856590
+Any site can sign its own certificate and become trusted in the browser.
+
+=== fdbd611779402bdb
+A browser trusts only certificates signed by a trusted CA. A self-signed certificate causes a warning.
+
+=== b67750209bcd756c
+What does the letter S in the name HTTPS stand for? (an English word)
+
+=== 3e129a4101d4c975
+HTTPS is HyperText Transfer Protocol Secure. S stands for "Secure", meaning encryption through TLS.
+
+=== 22ac9b42a3b87150
+Routing and NAT
+
+=== 46293e5f50449e43
+## Routing and NAT
+
+A **router** connects different networks and directs a packet by its address. Its **routing table** says where each packet goes. The router in a home network is the **default gateway**.
+
+**NAT (Network Address Translation)** replaces internal (private) addresses with one external (public) address. That is why a whole home network reaches the internet under a single IP.
+
+> **Security:** NAT hides internal devices from direct access from outside, which is a natural layer of protection. But NAT does not replace a full firewall.
+
+=== 90d538a22295cc1d
+Which technology replaces internal (private) addresses with an external (public) one?
+
+=== 4d4833f5f70b39eb
+NAT
+
+=== a73114ea8476250a
+DHCP
+
+=== c94193bfebb86de8
+NAT hides internal addresses behind one external IP. DNS turns a name into an IP, DHCP hands out addresses, and ARP links IP and MAC.
+
+=== a82175dfaa1a2f98
+Thanks to NAT, a whole home network reaches the internet under a single public IP.
+
+=== 6a6d245273999d93
+True. With NAT, the router sends the traffic of all internal devices out under one external IP. This saves addresses.
+
+=== 79288179a4f1d725
+Put the steps of a packet passing through a router in order (first is the very first step)
+
+=== e6cce9fbb25d82f3
+The packet arrives at the router
+
+=== 53e383b95389d28f
+The routing table is checked
+
+=== ab495c3dcdbf22cd
+The packet is sent out the right interface
+
+=== 26b06304e2c9d851
+The router first receives the packet, then picks the best route from the routing table and passes the packet to the right interface.
+
+=== 028e106af1761ddf
+What data does a router use to decide where a packet goes?
+
+=== 17d22e0cc9c97d67
+The routing table
+
+=== a578a98f29d4c449
+The MAC address table
+
+=== ef105034d2dd4d24
+The DNS cache
+
+=== 8ec60e8afc3f5498
+The TLS certificate
+
+=== eaa0be6d701ff76a
+The decision is made from the routing table. The MAC table belongs to a switch, and DNS and TLS do other jobs.
+
+=== 6677d858f9ef8977
+What is a firewall?
+
+=== 58c9642073d2ec72
+## Firewall: the gateway of the network
+
+A **firewall** is a tool that filters network traffic by rules: it lets allowed traffic through and blocks the rest.
+
+| Type | What it checks |
+|---|---|
+| **Packet filtering** | the address and port of each packet separately |
+| **Stateful** | remembers the state of the connection and follows the whole conversation |
+| **WAF** | requests to a website: SQL injection, XSS and similar attacks |
+
+Rules are written in plain language. For example: **ALLOW tcp out to port 443** means only port 443 is open to the outside.
+
+> **Important:** a firewall is only one layer of protection. It also needs regular updates and should not be turned off.
+
+=== 5a53948fa4d7bc83
+What is the main job of a firewall?
+
+=== 44bfb659ead87339
+To filter network traffic by rules
+
+=== 6f97a6a8e0256fa2
+To create backup copies of files
+
+=== 68a5761630a7f1b4
+To make a Wi-Fi password stronger
+
+=== d93a20873c994b3a
+A firewall is a "guard": it checks packets against rules, lets allowed ones through and stops the rest. Speeding things up, backups and passwords are jobs for other tools.
+
+=== 95462edd238f467d
+Match the firewall type with what it checks
+
+=== ccfee4acc766f8f1
+Packet filtering
+
+=== 7a2be1768e3a9ff7
+The address and port of each packet separately
+
+=== 71935ea4bf5ee8ec
+Stateful
+
+=== cdd27ed4b6f64228
+The connection state: it remembers the whole conversation
+
+=== 47f21a592bd313aa
+WAF
+
+=== 32cbb893719e85b8
+Web requests: SQL injection, XSS and similar attacks
+
+=== 48006fd2170a4d1c
+Packet filtering looks at each packet separately, stateful remembers the history of the connection, and a WAF understands web traffic and catches attacks on a website.
+
+=== fc054662a92947a9
+What is the result of the following firewall rule?
+
+=== f56378ff38ea3562
+Incoming attempts to connect to port 23 are blocked
+
+=== 72c8820a0085c7dc
+Outgoing traffic to port 443 is closed
+
+=== 193d6f6a5643aa4d
+Only the internal network is disconnected
+
+=== 25bea6bc56945a21
+It has no effect
+
+=== ebc05e6d06fffd8f
+"in" is incoming traffic, "to port 23" is port 23 (the outdated, insecure telnet), and "from any" is from any address. So the rule blocks incoming telnet from outside, which is correct protection.
+
+=== a6eead3a128c9db2
+Which attacks does a WAF protect against? (select several)
+
+=== 6c30aae06700e6c4
+XSS (script injection)
+
+=== 9a90ff63cb496d29
+A user going to a phishing site on their own
+
+=== 3cc40c750354bb44
+Protecting a corporate Wi-Fi network
+
+=== ff99738976699081
+A WAF checks the requests that come to a website, so it is the tool that catches SQL injection and XSS. With phishing, the user goes to someone else's site on their own, and your own server cannot stop that. Wi-Fi protection is a different level: it is the job of a firewall and the access point.
+
+=== b61f75ff10b032ac
+VPN and proxy
+
+=== 87ec3a27f3c7aeea
+## VPN and proxy
+
+A **VPN (Virtual Private Network)** creates an encrypted tunnel from your device to a server. Traffic inside this tunnel is encrypted.
+
+- **VPN**: encrypts all traffic; public Wi-Fi or your provider cannot see the content.
+- **Proxy**: an intermediary server for a single program; it usually does not encrypt and only forwards the request.
+
+The key difference: a VPN protects almost all of a device's traffic, while a proxy usually covers only one program.
+
+> **Security:** on open Wi-Fi a VPN hides your traffic. But a VPN does not make you completely "invisible": it encrypts only the tunnel.
+
+=== b9091630b7fb989a
+Which tool is best for encrypting traffic on open Wi-Fi?
+
+=== 33b7378d2e6a0283
+VPN
+
+=== 268cc0c4c212e7ef
+Proxy
+
+=== f5ab2ccdcd9aa30c
+A VPN wraps all traffic in an encrypted tunnel, so it is the most reliable choice on open Wi-Fi. A proxy usually does not encrypt.
+
+=== 48ce424b4aa9cc44
+A proxy usually encrypts the traffic of the whole device.
+
+=== cefd490aa091a65b
+No. A proxy usually forwards the requests of one program and does not encrypt. The traffic of the whole device is encrypted by a VPN.
+
+=== ac9b72f300a86e19
+Match the tool or concept with its description
+
+=== 2b1357c8041c3127
+An encrypted tunnel, all traffic
+
+=== 964cc474f82b7ff7
+An intermediary server, usually for one program
+
+=== 6477fa501011797b
+Tunnel
+
+=== 387422e7e8086ee7
+An encrypted communication channel
+
+=== b15f9e0c789ddcdc
+A VPN builds an encrypted tunnel, and a proxy acts as an intermediary and forwards the request. "Tunnel" is the name of the encrypted channel.
+
+=== 469c67edaf514ba2
+What is an encrypted communication channel called in English? ____ (6 letters)
+
+=== 2c823075896059ee
+A VPN opens an encrypted tunnel: its content is not visible, and only the two endpoints are known.
+
+=== 0025ececb989972b
+Check: Networks
+
+=== 17ebef83b44bd563
+## 🏆 Final check
+
+Test your knowledge of networks: IP addresses, subnets, routing, DNS, TCP/UDP, HTTP/HTTPS, TLS and firewalls, all in one place.
+
+The questions are a little harder than in the previous lessons. In each one, choose the most correct answer.
+
+Good luck!
+
+=== c312657abc9b1d63
+An office printer should work only inside the internal network. Which address is best to give it?
+
+=== 1a5182864d018f18
+192.168.1.50
+
+=== 5b4d7249a78c21ac
+203.0.113.25
+
+=== 4876d91749b0d4e1
+An internal device gets an internal (private) address, and 192.168.1.50 fits. The other three are public: they are routed on the internet and are not suitable for a local printer.
+
+=== dd1005db7d3013ff
+Match the service with its port
+
+=== b42f3f9d94feb6c2
+80 is plain web, 443 is encrypted web, 53 is DNS queries, and 22 is remote management (SSH). These numbers often appear in firewall rules.
+
+=== 222cbbfd28791f4a
+Which measures will improve a website's security? (select several)
+
+=== acb8c240f00e855d
+Move from HTTP to HTTPS (enable TLS)
+
+=== 748ef9cc89c59ff3
+Close unnecessary ports in the firewall
+
+=== 6eeaf97a77bf4032
+Trust a DNS answer without checking it
+
+=== ea93086b83cdcda1
+Leave all ports open
+
+=== 7fbcdb99a86717f6
+TLS encrypts traffic, and a firewall closes unneeded "doors", so both measures strengthen protection. Blindly trusting a DNS answer opens the way to forgery, and leaving all ports open is a ready-made field for attack.
+
+=== fb6961d0e1eb3b38
+The abbreviation of the protocol that encrypts data between a browser and a server: ______ (three Latin letters)
+
+=== 27553599971777d6
+TLS (Transport Layer Security) is the encryption protocol HTTPS runs on. It is what protects passwords and card numbers.
+
+=== dfbbd5f122b7657f
+Put the steps of opening a website in order (first is the very first step)
+
+=== 79b1926bdb4c3802
+Ask DNS for the website's IP address
+
+=== 84f256bc6d7b28db
+Set up a TCP connection to port 443
+
+=== d2e4560dc99c4a50
+Set up an encrypted connection with TLS
+
+=== f4765e7fd8630e6e
+Send an HTTP request and wait for code 200
+
+=== e30ae2977882650b
+First you need an address (DNS), then the "pipe" (TCP), then encryption (TLS), and finally the conversation itself (HTTP). This is exactly how HTTPS works.
+

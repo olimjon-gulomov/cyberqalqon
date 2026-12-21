@@ -1,0 +1,370 @@
+=== 821ffb1ed7f05c94
+## Reading an authorization document
+
+Before work starts, the pentest company signs a document like this one (the names are made up):
+
+```text
+Client:            Example Shop LLC, owner of the system
+In scope:          app.example.com, 203.0.113.0/28
+Out of scope:      pay.example.com (belongs to the payment provider)
+Forbidden:         DoS, phishing of employees, copying client data
+Period:            March 2-13, 20:00-06:00
+Emergency contact: on-duty staff of both sides, 24/7
+Signatures:        the client's director and the pentest company
+```
+
+- **System owner** is the most important line. Only the person who owns the system can give permission. If the site runs on a rented server or in the cloud, you also check the provider's rules.
+- **203.0.113.0/28** is exactly 16 addresses. The wording "our whole network" is not good enough for such a document.
+- **Emergency contact**: if the site goes down during the test, everyone knows in advance whom to call.
+
+## If you run into a boundary along the way
+
+Something unexpected always turns up in a test. There is only one right action: stop, write it down, ask.
+
+```flow
+title: A finding led outside the scope
+actors: Pentester, Client, Server owner
+1->2: files.example.net is not in scope | It turned out the app stores files on another company's server. The pentester does not touch it, only reports it.
+2->3: Do you agree to a test? | The server belongs to someone else, so the permission comes from the server owner, not the client.
+3=>2: Written consent | A verbal "yes" is not enough: nobody can prove it later.
+2=>1: Updated scope with a signature | The new address and period are added to the document.
+1=>3: The test started | Now this work is legal.
+```
+
+| Situation | Right action |
+|---|---|
+| Customers' personal data is exposed | Stop, do not copy it, take one row as proof and hide the data in it |
+| The system shows traces of someone else's break-in | Interrupt the test and call the client right away |
+| You noticed a vulnerability by accident, with no permission at all | Do not test it, tell the site owner |
+
+## The law and real life
+
+> **A real case.** In September 2019, in the state of Iowa (USA), two pentesters from the company Coalfire were arrested while testing a courthouse. The contract was signed by the state court administration, but the building belonged to the county, and the county sheriff did not know about the test. The charges were dropped only in January 2020.
+
+The lesson: one signature is not enough. Check that the person who signed has the right to authorize a test of exactly this system.
+
+In Uzbekistan, unauthorized access to computer information is covered by Article 278² of the Criminal Code. There are plenty of legal places to practice: your own virtual machine, OWASP Juice Shop, Hack The Box, TryHackMe. In **bug bounty** programs, read the rules first too: only the listed sites and methods are allowed.
+
+## Remember and test yourself
+
+- Authorization must be written, precise and from the real owner of the system.
+- If you have a doubt, stop first, then ask.
+- Write down every action with its time: this log protects you too.
+
+```check
+Q: A friend asks you to test the site of the company where they work and says: "I give you permission." Can you start?
+A: No. An employee is not the owner of the system. An authorized manager of the company must give permission in writing, with an exact scope and period.
+Q: The test period ended yesterday, and you want to recheck one finding. What do you do?
+A: First extend the period in writing. A request after it has ended is no longer allowed, even if the site is in scope.
+```
+
+=== e4965c8c061a723f
+## From open sources to a map
+
+Reconnaissance does not look for one big secret but for many small traces. Each source gives its own piece:
+
+```stack
+title: Sources: from the quietest to the noisiest
+Search engines | Files forgotten on the site | An open PDF report or an old price list. Not a single request goes to the target's server.
+Job ads and social media | Technologies and people | A job ad saying "Oracle 12c administrator needed" gives away the version of an internal database.
+Certificate logs | A list of subdomains | The open Certificate Transparency log: it shows issued certificates and domain names.
+DNS and WHOIS | Servers and the domain owner | The request goes to the DNS system, not to the site itself.
+Active probing | Ports and pages | It leaves a trace in the target's logs. Only with written authorization.
+```
+
+## What you can learn from a DNS answer
+
+The domain and the answers below are made up. Check your own domain the same way:
+
+```bash
+$ dig shop.example MX +short
+10 mail.shop.example.
+$ dig shop.example TXT +short
+"v=spf1 mx include:_spf.crm-vendor.example -all"
+$ dig old-vpn.shop.example A +short
+203.0.113.77
+```
+
+- **MX**: the mail runs on the company's own server. So someone has to keep it updated.
+- **TXT**: the SPF record revealed which CRM service the company uses. A phishing email may come in exactly that service's name.
+- **old-vpn**: judging by the name, this is an old VPN, but the address still works. A pentester puts forgotten servers like this in the report first.
+
+None of these lines is a vulnerability on its own. But together they draw a map of the company.
+
+## A defender looks for themselves too
+
+> **A real case.** In January 2018, the outlines of military bases showed up on the public heat map of the fitness app Strava: soldiers were recording their running routes. Nobody hacked anything, the data was simply public.
+
+A company should look at itself through a stranger's eyes from time to time:
+
+| What is exposed | How to reduce it |
+|---|---|
+| Forgotten subdomains and servers | Keep an asset list, turn off what you do not need |
+| A password or API key on GitHub | Replace the key right away. Deleting the file is not enough: it stays in the Git history |
+| The author's name and the program inside a file | Clean the metadata before publishing |
+| Exact versions in a job ad | It is enough to write "experience with Oracle" |
+
+Active reconnaissance can be seen in the logs: one IP address requests hundreds of nonexistent pages in a short time and gets `404` one after another.
+
+## Remember and test yourself
+
+- Even if data is public, you can store and use it only within the rules of the scope and the personal data law.
+- Treat any subdomain that has a certificate issued as public. A hidden name is not protection.
+- An exposed key is not deleted but **replaced**.
+
+```check
+Q: The company never told anyone the address test.shop.example, but a day later outsiders already knew about it. How?
+A: Most likely an HTTPS certificate was issued for it. Certificate authorities write issued certificates into the open Certificate Transparency log, and the domain name is visible there.
+Q: A pentester found 40 subdomains in the open log. Can they scan all of them?
+A: No. A name you found does not give permission. First check whether each one is in scope and who owns it: some may sit on another company's servers.
+```
+
+=== 7c807b29a7e86428
+## How a port answers
+
+A scanner sends the first packet of a TCP connection (SYN) to a port and looks at the answer. There are three possibilities:
+
+```flow
+title: Three ports, three different answers
+actors: Scanner, Firewall, Server
+1->2: SYN, port 443 | The firewall allows this port and lets the packet through to the server.
+3->1: SYN-ACK | A program is listening on the port. State: open.
+1->2: SYN, port 23 | The firewall lets it through, but nothing runs on this port on the server.
+3->1: RST | The server answered: "nobody is here". State: closed.
+1->2: SYN, port 3306 | The database port is closed from the outside.
+2=>1: No answer | The firewall silently dropped the packet. State: filtered. The scanner waits, so it works more slowly.
+```
+
+## How to read a scanner result
+
+A fragment of a report on a training virtual machine. To scan a real system, you need written authorization:
+
+```text
+PORT     STATE    SERVICE VERSION
+22/tcp   open     ssh     OpenSSH 8.9p1 Ubuntu 3ubuntu0.10
+80/tcp   open     http    Apache httpd 2.4.49
+443/tcp  closed   https
+3306/tcp filtered mysql
+```
+
+The scanner shows the state of each port and the version of the service. Let's read the lines:
+
+- **OpenSSH 8.9p1** looks old. But the part `Ubuntu 3ubuntu0.10` says that Ubuntu adds fixes right into this version. Calling the service vulnerable just from the number `8.9` can be a mistake.
+- **Apache 2.4.49** is a serious sign: this very version has the vulnerability CVE-2021-41773. Whether it works also depends on the settings, so you check the configuration and update the server.
+- **3306 filtered** is good news: the database is not visible from the outside.
+
+## When the scanner is wrong
+
+| Error | What happens | How to reduce it |
+|---|---|---|
+| **False positive** | A report of a problem that does not exist | Check the package version and the settings on the server |
+| **False negative** | The problem exists, but you cannot see it | Scan with an account, compare with the asset list |
+
+The second is more dangerous because it gives false calm.
+
+> **A real case.** In March 2017, an important fix was released for Apache Struts. On March 15, Equifax scanned its systems, but the scanner did not find the vulnerable server. From May to the end of July, attackers carried data out, and about 147 million people were affected.
+
+From the defense side, scanning is easy to notice: one address touches many ports in a short time. In an agreed test, the team knows the scanner's IP in advance and can tell it apart from a real attack.
+
+## Remember and test yourself
+
+- `open` means a program is there, `closed` means there is no program, `filtered` means a firewall blocked the answer.
+- A version number is not proof, but a reason to check.
+- If the scanner found nothing, it does not mean there are no vulnerabilities.
+
+```check
+Q: The scanner reports a critical vulnerability, and the administrator says the fix was installed a month ago. Who is right?
+A: Both may be honest. Distributions add the fix without changing the old version number, and the scanner sees only the number. Compare the full package version with the distribution's advisory.
+Q: In an external scan, port 3306 is shown as filtered. Is the database safe?
+A: Only from connections from the internet. For an infected computer inside the internal network the port may be open, so you check from the inside too.
+```
+
+=== 0ad1b82ff6d25717
+## The stages proof goes through
+
+A pentester does not run a check as soon as they see a finding. Before every step comes the question "what could this break?":
+
+```stack
+title: Proof under control
+Verification | Is the finding real? | You compare the version and the settings. Often this stage alone is enough for the report.
+Risk assessment | Could the system crash? | An unstable method is tried on a copy, not on the production server.
+Coordination | Who knows, and when do we start? | For an important system, the time is confirmed separately with the client.
+Minimal proof | One harmless action | For example, read a row of your own test account. The customer table is not touched.
+Recording | Time, request, response | Take a screenshot and hide personal data.
+Cleanup | Leave nothing behind | Test files and accounts are deleted, and their list goes into the report.
+```
+
+## Vulnerable code, proof and fix
+
+Suppose the admin panel has a "ping server" field:
+
+```python
+# Dangerous: the text is added to a shell command
+subprocess.run("ping -c 1 " + host, shell=True)
+
+# Correct: only an IP address and no shell at all
+ip = ipaddress.ip_address(host)                # any other text raises an error
+subprocess.run(["ping", "-c", "1", str(ip)])
+```
+
+In the first case, the shell treats a character like `;` as the start of a new command. This is **command injection**. In the second, each list item is a separate argument, and `ip_address` lets only a real address through.
+
+| Enough for proof | Excessive and forbidden |
+|---|---|
+| A command that prints the server's time | Copying files with passwords |
+| The number of rows in a table | Dumping the table itself |
+| Logging in with a test account | Logging in to a real customer's account |
+
+## What the defender sees
+
+A successful attack leaves a trace in the process tree. A web server does not usually open a shell, so a chain like this is a reason for alarm:
+
+```text
+gunicorn (www-data)
+ └─ sh -c "ping -c 1 ..."
+     └─ id
+```
+
+`ping` is expected, but `id` is not: someone is asking the server "who am I?". EDR tools look for exactly these unusual "parent - child" pairs.
+
+> **A real case.** In May 2017, the ransomware WannaCry spread around the world by itself through a vulnerability in the SMB service in Windows and disrupted British hospitals. Microsoft had released the fix (MS17-010) back in March. Many organizations did not install it in two months.
+
+The main lesson about exploitation: mass attacks more often use not new vulnerabilities but ones for which a fix already exists. Besides updates, damage is limited by minimal service privileges and network separation.
+
+## Remember and test yourself
+
+- Good proof is harmless, short and repeatable.
+- Do not pass user text to the shell: use an argument list and strict validation.
+- If you have doubts on a production server, ask the client first.
+
+```check
+Q: A SQL injection is found. The client wants to see its impact. Do you need to dump the customer table?
+A: No. The database version, the table name and the row count fully show the impact. Copying real data is itself a leak.
+Q: The proof of a vulnerability could crash the server. What do you do?
+A: Do not run it on the production system. The version and the settings can serve as proof, or you run the check on a copy of the server at an agreed time.
+```
+
+=== d51e15e79ac23609
+## The chain and the places to break it
+
+One infected computer is not yet a disaster. It starts when the attacker can move from it to neighboring systems. But at every step the defender has a chance too:
+
+```flow
+title: From one computer to the whole network
+actors: Attacker, Employee PC, File server, SOC team
+1x>2: Regular rights through phishing | For now only one employee's files are at risk.
+1x>2: Getting admin rights | The cause is most often an old program or an extra permission. An update breaks the chain here.
+2x>3: Login with the same admin password | If the local password is the same on all computers, the next door is open too.
+3->4: Log: admin login from a PC | A workstation should not log in to the file server as an admin. This is a strong signal.
+4=>2: Computer cut off from the network | EDR isolates the device, and the attacker loses control.
+4=>3: Passwords replaced | The stolen credentials no longer work.
+```
+
+## Where extra privileges come from
+
+One of the most common mistakes in Linux: a script that `root` runs every night can be changed by anyone.
+
+```bash
+$ ls -l /opt/backup.sh
+-rwxrwxrwx 1 root root 412 Mar  3 02:00 /opt/backup.sh
+$ sudo chmod 750 /opt/backup.sh
+$ ls -l /opt/backup.sh
+-rwxr-x--- 1 root root 412 Mar  3 02:00 /opt/backup.sh
+```
+
+The last `rwx` in the first line applies to "everyone else": whatever a regular user writes into the file, `root` will run at night. After `chmod 750`, only `root` can change the file.
+
+| Cause | Fix |
+|---|---|
+| A `sudo` rule that is too wide (`ALL`) | Allow only the command that is needed |
+| An old kernel or service | Update regularly |
+| A password written inside a script | A secrets vault and replacing the password |
+| One local administrator password on all computers | Windows LAPS: a separate password for each device |
+
+## What it looks like in the logs
+
+```text
+Mar  3 02:14:07 web01 sudo: www-data : user NOT in sudoers ; TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/bash
+```
+
+`www-data` is the web server's account. It never opens a terminal and never tries to become `root`. The time is 02:14, the folder is `/tmp`: four suspicious signs in one line.
+
+> **A real case.** At the end of 2013, attackers entered the network of the American Target stores with the login of a contractor who serviced the refrigeration systems. Inside, they reached the checkout terminals and stole the data of about 40 million bank cards. If the contractor's access had been strictly separated from the checkouts, the chain would have broken.
+
+Even in an authorized test, this stage is agreed separately: which servers you may move to and where you stop.
+
+## Remember and test yourself
+
+- Do not ask "will we be hacked?", ask "if they get in, how far can they go?".
+- Do not use an administrator account for everyday work, email and the browser.
+- A login in an unusual direction (PC to PC, at night) is a more important signal than a wrong password.
+
+```check
+Q: A virus was found and removed on an employee's computer. Why is the work not finished?
+A: The attacker may have had time to take the passwords and sessions saved there. You need to change the passwords of the accounts used on that computer and check the logs to see where they logged in.
+Q: Why does an administrator need two accounts: a regular one and an administrative one?
+A: Phishing and harmful pages usually arrive through email and the browser. If you open them under a regular account, the attacker does not get administrator rights right away.
+```
+
+=== 246640323a39b35f
+## How to describe one finding
+
+A note like "the site has an IDOR, fix it" helps neither a programmer nor a manager. A complete finding looks like this:
+
+```text
+F-03. A customer can see another customer's invoice
+Severity:     Medium, CVSS 3.1: 6.5 (AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N)
+Where:        GET app.example.com/invoices/{id}
+Steps:        1) log in as test1  2) open /invoices/1042
+Result:       the invoice of test2 opens. Expected response: 404
+For business: any customer can read 12,000 invoices
+Fix:          add an owner_id condition to the query, write an automated test
+Evidence:     appendix 3, names hidden
+```
+
+The title starts not with a term but with the **consequence**: a manager can understand it too. The steps are so precise that a programmer can repeat them in a minute. And the "For business" line explains why it needs fixing today.
+
+## Rating severity and its limits
+
+CVSS rates a vulnerability from 0 to 10: `AV:N` means over the network, `PR:L` means a regular account is needed, `C:H` means confidentiality is badly hurt.
+
+| Score | Level | Fix deadline (example) |
+|---|---|---|
+| 9.0-10.0 | Critical | 48 hours |
+| 7.0-8.9 | High | 2 weeks |
+| 4.0-6.9 | Medium | 1-2 months |
+| 0.1-3.9 | Low | As planned |
+
+Each organization sets its own deadlines. Also, the score does not know your situation: F-03 above is "medium", but the invoices contain personal data. So it is right to fix it within the first week. Explain such a decision separately in the report.
+
+## When a finding counts as closed
+
+```flow
+title: From finding to closure
+actors: Pentester, Client, Programmer
+1=>2: Report in encrypted form | The report holds a list of vulnerabilities. It must not go by regular email or in a shared chat.
+2->3: Task, owner and deadline | Nobody does a task that has no owner.
+3->2: Fixed | For now this is the programmer's opinion, not proof.
+2->1: Please check again | The retest is written into the contract in advance.
+1x>2: The DELETE method is still open | Only the named address was fixed, and the same error stayed in a neighboring method.
+3=>1: The cause fixed in shared code | Now the check sits in one place for all methods.
+1=>2: F-03 closed | The date and result of the retest are added to the report.
+```
+
+> **A real case.** In August 2017, the researcher Dylan Houlihan told the company Panera Bread that customer data was exposed on its site. It stayed exposed until April 2018, that is eight months, and the site was taken down only after an article by the journalist Brian Krebs.
+
+Receiving a message is not enough: you need an owner, a deadline and a recheck.
+
+## Remember and test yourself
+
+- One finding is one problem: consequence, place, steps, fix.
+- The start of the report needs a page for management: conclusions without jargon.
+- Also note defenses that worked well, or they might be removed by accident.
+
+```check
+Q: It cannot be fixed now: the system is old and the vendor no longer exists. What do you write in the report?
+A: Temporary measures: isolate it on the network, restrict access, strengthen monitoring. Management accepts the remaining risk in writing, and a review date is set.
+Q: The scanner gave 300 results. Do you put all of them in the report?
+A: No. First check each one, remove the false ones, and merge findings that have one cause. Put the full list in an appendix.
+```
+
