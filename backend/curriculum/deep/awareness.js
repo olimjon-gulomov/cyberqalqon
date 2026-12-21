@@ -177,12 +177,21 @@ Doʻstingizning Telegram hisobi oʻgʻirlansa, xabar haqiqiy profildan va eski y
 - Kim qoʻngʻiroq qilganini emas, **nima soʻrayotganini** baholang.
 - Aldangan odamni ayblamang. Uyalgan xodim xatosini yashiradi, vaqt esa firibgar foydasiga ishlaydi.
 
+## Oʻzingiz qaror qiling
+
+Qoʻngʻiroq va xabarlarda bosim qanday seziladi? Har vaziyatda xavfsiz yoʻlni tanlang va qoʻllanilgan usulni nomlang.
+
+\`\`\`lab
+social
+\`\`\`
+
 \`\`\`check
 Q: «IT boʻlim» qoʻngʻiroq qilib, kompyuteringizga masofaviy kirish dasturini oʻrnatishni soʻradi. Ichki raqamdan chiqyapti. Nima qilasiz?
 A: Raqam soxta boʻlishi mumkin. Suhbatni tugatib, IT boʻlimga oʻzingiz bilgan raqam orqali qoʻngʻiroq qilasiz va bunday soʻrov boʻlgan-boʻlmaganini soʻraysiz.
 Q: Firibgarga kodni aytib qoʻydingiz va buni darhol angladingiz. Birinchi uch ish nima?
 A: Bankka rasmiy raqam orqali qoʻngʻiroq qilib kartani bloklash, ilovadagi parolni almashtirish, qoʻngʻiroq vaqti va raqamini yozib qoʻyib rasmiy murojaat qilish.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Как проходит один звонок
 
 \`\`\`flow
@@ -227,12 +236,21 @@ actors: Мошенник, Вы, Настоящий банк
 - Оценивайте не то, кто звонит, а **что он просит**.
 - Не ругайте того, кого обманули. Если сотруднику стыдно, он скроет ошибку, а время работает на мошенника.
 
+## Решите сами
+
+Как давление ощущается в звонке и переписке? В каждой ситуации выберите безопасный ход и назовите приём.
+
+\`\`\`lab
+social
+\`\`\`
+
 \`\`\`check
 Q: Звонят из «IT-отдела» и просят установить программу удалённого доступа. На экране внутренний номер. Что делать?
 A: Номер могли подделать. Завершите разговор, сами позвоните в IT по известному вам номеру и спросите, был ли такой запрос.
 Q: Вы назвали мошеннику код и сразу это поняли. Какие три действия первые?
 A: Позвонить в банк по официальному номеру и заблокировать карту, сменить пароль в приложении, записать время и номер звонка и подать официальное обращение.
-\`\`\``,
+\`\`\`
+`,
   },
   'links-and-attachments': {
     uz: `## Manzilni boʻlaklarga ajratamiz

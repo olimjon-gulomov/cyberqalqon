@@ -36,7 +36,7 @@ const px = (x: number, y = 0) => `${x}px ${y}px`;
 const shudder = (amp: number[]) => amp.map(x => px(x));
 
 /** Every inline property this module animates on an element. */
-const WRITTEN = ['opacity', 'translate', 'transform', 'box-shadow'];
+const WRITTEN = ['opacity', 'translate', 'transform', 'box-shadow', 'offset-distance', 'stroke-dashoffset', 'filter'];
 const strip = (els: Element[]) =>
   els.forEach(el => WRITTEN.forEach(p => (el as HTMLElement | SVGElement).style.removeProperty(p)));
 
@@ -44,8 +44,31 @@ const moving = new WeakSet<Element>();
 
 /**
  * Animates `targets` and guarantees the end: after `budget` ms at the latest
- * the written styles are gone and the elements are free to move again.
+ * the written styles are gone and the elements are free to move again. Every
+ * property animated must look right when its inline style is removed (the
+ * element's CSS is the end state). Labs use it as `play`.
  */
+export function play(targets: Targets | null | undefined, params: Params, budget = 2500) {
+  if (!list(targets).length || !motionOk(list(targets)[0])) return;
+  run(targets, params, budget);
+}
+
+/**
+ * A repeating animation on decoration only (packets on a wire, a pulse): it
+ * never hides content, so it needs no end guarantee. Returns the stop
+ * function, which removes everything it wrote; call it from the effect's
+ * cleanup. Reduced motion gets no loop at all.
+ */
+export function loop(targets: Targets | null | undefined, params: Params): () => void {
+  const els = list(targets);
+  if (!els.length || !motionOk(els[0])) return () => undefined;
+  const anim = animate(els, { ...params, loop: true });
+  return () => {
+    anim.cancel();
+    strip(els);
+  };
+}
+
 function run(targets: Targets | null | undefined, params: Params, budget: number) {
   const els = list(targets).filter(el => !moving.has(el));
   if (!els.length) return;

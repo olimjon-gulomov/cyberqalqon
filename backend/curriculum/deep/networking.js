@@ -60,12 +60,21 @@ Hujumchi eng himoyalangan serverdan boshlamaydi. U eng zaif qurilma yoki hisobni
 - Yuqori tezlik past kechikish degani emas.
 - Tarmoq himoyasi uning eng zaif qurilmasicha boʻladi.
 
+## Uy tarmogʻi xaritasi
+
+Qurilmalar orasida paketlar qanday yurishini kuzating va begona manzilga yashirincha ulanayotgan qurilmani toping.
+
+\`\`\`lab
+network
+\`\`\`
+
 \`\`\`check
 Q: Internet tezligi 200 Mbit/s. 3 GB filmni yuklash kamida qancha vaqt oladi?
 A: 200 / 8 = 25 MB/s. 3000 MB / 25 = 120 soniya, yaʼni 2 daqiqa. Amalda biroz koʻproq vaqt ketadi.
 Q: Server pingga javob bermayapti, lekin sayt brauzerda ochilyapti. Bu nosozlikmi?
 A: Yoʻq. Ping ICMP protokolidan foydalanadi va uni firewall toʻsgan boʻlishi mumkin. Sayt esa boshqa protokol orqali ishlaydi.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Путь пакета из дома до сервера
 
 Сеть не передаёт данные одним куском, она делит их на **пакеты**. Один пакет обычно не больше 1500 байт, поэтому картинка на 100 КБ превращается примерно в 70 пакетов. На каждом пакете указаны адреса отправителя и получателя.
@@ -125,12 +134,21 @@ PING example.com (203.0.113.20) 56(84) bytes of data.
 - Высокая скорость не означает низкую задержку.
 - Сеть защищена настолько, насколько защищено её самое слабое устройство.
 
+## Карта домашней сети
+
+Проследите, как пакеты ходят между устройствами, и найдите то, что тайно связывается с чужим адресом.
+
+\`\`\`lab
+network
+\`\`\`
+
 \`\`\`check
 Q: Скорость интернета 200 Мбит/с. Сколько минимум займёт загрузка фильма на 3 ГБ?
 A: 200 / 8 = 25 МБ/с. 3000 МБ / 25 = 120 секунд, то есть 2 минуты. На практике чуть дольше.
 Q: Сервер не отвечает на ping, но сайт в браузере открывается. Это поломка?
 A: Нет. Ping использует протокол ICMP, и его мог закрыть файрвол. Сайт работает по другому протоколу.
-\`\`\``,
+\`\`\`
+`,
   },
 
   'ip-addresses': {

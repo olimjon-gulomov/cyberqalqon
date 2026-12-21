@@ -11,7 +11,10 @@
  *   ```lab    an interactive lab, by id
  */
 
-export const LAB_IDS = ['terminal', 'permissions', 'phishing', 'logs', 'firewall', 'sqli', 'hash', 'password', 'subnet'] as const;
+export const LAB_IDS = [
+  'terminal', 'permissions', 'phishing', 'logs', 'firewall', 'sqli', 'hash', 'password', 'subnet',
+  'twofa', 'social', 'attack', 'malware', 'cipher', 'network', 'escape',
+] as const;
 export type LabId = (typeof LAB_IDS)[number];
 export const isLabId = (v: string): v is LabId => (LAB_IDS as readonly string[]).includes(v);
 

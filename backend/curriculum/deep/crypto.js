@@ -328,12 +328,21 @@ Vaqtinchalik kalitlar shu yerda foyda beradi: shaxsiy kalit keyin oʻgʻirlansa 
 
 Yana bir xavf: hujumchi Lolaning ochiq kaliti oʻrniga **oʻzinikini** berib yuborishi mumkin. Kalit chindan kimniki ekanini sertifikat tasdiqlaydi, u keyingi dars mavzusi.
 
+## Shifrlashni koʻzingiz bilan koʻring
+
+Harflar shifrga aylanadi, kalit esa ularni qaytaradi. Oxirida ochiq va yopiq kalit qanday ishlashini kuzating.
+
+\`\`\`lab
+cipher
+\`\`\`
+
 \`\`\`check
 Q: Lola shaxsiy kalitini yoʻqotdi, nusxasi ham yoʻq. Ali yuborgan faylni ochsa boʻladimi?
 A: Yoʻq. AES kaliti faqat oʻsha shaxsiy kalit bilan ochiladi. Lola yangi juftlik yaratadi, Ali faylni qayta shifrlab yuboradi.
 Q: Hamkasbingiz arxivni parol bilan shifrladi va parolni oʻsha xatning oʻziga yozdi. Nima notoʻgʻri?
 A: Kalit va shifrlangan maʼlumot bitta yoʻldan ketdi. Xatni oʻqigan odam ikkalasini ham oladi. Parolni boshqa kanal orqali, masalan telefonda aytish kerak.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Проблема доставки ключа
 
 Для симметричного шифра двум людям нужен один общий ключ. Если трое переписываются попарно, хватит 3 ключей. А для 100 человек нужно 100 × 99 / 2 = **4950 ключей**, и каждый надо сначала безопасно передать. При асимметричном способе каждому достаточно одной пары: всего 100 пар, причём открытые ключи скрывать незачем.
@@ -389,12 +398,21 @@ Certificate:  ECDSA P-256
 
 Есть и другая опасность: вместо открытого ключа Лолы злоумышленник может подсунуть **свой**. Чей это ключ на самом деле, подтверждает сертификат, о нём следующий урок.
 
+## Шифрование своими глазами
+
+Буквы превращаются в шифр, а ключ возвращает их обратно. В конце посмотрите, как работают открытый и закрытый ключи.
+
+\`\`\`lab
+cipher
+\`\`\`
+
 \`\`\`check
 Q: Лола потеряла закрытый ключ, копии нет. Можно ли открыть файл от Али?
 A: Нет. Ключ AES открывается только тем закрытым ключом. Лола создаст новую пару, а Али зашифрует и отправит файл заново.
 Q: Коллега зашифровал архив паролем и написал пароль в том же письме. Что не так?
 A: Ключ и зашифрованные данные ушли одним путём. Кто прочитал письмо, получил и то, и другое. Пароль передают по другому каналу, например по телефону.
-\`\`\``,
+\`\`\`
+`,
   },
   'digital-signatures-and-pki': {
     uz: `## Imzo qanday qoʻyiladi va tekshiriladi

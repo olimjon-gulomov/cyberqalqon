@@ -24,3 +24,22 @@ export function analyse(pw: string): { bits: number; weak: Weakness[] } {
 
 /** Average seconds to guess at a given speed (half the space). */
 export const crackSeconds = (bits: number, perSecond: number) => 2 ** (bits - 1) / perSecond;
+
+export type CharKind = 'lower' | 'upper' | 'digit' | 'symbol';
+export const charKind = (c: string): CharKind =>
+  /[a-z]/.test(c) ? 'lower' : /[A-Z]/.test(c) ? 'upper' : /\d/.test(c) ? 'digit' : 'symbol';
+
+/** Which characters belong to each weakness found, for underlining them. */
+export function weakSpots(pw: string): (Weakness | null)[] {
+  const out: (Weakness | null)[] = Array.from(pw, () => null);
+  const low = pw.toLowerCase();
+  const mark = (from: number, len: number, w: Weakness) => {
+    for (let i = from; i < from + len && i < out.length; i++) out[i] ??= w;
+  };
+  const common = COMMON.find(c => low.includes(c));
+  if (common) mark(low.indexOf(common), common.length, 'common');
+  for (const m of Array.from(pw.matchAll(/(19|20)\d\d/g))) mark(m.index!, 4, 'year');
+  for (const m of Array.from(low.matchAll(/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|zxcv)/g))) mark(m.index!, 4, 'sequence');
+  for (const m of Array.from(pw.matchAll(/(.)\1\1+/g))) mark(m.index!, m[0].length, 'repeat');
+  return out;
+}

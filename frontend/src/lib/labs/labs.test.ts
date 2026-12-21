@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { initialShell, missionsDone, modeString, resolve, run } from './shell.ts';
 import { loginSafe, loginUnsafe } from './sql.ts';
 import { decide, parseIp, subnet, type Rule } from './net.ts';
-import { analyse } from './password.ts';
+import { analyse, weakSpots } from './password.ts';
 
 test('shell: navigation, hidden files, pipes and errors', () => {
   let s = initialShell('ru');
@@ -61,4 +61,12 @@ test('password: known-bad patterns cost strength', () => {
   assert.ok(analyse('Toshkent2024').bits < analyse('Kx9vQm2RpLw4').bits);
   assert.deepEqual(analyse('').weak, []);
   assert.ok(analyse('olma-daryo-kitob-shamol').bits > 80);
+});
+
+test('password: weak spots mark the exact characters', () => {
+  const w = weakSpots('Toshkent2024');
+  assert.deepEqual(w.slice(0, 8), Array(8).fill('common'));
+  assert.deepEqual(w.slice(8), Array(4).fill('year'));
+  assert.ok(weakSpots('Kx9vQm2RpLw4').every(x => x === null));
+  assert.deepEqual(weakSpots('aaab').slice(0, 3), ['repeat', 'repeat', 'repeat']);
 });

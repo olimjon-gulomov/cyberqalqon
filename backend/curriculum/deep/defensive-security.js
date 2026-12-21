@@ -40,12 +40,21 @@ Bu yerda toʻrtta qatlam ishlamadi: yamoq, segmentatsiya, parol saqlash va kuzat
 - Toʻsish yetarli emas: sezish va tiklash ham kerak.
 - Umumiy parol yoki umumiy admin hisobi qatlamlarni bittaga aylantiradi.
 
+## Hujumni bosqichma-bosqich toʻxtating
+
+Toʻqima kompaniyaga hujum xaritada harakatlanadi. Har bosqichda uni aniqlaydigan yoki toʻxtatadigan qatlamni tanlang.
+
+\`\`\`lab
+attack
+\`\`\`
+
 \`\`\`check
 Q: Pochta filtri fishing xatlarining 99 foizini ushlaydi. Nega yana MFA kerak?
 A: 1000 ta shunday xatdan 10 tasi baribir yetib keladi. Parolni oʻgʻirlash uchun bittasi ham yetadi, MFA esa oʻsha parolni yolgʻiz oʻzi yaroqsiz qiladi.
 Q: Zaxira nusxalar asosiy server bilan bitta tarmoqda va bitta admin hisobi ostida turibdi. Bu nega xavfli?
 A: Server adminini egallagan hujumchi nusxalarni ham shifrlaydi yoki oʻchiradi. Nusxaga alohida hisob va oflayn yoki oʻzgartirib boʻlmaydigan saqlash joyi kerak.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Одно фишинговое письмо и пять слоёв
 
 Представьте: бухгалтер получил письмо с поддельным счётом. Откройте каждый слой и ответьте на два вопроса: как он останавливает атаку и что останется, если он её пропустит?
@@ -85,12 +94,21 @@ title: Слои на пути фишинговой атаки
 - Не пустить мало: нужно ещё заметить и восстановиться.
 - Общий пароль или общая админская учётка превращает все слои в один.
 
+## Остановите атаку по шагам
+
+Вымышленная атака на компанию движется по карте. На каждом шаге выберите слой, который её заметит или остановит.
+
+\`\`\`lab
+attack
+\`\`\`
+
 \`\`\`check
 Q: Почтовый фильтр ловит 99 процентов фишинга. Зачем ещё MFA?
 A: Из 1000 таких писем 10 всё равно дойдут. Чтобы украсть пароль, хватит одного, а с MFA один только пароль бесполезен.
 Q: Резервные копии лежат в той же сети и под той же админской учёткой, что и основной сервер. Чем это опасно?
 A: Захватив администратора сервера, атакующий зашифрует или удалит и копии. Им нужна отдельная учётная запись и офлайн-хранилище или хранилище без возможности изменения.
-\`\`\``,
+\`\`\`
+`,
   },
   'logging-and-monitoring': {
     uz: `## Bitta log satrini oʻqish

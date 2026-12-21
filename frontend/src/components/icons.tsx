@@ -78,6 +78,11 @@ import {
   WifiHigh,
   WifiSlash,
   X,
+  DeviceMobile,
+  ChatsCircle,
+  Crosshair,
+  Bug,
+  DoorOpen,
 } from '@phosphor-icons/react/dist/ssr';
 
 /**
@@ -186,6 +191,11 @@ export const CONTENT_ICONS: Record<string, ComponentType<PhosphorProps>> = {
   'tree-structure': TreeStructure,
   'terminal-window': TerminalWindow,
   'lock-key': LockKey,
+  'device-mobile': DeviceMobile,
+  'chats-circle': ChatsCircle,
+  crosshair: Crosshair,
+  bug: Bug,
+  'door-open': DoorOpen,
   siren: Siren,
   'magnifying-glass': MagnifyingGlass,
   cloud: Cloud,

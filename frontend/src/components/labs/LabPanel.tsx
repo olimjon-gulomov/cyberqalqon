@@ -20,6 +20,13 @@ const VIEW: Record<LabId, React.ComponentType<LabProps>> = {
   hash: dynamic(() => import('./HashLab'), { loading }),
   password: dynamic(() => import('./PasswordLab'), { loading }),
   subnet: dynamic(() => import('./SubnetLab'), { loading }),
+  twofa: dynamic(() => import('./TwoFactorLab'), { loading }),
+  social: dynamic(() => import('./SocialLab'), { loading }),
+  attack: dynamic(() => import('./AttackLab'), { loading }),
+  malware: dynamic(() => import('./MalwareLab'), { loading }),
+  cipher: dynamic(() => import('./CipherLab'), { loading }),
+  network: dynamic(() => import('./NetworkLab'), { loading }),
+  escape: dynamic(() => import('./EscapeLab'), { loading }),
 };
 
 /** One lab with its heading, solved state and restart. Used on /labs and

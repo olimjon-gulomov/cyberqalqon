@@ -367,12 +367,21 @@ Ikkalasi ham oʻzi tarqaladigan qurt **va** fayl shifrlovchi edi. Hayotda turlar
 
 Telegramda «toʻy taklifnomasi» yoki «bu rasmda sizmisiz?» degan xabar bilan \`.apk\` fayl keladi. Rasm hech qachon APK boʻlmaydi: bu Android dasturi. U SMS oʻqishga ruxsat soʻraydi va bank kodlarini firibgarga uzatadi. Dasturlarni faqat Google Play yoki App Store orqali oʻrnating va kutilmagan faylni yuborgan tanishingizga qoʻngʻiroq qilib soʻrang: uning hisobi oʻgʻirlangan boʻlishi mumkin.
 
+## Zararli dasturni ichidan koʻring
+
+Kirish, ishga tushish, oʻrnashib qolish va zarar: har bosqich sxemada jonlanadi. Keyin turlarini xatti-harakatidan tanib oling.
+
+\`\`\`lab
+malware
+\`\`\`
+
 \`\`\`check
 Q: Fayllar shifrlandi, zaxira nusxa esa doim serverga ulangan diskda edi. Nega u yordam bermasligi mumkin?
 A: Hujumchi ulangan diskni ham koʻradi va uni birinchi boʻlib oʻchiradi yoki shifrlaydi. Kamida bitta nusxa uzib qoʻyilgan boʻlishi kerak.
 Q: Tizimni backupdan tikladingiz, lekin hujumchi qanday kirganini aniqlamadingiz. Nima boʻlishi mumkin?
 A: U oʻsha yoʻl yoki oʻgʻirlangan parol bilan yana kiradi. Avval kirish yoʻli yopiladi va parollar almashtiriladi.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Хронология атаки вымогателя
 
 Шифрование файлов - не начало атаки, а её финал. К этому моменту злоумышленник может ходить по сети уже несколько дней. В примере ниже дни условные, но порядок обычно именно такой.
@@ -419,12 +428,21 @@ README_TO_RESTORE.txt
 
 В Telegram приходит сообщение «приглашение на свадьбу» или «это ты на фото?» и файл \`.apk\`. Фото никогда не бывает APK: это программа для Android. Она просит доступ к SMS и пересылает мошеннику коды банка. Ставьте приложения только из Google Play или App Store, а если неожиданный файл прислал знакомый, позвоните ему: возможно, его аккаунт украли.
 
+## Вредонос изнутри
+
+Проникновение, запуск, закрепление и вред: каждый этап оживает на схеме. Потом узнайте виды по их поведению.
+
+\`\`\`lab
+malware
+\`\`\`
+
 \`\`\`check
 Q: Файлы зашифрованы, а бэкап лежал на диске, который всегда подключён к серверу. Почему он может не помочь?
 A: Подключённый диск злоумышленник тоже видит и удалит или зашифрует его первым. Хотя бы одна копия должна быть отключена.
 Q: Вы восстановили систему из бэкапа, но не выяснили, как вошёл злоумышленник. Что может случиться?
 A: Он войдёт снова тем же путём или с украденным паролем. Сначала закрывают путь входа и меняют пароли.
-\`\`\``,
+\`\`\`
+`,
   },
   'passwords-and-mfa': {
     uz: `## Parol qancha chidaydi
@@ -476,12 +494,21 @@ Bugun qiling: Telegramda Sozlamalar → Maxfiylik va xavfsizlik → Ikki bosqich
 - Eng muhim parol pochtaniki: boshqa hisoblarning paroli u orqali tiklanadi.
 - Menejer parolni faqat toʻgʻri domenda taklif qiladi. Taklif chiqmasa, sayt manziliga qarang.
 
+## Ikkinchi bosqich amalda
+
+Parol oʻgʻirlangan boʻlsa ham, hisob nega omon qoladi? Hujumchining yoʻlini kuzating va uni qayerda toʻxtatish mumkinligini koʻring.
+
+\`\`\`lab
+twofa
+\`\`\`
+
 \`\`\`check
 Q: Telefoningizga siz soʻramagan kirish kodi keldi. Bu nimani bildiradi?
 A: Kimdir raqamingiz yoki parolingiz bilan kirishga urinyapti. Kodni hech kimga aytmang, saytni oʻzingiz ochib parolni almashtiring.
 Q: Nega passkey soxta saytda ishlamaydi, ilovadagi kod esa hujumchiga yordam berishi mumkin?
 A: Passkeyni brauzer faqat roʻyxatdan oʻtgan domenga beradi. Kodni esa odam yozadi va soxta sahifa uni darhol haqiqiy saytga uzatishi mumkin.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Сколько продержится пароль
 
 Представьте: базу сайта украли, пароли хранились в виде быстрого хеша, а злоумышленник проверяет 10 миллиардов вариантов в секунду. Такая скорость реальна даже для одной мощной видеокарты.
@@ -531,12 +558,21 @@ actors: Вы, Сайт, Приложение кодов, Злоумышленн�
 - Главный пароль - от почты: через неё сбрасывают пароли остальных аккаунтов.
 - Менеджер предлагает пароль только на правильном домене. Если подсказки нет, посмотрите на адрес сайта.
 
+## Второй фактор в деле
+
+Почему аккаунт уцелеет, даже если пароль украден? Проследите путь атакующего и посмотрите, где его можно остановить.
+
+\`\`\`lab
+twofa
+\`\`\`
+
 \`\`\`check
 Q: На телефон пришёл код входа, который вы не запрашивали. Что это значит?
 A: Кто-то пытается войти с вашим номером или паролем. Никому не называйте код, сами откройте сайт и смените пароль.
 Q: Почему passkey не сработает на поддельном сайте, а код из приложения может помочь злоумышленнику?
 A: Браузер отдаёт passkey только тому домену, где он был создан. Код же вводит человек, и поддельная страница может сразу передать его настоящему сайту.
-\`\`\``,
+\`\`\`
+`,
   },
   'backups-and-data-protection': {
     uz: `## 3-2-1 bitta papka misolida
@@ -704,12 +740,21 @@ Veb-server jurnalidan uch satr (misol):
 - Avval izga qarang, keyin nom bering: kim, nimaga, qancha tez urinyapti?
 - Bitta vosita hamma hujumni toʻxtatmaydi.
 
+## Bilimingizni sinang: qochish xonasi
+
+Toʻrtta qulfli eshik, har biri bitta hujum turi haqida. Oʻrganganlaringiz bilan ularni oching.
+
+\`\`\`lab
+escape
+\`\`\`
+
 \`\`\`check
 Q: 3000 ta turli hisobga bir kechada faqat bitta parol sinaldi, hech bir hisob bloklanmadi. Bu nima?
 A: Password spraying. Hujumchi har bir hisobga bitta urinish qiladi, shuning uchun hisob boʻyicha bloklash ishga tushmaydi. MFA va umumiy urinishlar sonini kuzatish yordam beradi.
 Q: Wi-Fi ga ulangach, bank sayti sertifikat haqida ogohlantirish berdi. Nima qilasiz?
 A: Davom etmayman. Wi-Fi ni uzib, mobil internetda saytni qayta ochaman. Ogohlantirish yoʻqolsa, muammo oʻsha tarmoqda.
-\`\`\``,
+\`\`\`
+`,
     ru: `## Человек посередине и предупреждение браузера
 
 В кафе вы подключились к сети «Free WiFi». Возможно, её раздаёт не кафе, а человек за соседним столом. Пройдите по шагам и сравните HTTP и HTTPS.
@@ -763,11 +808,20 @@ actors: Вы, Поддельный Wi-Fi, Сайт
 - Сначала смотрите на след, потом называйте атаку: кто, куда и с какой скоростью стучится?
 - Одно средство не останавливает все атаки.
 
+## Проверьте себя: квест-комната
+
+Четыре запертые двери, каждая про один вид атаки. Откройте их тем, что уже знаете.
+
+\`\`\`lab
+escape
+\`\`\`
+
 \`\`\`check
 Q: За ночь к 3000 разных аккаунтов попробовали всего один пароль, и ни один аккаунт не заблокирован. Что это?
 A: Password spraying. На каждый аккаунт приходится одна попытка, поэтому блокировка по аккаунту не срабатывает. Помогают MFA и контроль общего числа попыток.
 Q: После подключения к Wi-Fi сайт банка показал предупреждение о сертификате. Ваши действия?
 A: Не продолжать. Отключить Wi-Fi и открыть сайт через мобильный интернет. Если предупреждение исчезло, проблема в той сети.
-\`\`\``,
+\`\`\`
+`,
   },
 };
