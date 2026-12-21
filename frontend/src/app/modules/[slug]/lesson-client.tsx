@@ -350,7 +350,7 @@ export default function LessonView({ slug }: { slug: string }) {
             </div>
           ))}
 
-          <div className="mt-8 flex max-w-[52rem] flex-wrap items-center gap-3 border-t border-border pt-5 max-lg:sticky max-lg:bottom-14 max-lg:z-10 max-lg:-mx-4 max-lg:mt-6 max-lg:bg-surface-950 max-lg:px-4 max-lg:py-3 max-lg:sm:-mx-6 max-lg:sm:px-6">
+          <div className="mt-8 flex max-w-[52rem] flex-wrap items-center gap-3 border-t border-border pt-5 max-lg:sticky max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-10 max-lg:-mx-4 max-lg:mt-6 max-lg:bg-surface-950 max-lg:px-4 max-lg:py-3 max-lg:sm:-mx-6 max-lg:sm:px-6">
             <Button variant="ghost" onClick={() => go(step - 1)} disabled={step === 0} className={step === 0 ? 'invisible' : ''}>
               <ArrowLeftIcon size={17} /> {tr('lsPrev')}
             </Button>

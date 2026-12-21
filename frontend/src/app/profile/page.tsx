@@ -549,7 +549,7 @@ export default function ProfilePage() {
             aria-selected={tab === t.key}
             aria-controls={`panel-${t.key}`}
             onClick={() => selectTab(t.key)}
-            className={`shrink-0 px-4 py-2.5 text-base font-semibold transition-colors ${
+            className={`shrink-0 px-4 py-2.5 text-base font-semibold transition-colors max-sm:min-h-11 max-sm:flex-1 max-sm:px-1.5 max-sm:text-[0.9375rem] ${
               tab === t.key ? 'text-text-primary' : 'text-text-muted hover:text-text-primary'
             }`}
           >

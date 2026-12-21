@@ -93,8 +93,11 @@ export default function AuthBackdrop({
     const DIM = calm ? 0.5 : 1;
     const COL = 22;
 
+    const phone = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
     const seed = () => {
-      const count = calm ? Math.round(Math.min(46, Math.max(16, (w * h) / 7000))) : Math.round(Math.min(110, Math.max(32, (w * h) / 14000)));
+      const full = calm ? Math.round(Math.min(46, Math.max(16, (w * h) / 7000))) : Math.round(Math.min(110, Math.max(32, (w * h) / 14000)));
+      // Links are checked pairwise, so the cost grows with the square of the count.
+      const count = phone ? Math.round(full * 0.6) : full;
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -112,7 +115,9 @@ export default function AuthBackdrop({
       rings = [];
     };
     const resize = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      // Phones get a lighter canvas: 1.5x is indistinguishable behind text
+      // at that size and halves the pixels the GPU fills every frame.
+      const dpr = Math.min(phone ? 1.5 : 2, window.devicePixelRatio || 1);
       w = el.clientWidth;
       h = el.clientHeight;
       el.width = Math.round(w * dpr);
@@ -383,10 +388,17 @@ export default function AuthBackdrop({
       const r = el.getBoundingClientRect();
       rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: 0 });
     };
+    // The loop runs only while the canvas is on screen and the tab is visible:
+    // on the dashboard it scrolls away, and a hidden canvas still costs frames.
+    let onScreen = true;
     const onVis = () => {
       cancelAnimationFrame(frame);
-      if (!document.hidden && !still) frame = requestAnimationFrame(tick);
+      if (onScreen && !document.hidden && !still) frame = requestAnimationFrame(tick);
     };
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      onVis();
+    });
 
     resize();
     const ro = new ResizeObserver(() => {
@@ -401,6 +413,7 @@ export default function AuthBackdrop({
       if (!calm) window.addEventListener('pointerdown', onDown, { passive: true });
       document.addEventListener('pointerleave', onLeave);
       document.addEventListener('visibilitychange', onVis);
+      io.observe(el);
     }
     // Theme switches change the colours.
     const mo = new MutationObserver(() => {
@@ -414,6 +427,7 @@ export default function AuthBackdrop({
 
     return () => {
       cancelAnimationFrame(frame);
+      io.disconnect();
       ro.disconnect();
       mo.disconnect();
       window.removeEventListener('pointermove', onMove);

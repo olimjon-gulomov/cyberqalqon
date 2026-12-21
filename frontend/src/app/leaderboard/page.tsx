@@ -110,7 +110,7 @@ export default function LeaderboardPage() {
             aria-selected={board === id}
             aria-controls="lb-panel"
             onClick={() => setBoard(id)}
-            className={`inline-flex items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-semibold transition-colors ${
+            className={`inline-flex items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-semibold transition-colors touch:min-h-11 ${
               board === id
                 ? 'bg-cyan-500/15 text-cyan-300 shadow-[inset_0_0_0_1px_rgb(var(--cyan-500)/0.35)]'
                 : 'text-text-secondary hover:bg-surface-800 hover:text-text-primary'

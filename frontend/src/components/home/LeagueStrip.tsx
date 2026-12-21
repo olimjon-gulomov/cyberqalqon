@@ -54,7 +54,7 @@ export default function LeagueStrip({ lang, userId }: { lang: Lang; userId: stri
                 <span className="num text-xs font-medium text-text-muted">{fill(tr('standOf'), { n: players })}</span>
               )}
             </span>
-            <span className="mt-0.5 block truncate text-sm text-text-secondary">{line}</span>
+            <span className="mt-0.5 block text-sm leading-snug text-text-secondary sm:truncate">{line}</span>
             {ahead && (
               <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-700" aria-hidden="true">
                 <span className="league-bar block h-full rounded-full bg-gradient-to-r from-warning/70 to-warning" style={{ width: `${pct}%` }} />

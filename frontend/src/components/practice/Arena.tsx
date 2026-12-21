@@ -108,14 +108,14 @@ export function ArenaHero({ skills, featured }: { skills: Skill[]; featured?: Sk
           </form>
         </div>
 
-        <div data-anim="rise" className="flex flex-wrap items-center gap-5 sm:gap-6">
+        <div data-anim="rise" className="flex items-center gap-4 sm:flex-wrap sm:gap-6">
           <ProgressRing value={solved} max={total} size={128} stroke={9}>
             <span>
               <span key={pct} className="num block text-3xl font-bold leading-none text-text-primary" data-count={pct} data-suffix="%">{pct}%</span>
               <span className="mt-1 block text-[0.6875rem] font-semibold uppercase tracking-wider text-text-muted">{t('yechildi', 'решено', 'solved')}</span>
             </span>
           </ProgressRing>
-          <ul className="grid grid-cols-1 gap-2.5">
+          <ul className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:flex-none sm:gap-2.5">
             <li className="flex items-center gap-3 rounded-lg border border-border bg-surface-950/60 px-3.5 py-2.5">
               <TargetIcon size={20} className="text-success" />
               <div>

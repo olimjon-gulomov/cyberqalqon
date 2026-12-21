@@ -1,11 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { stagger } from 'animejs';
 import { useApp } from '@/context/AppContext';
 import { play } from '@/lib/anime';
-import { ArrowRightIcon, CloseIcon } from '@/components/icons';
+import { ArrowRightIcon, CloseIcon, MoonIcon, SignalOffIcon, SunIcon, SystemIcon } from '@/components/icons';
+import { LANGS, makeT, type Lang } from '@/lib/i18n';
+import { applyTheme, readThemePref, saveThemePref, type ThemePref } from '@/lib/theme';
 import NavArt from '@/components/nav/NavArt';
 import { HOME_TAB, NAV, onLink, say } from '@/components/nav/navConfig';
 
@@ -16,7 +18,7 @@ import { HOME_TAB, NAV, onLink, say } from '@/components/nav/navConfig';
  * open and back to the menu button on close; the page behind does not scroll.
  */
 export default function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lang } = useApp();
+  const { lang, setLang, lowBandwidth, setLowBandwidth } = useApp();
   const pathname = usePathname() ?? '';
   const sheet = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -124,6 +126,8 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
             </section>
           ))}
         </nav>
+
+        <Settings lang={lang} setLang={setLang} lowBandwidth={lowBandwidth} setLowBandwidth={setLowBandwidth} />
       </div>
     </div>
   );
@@ -162,5 +166,82 @@ function Row({
         {desc && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-text-muted">{desc}</span>}
       </span>
     </Link>
+  );
+}
+
+const LANG_NAMES: Record<Lang, string> = { uz: 'Oʻzbekcha', ru: 'Русский', en: 'English' };
+const THEMES: { pref: ThemePref; key: string; Icon: typeof SunIcon }[] = [
+  { pref: 'system', key: 'themeSystem', Icon: SystemIcon },
+  { pref: 'light', key: 'themeLight', Icon: SunIcon },
+  { pref: 'dark', key: 'themeDark', Icon: MoonIcon },
+];
+
+/**
+ * On a phone the bar keeps only search, account and the menu button; language,
+ * theme and the low-data switch are here, as full-size choices a thumb can hit.
+ */
+function Settings({
+  lang,
+  setLang,
+  lowBandwidth,
+  setLowBandwidth,
+}: {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  lowBandwidth: boolean;
+  setLowBandwidth: (on: boolean) => void;
+}) {
+  const tr = makeT(lang);
+  const [theme, setTheme] = useState<ThemePref>('system');
+  useEffect(() => setTheme(readThemePref()), []);
+  const chooseTheme = (pref: ThemePref) => {
+    setTheme(pref);
+    saveThemePref(pref);
+    applyTheme(pref);
+  };
+  const seg = (on: boolean) =>
+    `flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition-colors ${
+      on ? 'bg-cyan-500/15 text-cyan-300 ring-1 ring-inset ring-cyan-400/40' : 'text-text-secondary active:bg-surface-800'
+    }`;
+
+  return (
+    <section data-anim="row" aria-label={tr('tabSettings')} className="mt-6 flex flex-col gap-4 border-t border-border pt-5 sm:hidden">
+      <div>
+        <p className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.14em] text-text-muted">{tr('languageLabel')}</p>
+        <div role="group" aria-label={tr('languageLabel')} className="flex gap-1 rounded-xl border border-border bg-surface-900 p-1">
+          {LANGS.map(l => (
+            <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)} className={seg(lang === l)}>
+              {LANG_NAMES[l]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.14em] text-text-muted">{tr('themeLabel')}</p>
+        <div role="group" aria-label={tr('themeLabel')} className="flex gap-1 rounded-xl border border-border bg-surface-900 p-1">
+          {THEMES.map(({ pref, key, Icon }) => (
+            <button key={pref} type="button" aria-pressed={theme === pref} onClick={() => chooseTheme(pref)} className={seg(theme === pref)}>
+              <Icon size={17} />
+              {tr(key)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={lowBandwidth}
+        onClick={() => setLowBandwidth(!lowBandwidth)}
+        className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-surface-900 px-3 py-2.5 text-left"
+      >
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${lowBandwidth ? 'bg-warning/10 text-warning' : 'bg-surface-800 text-text-secondary'}`}>
+          <SignalOffIcon size={18} />
+        </span>
+        <span className="min-w-0 flex-1 text-[0.9375rem] font-semibold text-text-primary">{tr('lowBandwidth')}</span>
+        <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${lowBandwidth ? 'bg-warning' : 'bg-surface-700'}`}>
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-onaccent shadow transition-transform duration-200 ${lowBandwidth ? 'translate-x-[1.125rem]' : 'translate-x-0.5'}`} />
+        </span>
+      </button>
+    </section>
   );
 }

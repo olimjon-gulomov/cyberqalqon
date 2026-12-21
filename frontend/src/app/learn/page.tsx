@@ -48,7 +48,7 @@ const FILTERS: { key: DirectoryFilter; labelKey: string }[] = [
 ];
 
 const chipClass = (active: boolean) =>
-  `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
+  `inline-flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors touch:min-h-11 ${
     active ? 'bg-cyan-400 text-text-inverse' : 'bg-surface-900 text-text-secondary hover:bg-surface-800 hover:text-text-primary'
   }`;
 
@@ -312,7 +312,7 @@ function LearnInner() {
                         setPathSlug(p.slug);
                         setOpen(new Set());
                       }}
-                      className={`flex shrink-0 items-center gap-2 rounded-sm px-3.5 py-2 text-sm font-semibold transition-colors ${
+                      className={`flex shrink-0 items-center gap-2 rounded-sm px-3.5 py-2 text-sm font-semibold transition-colors touch:min-h-11 max-sm:flex-1 max-sm:justify-center ${
                         active ? 'bg-surface-700 text-text-primary' : 'text-text-secondary hover:text-text-primary'
                       }`}
                     >
@@ -323,7 +323,8 @@ function LearnInner() {
                 })}
               </div>
             )}
-            <div className="flex flex-wrap gap-2" role="group" aria-label={tr('filterDomain')}>
+            {/* One swipeable row on phones instead of a wrap that strands the last chip. */}
+            <div className="rail -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label={tr('filterDomain')}>
               {FILTERS.map(f => (
                 <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)} className={chipClass(filter === f.key)}>
                   {tr(f.labelKey)}

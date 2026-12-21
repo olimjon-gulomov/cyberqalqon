@@ -166,15 +166,16 @@ export default function LabsPage() {
 
       {GROUP_ORDER.map(g => (
         <section key={g} aria-labelledby={`grp-${g}`} className="mt-10">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <h2 id={`grp-${g}`} className="flex items-center gap-2 text-xl font-bold tracking-tight text-text-primary">
               <ContentIcon name={GROUPS[g].icon} size={20} className="text-cyan-300" /> {GROUPS[g].title[lang]}
             </h2>
             <p className="text-sm text-text-muted">{GROUPS[g].tagline[lang]}</p>
           </div>
-          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Phones: one swipeable row per group instead of a tall stack of cards. */}
+          <ul className="rail max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 lg:grid-cols-3">
             {labsIn(g).map(l => (
-              <li key={l} aria-current={l === id ? 'true' : undefined} className={`rounded-lg ${l === id ? 'ring-2 ring-cyan-400/70 ring-offset-2 ring-offset-bg' : ''}`}>
+              <li key={l} aria-current={l === id ? 'true' : undefined} className={`rounded-lg max-sm:w-[80%] max-sm:shrink-0 max-sm:snap-start ${l === id ? 'ring-2 ring-cyan-400/70 ring-offset-2 ring-offset-bg' : ''}`}>
                 <LabTile id={l} solved={solved.includes(l)} onOpen={() => open(l)} />
               </li>
             ))}

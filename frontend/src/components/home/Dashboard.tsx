@@ -195,7 +195,7 @@ export default function Dashboard() {
 
       {career && (!kits || kits.length > 0) && (
         <Section id="iv-h" title={tr('hmInterviews')} sub={tr('hmInterviewsSub')} href="/interviews">
-          <ul className="max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 grid gap-4 max-sm:gap-3 md:grid-cols-3">
+          <ul className="rail max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 grid gap-4 max-sm:gap-3 md:grid-cols-3">
             {!kits ? [0, 1, 2].map(i => <li key={i} className="max-md:w-[84%] max-md:shrink-0"><Skeleton className="h-56 w-full" /></li>) : kits.map(k => (
               <li key={k.slug} className="relative flex flex-col max-md:w-[84%] max-md:shrink-0 max-md:snap-start rounded-lg border border-border bg-surface-900 p-6 transition-colors hover:border-surface-500">
                 <h3 className="text-lg font-bold tracking-tight text-text-primary">
@@ -246,7 +246,7 @@ export default function Dashboard() {
       )}
 
       <Section id="lab-h" title={tr('labsTitle')} sub={tr('hmLabsSub')} href="/labs">
-        <ul className="max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 grid gap-4 max-sm:gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <ul className="rail max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 grid gap-4 max-sm:gap-3 md:grid-cols-2 xl:grid-cols-4">
           {labRow.map(l => <li key={l} className="max-md:w-[78%] max-md:shrink-0 max-md:snap-start"><LabTile id={l} solved={labs.includes(l)} /></li>)}
         </ul>
       </Section>

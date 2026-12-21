@@ -37,27 +37,28 @@ export function TopicCard({ skill: s }: { skill: Skill }) {
         onPointerMove={tilt.move}
         onPointerLeave={tilt.leave}
         style={tilt.style}
-        className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface-900 transition-[transform,border-color,box-shadow] duration-300 ease-spring hover:border-cyan-500/50 hover:shadow-[0_22px_44px_-22px_rgb(var(--cyan-400)/0.5)] focus-within:border-cyan-500/60"
+        className="group relative flex h-full flex-col overflow-hidden rounded-xl border max-sm:flex-row border-border bg-surface-900 transition-[transform,border-color,box-shadow] duration-300 ease-spring hover:border-cyan-500/50 hover:shadow-[0_22px_44px_-22px_rgb(var(--cyan-400)/0.5)] focus-within:border-cyan-500/60"
       >
-        <div className="relative h-32 border-b border-border bg-surface-950/70 px-5 pt-3 sm:h-36">
+        {/* Phones: the picture sits beside the text, so the list is half as tall. */}
+        <div className="relative h-32 border-b border-border bg-surface-950/70 px-5 pt-3 max-sm:h-auto max-sm:w-28 max-sm:shrink-0 max-sm:border-b-0 max-sm:border-r max-sm:px-1.5 max-sm:pt-8 sm:h-36">
           <DomainArt slug={s.slug} />
-          <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-lg border border-border bg-surface-900/90 text-cyan-300 backdrop-blur-sm" aria-hidden="true">
+          <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-lg border border-border bg-surface-900 text-cyan-300 max-sm:left-2 max-sm:top-2 max-sm:h-7 max-sm:w-7" aria-hidden="true">
             <DomainIcon slug={s.slug} size={17} />
           </span>
           {done && (
-            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-xs font-bold text-onaccent">
+            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-xs font-bold text-onaccent max-sm:bottom-2 max-sm:left-2 max-sm:right-auto max-sm:top-auto max-sm:px-1.5">
               <CheckIcon size={13} /> {t('Tugallandi', 'Пройдено', 'Completed')}
             </span>
           )}
         </div>
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col p-4 max-sm:py-3.5 sm:p-5">
           <h3 className="text-base font-bold leading-snug tracking-tight text-text-primary sm:text-lg">
             <Link href={hrefOf(s)} className="after:absolute after:inset-0 after:z-10 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-cyan-400">
               {s.title}
             </Link>
           </h3>
-          {s.description && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-text-secondary">{s.description}</p>}
-          <div className="mt-auto pt-4">
+          {s.description && <p className="mt-1 line-clamp-2 text-sm max-sm:text-[0.8125rem] leading-relaxed text-text-secondary">{s.description}</p>}
+          <div className="mt-auto pt-4 max-sm:pt-3">
             <div className="flex items-center justify-between gap-3">
               <Stars n={s.stars} size={16} animate />
               <span className="num text-xs font-semibold text-text-muted">{s.points} / {s.points_max}</span>

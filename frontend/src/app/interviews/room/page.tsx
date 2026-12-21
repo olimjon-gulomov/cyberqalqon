@@ -694,7 +694,7 @@ export default function InterviewRoomPage() {
   return (
     <div className="flex flex-col gap-4">
       {/* Top bar: role, the whole interview at a glance, level, clock. */}
-      <div className="sticky top-14 z-20 -mx-4 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur sm:top-16 sm:mx-0 sm:rounded-xl sm:border sm:bg-surface-900/90">
+      <div className="sticky top-[var(--nav-top,4rem)] z-20 -mx-4 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur transition-[top] duration-300 ease-out lg:top-16 sm:mx-0 sm:rounded-xl sm:border sm:bg-surface-900/90">
         <div className="flex items-center gap-3 sm:gap-5">
           <div className="hidden min-w-0 shrink-0 md:block md:w-44">
             <p className="truncate text-sm font-bold text-text-primary">{session.role.title}</p>

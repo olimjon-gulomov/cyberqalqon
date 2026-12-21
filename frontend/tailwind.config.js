@@ -145,5 +145,10 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // touch: a finger is the main pointer (phones, tablets). Grows compact
+    // controls to a 44px target without loosening desktop layouts. A variant,
+    // not a screen: an object screen would disable every max-* variant.
+    ({ addVariant }) => addVariant('touch', '@media (pointer: coarse)'),
+  ],
 };

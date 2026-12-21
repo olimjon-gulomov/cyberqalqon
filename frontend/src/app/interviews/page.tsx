@@ -136,7 +136,8 @@ export default function InterviewsPage() {
                   </ul>
                   <RoundTimeline rounds={r.rounds} tr={tr} className="mt-4" />
 
-                  <div className="relative z-10 mt-auto flex items-center gap-3 border-t border-border pt-4">
+                  {/* Phones: status on its own line, then the two actions sharing a full-width row. */}
+                  <div className="relative z-10 mt-auto flex flex-wrap items-center gap-3 border-t border-border pt-4">
                     {r.mine ? (
                       <>
                         <ScoreDial value={r.mine.best} size="sm" label={`${tr('ivBest')}: ${r.mine.best}/100`} />
@@ -148,12 +149,12 @@ export default function InterviewsPage() {
                         </div>
                       </>
                     ) : (
-                      <p className="flex-1 text-sm text-text-muted">{tr('ivNotTaken')}</p>
+                      <p className="flex-1 text-sm text-text-muted max-sm:basis-full">{tr('ivNotTaken')}</p>
                     )}
-                    <ButtonLink href={`/interviews/role?slug=${r.slug}`} variant="secondary" size="sm">
+                    <ButtonLink href={`/interviews/role?slug=${r.slug}`} variant="secondary" size="sm" className="max-sm:flex-1">
                       {tr('ivPrepare')}
                     </ButtonLink>
-                    <ButtonLink href={`/interviews/room?role=${r.slug}`} size="sm">
+                    <ButtonLink href={`/interviews/room?role=${r.slug}`} size="sm" className="max-sm:flex-1">
                       {tr('ivStartNow')}
                     </ButtonLink>
                   </div>

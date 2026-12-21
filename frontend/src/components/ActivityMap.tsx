@@ -28,16 +28,19 @@ export default function ActivityMap({ activity, today }: { activity: ActivityDay
   const activeDays = cells.filter(c => c.answers > 0).length;
   const run = currentRun(activity, today);
   const summary = `${tr('activityActive')}: ${activeDays}, ${tr('activityRun')}: ${run}`;
+  // On a phone the quarter stretches across the card instead of leaving a
+  // third of it empty; wider screens keep fixed 16px cells and more weeks.
+  const fluid = weeks <= 13;
 
   return (
     <div>
       <div
         role="img"
         aria-label={summary}
-        className="grid w-max gap-1"
+        className={`grid gap-1 ${fluid ? 'w-full max-w-md' : 'w-max'}`}
         style={{
-          gridTemplateColumns: `repeat(${weeks}, 16px)`,
-          gridTemplateRows: 'repeat(7, 16px)',
+          gridTemplateColumns: `repeat(${weeks}, ${fluid ? 'minmax(0, 1fr)' : '16px'})`,
+          gridTemplateRows: fluid ? undefined : 'repeat(7, 16px)',
           gridAutoFlow: 'column',
         }}
       >
@@ -46,7 +49,7 @@ export default function ActivityMap({ activity, today }: { activity: ActivityDay
             key={c.day}
             style={{ background: c.future ? 'transparent' : FILL[c.level], ['--col' as string]: Math.floor(i / 7) } as React.CSSProperties}
             title={c.future ? undefined : `${c.day}: ${c.answers}`}
-            className="cell-in h-4 w-4 rounded-[3px]"
+            className={`cell-in rounded-[3px] ${fluid ? 'aspect-square w-full' : 'h-4 w-4'}`}
           />
         ))}
       </div>
