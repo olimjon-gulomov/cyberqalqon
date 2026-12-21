@@ -1,12 +1,14 @@
 'use client';
-import SlidingIndicator from '@/components/SlidingIndicator';
+import DesktopNav from '@/components/nav/DesktopNav';
+import MobileMenu from '@/components/nav/MobileMenu';
+import { MenuIcon } from '@/components/nav/navIcons';
 import LogoMark from '@/components/LogoMark';
 import Wordmark from '@/components/Wordmark';
 import AccountMenu from '@/components/AccountMenu';
 import CommandPalette from '@/components/CommandPalette';
 import ThemeToggle from '@/components/ThemeToggle';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { Lang, LANGS, makeT } from '@/lib/i18n';
@@ -16,25 +18,18 @@ import {
   SignalOnIcon,
 } from '@/components/icons';
 
-type NavItem = { href: string; label: string; also?: string[] };
-
-// The logo is the way home, as on most sites, so the bar lists only places to
-// work. Mistake review and the leaderboard live under Progress, and `also`
-// keeps a destination highlighted on its sub-pages.
-const NAV: NavItem[] = [
-  { href: '/learn', label: 'navLearn', also: ['/modules', '/kit'] },
-  { href: '/problems', label: 'navPractice', also: ['/challenges'] },
-  { href: '/labs', label: 'navLabs' },
-  { href: '/assessments', label: 'navAssessments' },
-  { href: '/interviews', label: 'navInterviews' },
-  { href: '/profile', label: 'navProgress', also: ['/review', '/leaderboard', '/practice'] },
-];
-
 export default function NavBar() {
   const { user, lang, setLang, lowBandwidth, setLowBandwidth } = useApp();
   const tr = makeT(lang);
   const pathname = usePathname();
-  const navRef = useRef<HTMLElement>(null);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => {
+    setMenuOpen(o => {
+      if (o) window.requestAnimationFrame(() => menuBtn.current?.focus());
+      return false;
+    });
+  }, []);
   const searchBtn = useRef<HTMLButtonElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -86,9 +81,6 @@ export default function NavBar() {
     searchBtn.current?.focus();
   };
 
-  const isActive = (item: NavItem) =>
-    [item.href, ...(item.also ?? [])].some(h => pathname.startsWith(h));
-
   return (
     <>
     <header
@@ -111,24 +103,7 @@ export default function NavBar() {
           <Wordmark className="hidden text-[0.9375rem] min-[420px]:inline" />
         </Link>
 
-        <nav ref={navRef} aria-label={tr('tracks')} className="relative hidden items-center lg:flex">
-          {NAV.map(item => {
-            const active = isActive(item);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`flex h-16 items-center px-2.5 text-sm font-semibold transition-colors xl:px-3.5 ${
-                  active ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                {tr(item.label)}
-              </Link>
-            );
-          })}
-          <SlidingIndicator containerRef={navRef} activeKey={pathname ?? ''} />
-        </nav>
+        <DesktopNav label={tr('tracks')} />
 
         <div className="flex items-center gap-1">
           <button
@@ -163,6 +138,17 @@ export default function NavBar() {
 
           <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-border" />
           <LangToggle lang={lang} setLang={setLang} label={tr('languageLabel')} />
+          <button
+            ref={menuBtn}
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-expanded={menuOpen}
+            aria-haspopup="dialog"
+            aria-label={lang === 'ru' ? 'Меню' : 'Menyu'}
+            className="ml-1 grid h-10 w-10 place-items-center rounded-lg text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary lg:hidden"
+          >
+            <MenuIcon size={22} />
+          </button>
         </div>
       </div>
 
@@ -175,6 +161,7 @@ export default function NavBar() {
     {/* Outside the header: its backdrop-filter would otherwise become the
         containing block for the palette's fixed overlay. */}
     <CommandPalette open={paletteOpen} onClose={closePalette} />
+    <MobileMenu open={menuOpen} onClose={closeMenu} />
     </>
   );
 }
