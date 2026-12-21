@@ -965,12 +965,101 @@ export type InterviewRound =
       };
     };
 
+/** A session from before the adaptive interview (version 1): a fixed paper. */
 export interface InterviewSession {
   id: string;
   started_at: string;
   deadline_at: string;
   role: InterviewRole;
   rounds: InterviewRound[];
+}
+
+/* ── Adaptive interview (version 2) ──────────────────────────────────────
+ * The server serves one item at a time and records each answer as it comes:
+ *  - concepts: 6 questions. Difficulty (level 1..3) starts at 2 and moves up
+ *    after a right answer, down after a wrong one.
+ *  - probe: after a RIGHT concept answer, if that question has one, the
+ *    interviewer asks "why?": a follow-up that tells understanding from a
+ *    lucky guess. Probes do not count toward the 6.
+ *  - scenario: an incident that unfolds in 4 steps. Each step may reveal new
+ *    evidence; after a wrong step the next one shows what that choice cost.
+ *  - coding: the browser-run Python task, sent with finish as before.
+ * Each answer gets a verdict straight away, never the right option: the
+ * report reveals answers and explanations once the interview is finished.
+ */
+export type InterviewItem =
+  | { id: string; kind: 'concept'; skill: string; skill_label: string; level: 1 | 2 | 3; q: string; options: string[] }
+  | { id: string; kind: 'probe'; parent: string; skill: string; skill_label: string; q: string; options: string[] }
+  | {
+      id: string;
+      kind: 'step';
+      index: number;
+      skill: string;
+      skill_label: string;
+      q: string;
+      options: string[];
+      /** Markdown: new evidence that appears with this step (a log line, an alert, a message). */
+      evidence: string | null;
+      /** Markdown: shown when the previous step was answered wrong, what that choice led to. */
+      consequence: string | null;
+    };
+
+export type InterviewConfidence = 1 | 2 | 3; // unsure, fairly sure, certain
+
+export interface InterviewAnswered {
+  item: InterviewItem;
+  choice: number | null; // null: skipped (time ran out)
+  confidence: InterviewConfidence;
+  verdict: 'right' | 'wrong';
+}
+
+export type InterviewTask = Extract<InterviewRound, { kind: 'coding' }>['task'];
+
+export interface AdaptiveSession {
+  version: 2;
+  id: string;
+  started_at: string;
+  deadline_at: string;
+  role: InterviewRole;
+  rounds: [
+    { kind: 'concepts'; minutes: number; total: number },
+    { kind: 'scenario'; minutes: number; total: number; title: string; context: string },
+    { kind: 'coding'; minutes: number; task: InterviewTask },
+  ];
+  stage: InterviewRoundKind;
+  /** The item to answer now; null once the stage is coding. */
+  current: InterviewItem | null;
+  history: InterviewAnswered[];
+  progress: { concepts_done: number; concepts_total: number; scenario_done: number; scenario_total: number; level: 1 | 2 | 3 };
+}
+
+export interface InterviewReviewEntry {
+  item: string;
+  kind: 'concept' | 'probe' | 'step';
+  skill: string;
+  skill_label: string;
+  level: 1 | 2 | 3 | null;
+  parent: string | null;
+  q: string;
+  options: string[];
+  chosen: number | null;
+  answer: number;
+  correct: boolean;
+  why: string;
+  confidence: InterviewConfidence;
+  ms: number;
+}
+
+/** Extra report sections for an adaptive session (absent on version 1). */
+export interface InterviewAdaptiveReport {
+  /** Every answered item in order. */
+  path: InterviewReviewEntry[];
+  /** Confidence against correctness: 100 = always as sure as you were right. */
+  calibration: { score: number; confident_wrong: number; unsure_right: number };
+  /** Probes asked after right answers, and how many held up. */
+  depth: { asked: number; right: number };
+  /** Highest difficulty reached in the concept round. */
+  peak_level: 1 | 2 | 3;
 }
 
 export interface InterviewReviewItem {
@@ -1007,6 +1096,7 @@ export interface InterviewReport {
     status: 'strong' | 'ok' | 'focus';
     modules: { slug: string; title: string }[];
   }[];
+  adaptive?: InterviewAdaptiveReport;
 }
 
 export interface InterviewHistoryRow {
@@ -1047,6 +1137,43 @@ export function fetchInterviewSession(id: string, lang: string) {
   return req<{ session?: InterviewSession; report?: InterviewReport }>(
     `/interviews/sessions/${encodeURIComponent(id)}?lang=${lang}`
   );
+}
+
+/** Adaptive sessions: start/fetch return this shape (version 2). */
+export function startAdaptiveInterview(slug: string, lang: string) {
+  return req<{ session: AdaptiveSession }>(`/interviews/roles/${encodeURIComponent(slug)}/start?lang=${lang}`, {
+    method: 'POST',
+    body: '{}',
+  });
+}
+
+export function fetchAdaptiveSession(id: string, lang: string) {
+  return req<{ session?: AdaptiveSession | (InterviewSession & { version?: 1 }); report?: InterviewReport }>(
+    `/interviews/sessions/${encodeURIComponent(id)}?lang=${lang}`
+  );
+}
+
+/**
+ * Answer the current item. 409 STALE_ITEM means `item` is no longer current
+ * (another tab answered it): the error carries nothing, refetch the session.
+ */
+export function answerInterview(id: string, body: { item: string; choice: number | null; confidence: InterviewConfidence; ms: number }, lang: string) {
+  return req<{ result: { item: string; verdict: 'right' | 'wrong' }; session: AdaptiveSession }>(
+    `/interviews/sessions/${encodeURIComponent(id)}/answer?lang=${lang}`,
+    { method: 'POST', body: JSON.stringify(body) }
+  );
+}
+
+/** Finish an adaptive session: the coding result and the time per round. */
+export function finishAdaptiveInterview(
+  id: string,
+  body: { coding: { passed: number; total: number; code: string } | null; round_seconds: [number, number, number] },
+  lang: string
+) {
+  return req<{ report: InterviewReport }>(`/interviews/sessions/${encodeURIComponent(id)}/finish?lang=${lang}`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
 }
 
 export function finishInterview(id: string, answers: InterviewAnswers, lang: string) {
