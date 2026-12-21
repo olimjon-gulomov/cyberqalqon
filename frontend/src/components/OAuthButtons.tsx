@@ -18,21 +18,26 @@ function GoogleG({ size = 18 }: { size?: number }) {
 
 const LABEL: Record<OAuthProvider, string> = { google: 'oauthGoogle', github: 'oauthGithub' };
 
+const ALL: OAuthProvider[] = ['google', 'github'];
+
 /**
- * "Continue with Google / GitHub". Only providers the server has keys for are
- * shown, so an unconfigured deployment simply has no buttons. Each is a plain
- * link: the whole page goes to the API, then on to the provider.
+ * "Continue with Google / GitHub". Both buttons are always on the screen.
+ * One works once the server has that provider's keys; until then it is shown
+ * switched off with a note, rather than missing (which read as broken). A
+ * working one is a plain link: the page goes to the API, then on to the
+ * provider.
  */
 export default function OAuthButtons({ lang, next }: { lang: Lang; next: string }) {
   const tr = makeT(lang);
-  const [providers, setProviders] = useState<OAuthProvider[]>([]);
+  // null while the server has not answered yet.
+  const [providers, setProviders] = useState<OAuthProvider[] | null>(null);
   const [going, setGoing] = useState<OAuthProvider | null>(null);
 
   useEffect(() => {
     let alive = true;
     fetchOAuthProviders()
       .then(r => alive && setProviders(r.providers.filter(p => p === 'google' || p === 'github')))
-      .catch(() => undefined); // no buttons is a fine fallback
+      .catch(() => alive && setProviders([]));
     return () => {
       alive = false;
     };
@@ -45,32 +50,37 @@ export default function OAuthButtons({ lang, next }: { lang: Lang; next: string 
     return () => window.removeEventListener('pageshow', reset);
   }, []);
 
-  if (!providers.length) return null;
+  const off = providers !== null && providers.length < ALL.length;
+  const btn = 'inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-border-light bg-surface-900 px-4 text-sm font-semibold text-text-primary shadow-card';
+  const glyph = (p: OAuthProvider) => (p === 'google' ? <GoogleG /> : <GithubLogo size={19} weight="fill" aria-hidden="true" />);
 
   return (
-    <div className="rise-in mb-5">
-      <div className={`grid gap-2.5 ${providers.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-        {providers.map(p => (
+    <div className="mb-5">
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        {ALL.map(p => !providers?.includes(p) ? (
+          // Not available (yet): a button that says so, never a dead link.
+          <button key={p} type="button" disabled aria-describedby={off ? 'oauth-off' : undefined} className={`${btn} cursor-not-allowed opacity-55`}>
+            {glyph(p)}
+            {tr(LABEL[p])}
+          </button>
+        ) : (
           <a
             key={p}
             href={oauthStartUrl(p, next, lang)}
             onClick={() => setGoing(p)}
             aria-busy={going === p}
-            className={`inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-border-light bg-surface-900 px-4 text-sm font-semibold text-text-primary shadow-card transition-[background-color,border-color,transform] duration-150 hover:border-surface-500 hover:bg-surface-800 active:scale-[0.98] ${
+            className={`${btn} transition-[background-color,border-color,transform] duration-150 hover:border-surface-500 hover:bg-surface-800 active:scale-[0.98] ${
               going && going !== p ? 'pointer-events-none opacity-50' : ''
             }`}
           >
             {going === p ? (
               <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            ) : p === 'google' ? (
-              <GoogleG />
-            ) : (
-              <GithubLogo size={19} weight="fill" aria-hidden="true" />
-            )}
+            ) : glyph(p)}
             {tr(LABEL[p])}
           </a>
         ))}
       </div>
+      {off && <p id="oauth-off" className="mt-2.5 text-xs leading-relaxed text-text-muted">{tr('oauthSoon')}</p>}
       <p className="mt-5 flex items-center gap-3 text-xs font-medium text-text-muted" aria-hidden="true">
         <span className="h-px flex-1 bg-border" />
         {tr('oauthOr')}
