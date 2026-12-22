@@ -5,6 +5,7 @@ import { ApiError, UNAUTHORIZED_EVENT, User, claimInvite, fetchMe, updateMe } fr
 import { Lang, LANGS } from '@/lib/i18n';
 import { AgeGroup, isAgeGroup } from '@/lib/ageGroups';
 import { safeStorage } from '@/lib/safeStorage';
+import { GOAL_XP, PLAN_KEY, parseSaved } from '@/lib/plan';
 
 interface AppState {
   user: User | null;
@@ -91,6 +92,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .catch(err => {
         if (err instanceof ApiError && !err.isOffline) safeStorage.remove('cq_ref');
       });
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A plan made before signing up (/start) carries its daily time over to the
+  // account's daily goal, once.
+  useEffect(() => {
+    if (!user) return;
+    const plan = parseSaved(safeStorage.get(PLAN_KEY));
+    if (!plan || plan.synced) return;
+    const xp = GOAL_XP[plan.minutes];
+    const done = () => safeStorage.set(PLAN_KEY, JSON.stringify({ ...plan, synced: true }));
+    if (user.daily_goal_xp === xp) return done();
+    updateMe({ daily_goal_xp: xp })
+      .then(u => {
+        setUserState(u);
+        done();
+      })
+      .catch(() => {});
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep the document in sync with the chosen language, and strip the

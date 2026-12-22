@@ -31,7 +31,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const bare = pathname?.startsWith('/auth');
+  // Sign-in and the first-visit onboarding run full-bleed, without the site chrome.
+  const bare = pathname?.startsWith('/auth') || pathname?.startsWith('/start');
   // The solve screen is an app window of its own: two panes to the edges, no
   // footer and no bottom bar, so the answer has the whole viewport.
   const work = pathname?.startsWith('/problems/solve') || pathname?.startsWith('/challenges/solve');
@@ -54,7 +55,14 @@ function Shell({ children }: { children: ReactNode }) {
   if (bare) {
     return (
       <div className="flex min-h-dvh flex-col">
-        <main id="main" tabIndex={-1} className="flex flex-1 items-center px-4 py-8 focus:outline-none sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <main
+          id="main"
+          tabIndex={-1}
+          className={`flex flex-1 px-4 py-8 focus:outline-none sm:px-6 sm:py-10 lg:px-8 lg:py-12 ${
+            // Onboarding questions differ in height: top-aligned, the header stays put.
+            pathname?.startsWith('/start') ? 'items-start' : 'items-center'
+          }`}
+        >
           {children}
         </main>
       </div>

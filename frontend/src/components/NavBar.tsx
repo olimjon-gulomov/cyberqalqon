@@ -11,12 +11,15 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { Lang, LANGS, makeT } from '@/lib/i18n';
+import { Lang, LANGS, makeT, pick } from '@/lib/i18n';
 import {
   SearchIcon,
   SignalOffIcon,
   SignalOnIcon,
 } from '@/components/icons';
+
+const KBD =
+  'min-w-[1.25rem] rounded border border-border bg-surface-800 px-1 text-center font-sans text-[0.6875rem] font-medium leading-[1.125rem] text-text-muted';
 
 export default function NavBar() {
   const { user, lang, setLang, lowBandwidth, setLowBandwidth } = useApp();
@@ -125,7 +128,9 @@ export default function NavBar() {
 
         <DesktopNav label={tr('tracks')} />
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
+          {/* Search: an icon on phones, a field from xl up. Every piece of this
+              cluster shares one height, radius and hairline, so it reads as a set. */}
           <button
             ref={searchBtn}
             type="button"
@@ -133,38 +138,39 @@ export default function NavBar() {
             aria-label={tr('searchOpen')}
             aria-keyshortcuts="Control+K Meta+K"
             title={tr('searchOpen')}
-            className="group flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-text-secondary sm:h-9 sm:min-w-0 transition-colors hover:bg-surface-800 hover:text-text-primary xl:border xl:border-border xl:pr-2 xl:hover:border-border-light"
+            className="group flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg text-text-secondary transition-colors hover:text-text-primary sm:h-9 sm:min-w-9 lg:border lg:border-border lg:bg-surface-900/60 lg:hover:border-border-light lg:hover:bg-surface-800/70 xl:w-56 xl:justify-start xl:pl-3 xl:pr-1.5"
           >
-            <SearchIcon size={17} className="transition-transform duration-200 group-hover:scale-110" />
-            <kbd className="hidden font-sans text-xs text-text-muted xl:block">{mac ? '⌘K' : 'Ctrl K'}</kbd>
+            <SearchIcon size={16} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
+            <span className="hidden flex-1 text-left text-sm text-text-muted transition-colors group-hover:text-text-secondary xl:block">
+              {pick(lang)('Qidirish…', 'Поиск…', 'Search…')}
+            </span>
+            <span className="hidden items-center gap-0.5 xl:flex" aria-hidden="true">
+              <kbd className={KBD}>{mac ? '⌘' : 'Ctrl'}</kbd>
+              <kbd className={KBD}>K</kbd>
+            </span>
           </button>
-          {/* Theme and language live in the menu sheet on phones. */}
+
+          {/* Preferences as one control; on phones they live in the menu sheet. */}
           <span className="hidden sm:contents">
-            <ThemeToggle />
+            <div className="flex items-center rounded-lg border border-border bg-surface-900/60 p-0.5">
+              <ThemeToggle />
+              {!user && <LowBandwidthToggle on={lowBandwidth} toggle={() => setLowBandwidth(!lowBandwidth)} label={tr('lowBandwidth')} />}
+              <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+              <LangToggle lang={lang} setLang={setLang} label={tr('languageLabel')} />
+            </div>
           </span>
 
           {user ? (
-            <div className="ml-1">
-              <AccountMenu />
-            </div>
+            <AccountMenu />
           ) : (
-            <>
-              <span className="hidden sm:contents">
-                <LowBandwidthToggle on={lowBandwidth} toggle={() => setLowBandwidth(!lowBandwidth)} label={tr('lowBandwidth')} />
-              </span>
-              <Link
-                href="/auth"
-                className="ml-1 rounded-md bg-cyan-400 px-4 py-2 text-sm font-bold text-text-inverse transition-[background-color,transform] hover:bg-cyan-300 active:scale-[0.97]"
-              >
-                {tr('login')}
-              </Link>
-            </>
+            <Link
+              href="/auth"
+              className="inline-flex h-9 items-center rounded-lg bg-cyan-400 px-4 text-sm font-bold text-text-inverse transition-[background-color,transform] hover:bg-cyan-300 active:scale-[0.97] touch:h-11"
+            >
+              {tr('login')}
+            </Link>
           )}
 
-          <span className="hidden sm:contents">
-            <span aria-hidden="true" className="mx-1.5 h-5 w-px bg-border" />
-            <LangToggle lang={lang} setLang={setLang} label={tr('languageLabel')} />
-          </span>
           <button
             ref={menuBtn}
             type="button"
@@ -209,11 +215,11 @@ function LangToggle({
 }) {
   const index = Math.max(0, LANGS.indexOf(lang));
   return (
-    <div role="group" aria-label={label} className="relative flex rounded-md border border-border bg-surface-900/60 p-0.5">
+    <div role="group" aria-label={label} className="relative flex">
       <span
         aria-hidden="true"
-        className="absolute inset-y-0.5 left-0.5 rounded-[4px] bg-cyan-500/20 ring-1 ring-inset ring-cyan-400/40 transition-transform duration-300 ease-spring"
-        style={{ width: `calc((100% - 0.25rem) / ${LANGS.length})`, transform: `translateX(${index * 100}%)` }}
+        className="absolute inset-y-0 left-0 rounded-md bg-surface-700 shadow-[0_1px_2px_rgb(0_0_0/0.25)] ring-1 ring-inset ring-border-light transition-transform duration-300 ease-spring"
+        style={{ width: `${100 / LANGS.length}%`, transform: `translateX(${index * 100}%)` }}
       />
       {LANGS.map(l => (
         <button
@@ -221,8 +227,8 @@ function LangToggle({
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`relative z-10 min-w-9 px-2 py-2 text-xs font-bold uppercase transition-colors duration-200 ${
-            lang === l ? 'text-cyan-300' : 'text-text-muted hover:text-text-secondary'
+          className={`relative z-10 h-8 min-w-9 px-2 text-xs font-bold uppercase tracking-wide transition-colors duration-200 ${
+            lang === l ? 'text-text-primary' : 'text-text-muted hover:text-text-secondary'
           }`}
         >
           {l}
@@ -248,7 +254,7 @@ function LowBandwidthToggle({
       aria-checked={on}
       title={label}
       className={`grid h-8 w-8 place-items-center rounded-md transition-colors ${
-        on ? 'bg-warning/10 text-warning' : 'text-text-muted hover:text-text-secondary'
+        on ? 'bg-warning/10 text-warning' : 'text-text-secondary hover:bg-surface-800 hover:text-text-primary'
       }`}
     >
       {on ? <SignalOffIcon size={16} /> : <SignalOnIcon size={16} />}

@@ -89,6 +89,7 @@ import {
   Crosshair,
   Bug,
   DoorOpen,
+  LockOpen,
 } from '@phosphor-icons/react/dist/ssr';
 
 /**
@@ -132,6 +133,9 @@ export const ArrowLeftIcon = make(ArrowLeft);
 export const ArrowRightIcon = make(ArrowRight);
 export const PlayIcon = make(Play);
 export const LockIcon = make(Lock);
+export const LockOpenIcon = make(LockOpen);
+export const WifiIcon = make(WifiHigh);
+export const PhoneIcon = make(DeviceMobile);
 export const CompassIcon = make(Compass);
 export const ShieldIcon = make(ShieldCheck);
 export const RefreshIcon = make(ArrowClockwise);

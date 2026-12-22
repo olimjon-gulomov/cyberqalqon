@@ -18,8 +18,8 @@ import {
   TrophyIcon,
 } from '@/components/icons';
 
-const RING = 40;
-const STROKE = 2.5;
+const RING = 30;
+const STROKE = 2;
 const R = (RING - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
@@ -41,7 +41,9 @@ function LevelAvatar({ name, fraction }: { name: string; fraction: number }) {
           className="stroke-cyan-400 transition-[stroke-dashoffset] duration-700 ease-spring"
         />
       </svg>
-      <Avatar name={name} size="xs" className="border-0" />
+      <span className="grid h-[22px] w-[22px] place-items-center overflow-hidden rounded-full">
+        <Avatar name={name} size="xs" className="border-0" />
+      </span>
     </span>
   );
 }
@@ -121,12 +123,22 @@ export default function AccountMenu() {
           if (root.current) root.current.dataset.kb = '0';
           setOpen(o => !o);
         }}
-        className={`group flex items-center gap-2 rounded-lg py-0.5 pl-0.5 pr-1.5 transition-colors hover:bg-surface-800 sm:pr-2.5 ${open ? 'bg-surface-800' : ''}`}
+        className={`group flex h-11 items-center gap-2 rounded-lg pl-1 pr-1 transition-colors sm:h-9 sm:border sm:border-border sm:bg-surface-900/60 sm:pr-2.5 sm:hover:border-border-light sm:hover:bg-surface-800/70 ${
+          open ? 'sm:border-border-light sm:bg-surface-800/70' : ''
+        }`}
       >
         <LevelAvatar name={user.display_name} fraction={level.intoLevel / level.toNext} />
-        <span className="num hidden items-center gap-0.5 text-xs font-semibold text-warning sm:inline-flex">
-          <BoltIcon size={13} className="shrink-0 transition-transform duration-200 group-hover:scale-125" />
-          {user.total_xp}
+        <span className="num hidden items-center gap-2.5 text-xs font-semibold sm:flex">
+          <span className={`flex items-center gap-1 ${streak > 0 ? 'text-warning' : 'text-text-muted'}`} title={tr('streak')}>
+            <FlameIcon size={14} className="shrink-0 transition-transform duration-200 group-hover:scale-110" />
+            {streak}
+          </span>
+          <span aria-hidden="true" className="h-3.5 w-px bg-border" />
+          <span className="flex items-center gap-1 text-text-primary">
+            <BoltIcon size={13} className="shrink-0 text-cyan-300" />
+            {user.total_xp}
+            <span className="font-medium text-text-muted">XP</span>
+          </span>
         </span>
       </button>
 

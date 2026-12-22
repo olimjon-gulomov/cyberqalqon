@@ -39,9 +39,9 @@ export default function ThemeToggle() {
       onClick={cycle}
       aria-label={`${tr('themeLabel')}: ${tr(LABEL[pref])}`}
       title={`${tr('themeLabel')}: ${tr(LABEL[pref])}`}
-      className="grid h-9 w-9 place-items-center rounded-lg text-base text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary"
+      className="grid h-8 w-8 place-items-center rounded-md text-text-secondary transition-colors hover:bg-surface-800 hover:text-text-primary"
     >
-      {(() => { const I = ICON[pref]; return <I size={18} />; })()}
+      {(() => { const I = ICON[pref]; return <I size={17} />; })()}
     </button>
   );
 }

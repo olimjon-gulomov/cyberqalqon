@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import LeagueStrip from '@/components/home/LeagueStrip';
+import PlanStrip from '@/components/home/PlanStrip';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { makeT } from '@/lib/i18n';
@@ -190,6 +191,7 @@ export default function Dashboard() {
           </Link>
         )}
 
+        <PlanStrip lang={lang} />
         {adult && user && <LeagueStrip lang={lang} userId={user.id} />}
       </div>
 

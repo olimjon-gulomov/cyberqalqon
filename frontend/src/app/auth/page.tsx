@@ -175,6 +175,10 @@ export default function AuthPage() {
   }, []);
 
   const [mode, setMode] = useState<Mode>('login');
+  // The onboarding's "save my plan" lands here ready to register (?mode=register).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'register') setMode('register');
+  }, []);
   const [form, setForm] = useState({ username: '', email: '', password: '' });
   const [usernameEdited, setUsernameEdited] = useState(false);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
